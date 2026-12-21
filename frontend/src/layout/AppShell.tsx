@@ -53,14 +53,21 @@ const TABS = [
   },
 ]
 
-/** Signed-in area with the bottom navigation (Heute / Freunde / Stats / Account). */
+/**
+ * Signed-in area with the bottom navigation (Heute / Freunde / Stats / Account).
+ *
+ * The bar is 68px (wireframe: 76px incl. 8px padding) plus a bottom inset: on iPhones the home indicator only needs
+ * part of the 34px safe area, so 12px of it are given back (at least 8px stay).
+ * The page reserves the same height plus 24px, so nothing ends up behind the bar.
+ * Keep the two classes below in sync.
+ */
 export function AppShell() {
   const { pathname } = useLocation()
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-md pb-24">
+    <div className="mx-auto min-h-dvh w-full max-w-md pb-[calc(68px+max(8px,env(safe-area-inset-bottom)-12px)+24px)]">
       <Outlet />
-      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid h-[76px] max-w-md grid-cols-4 pb-2">
+      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[max(8px,env(safe-area-inset-bottom)-12px)]">
+        <div className="mx-auto grid h-[68px] max-w-md grid-cols-4">
           {TABS.map((tab) => {
             // Past days belong to "Heute", sub pages of the account to "Account"
             const active = tab.to === '/' ? pathname === '/' || pathname.startsWith('/day/') : pathname.startsWith(tab.to)
