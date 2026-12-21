@@ -1,0 +1,90 @@
+// Data model for the habit tracker (see docs/ARCHITECTURE.md)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  /// 4-20 characters, unique, used for the friend search
+  username     String   @unique @db.VarChar(20)
+  passwordHash String   @map("password_hash")
+  /// Profile picture key in object storage
+  avatarKey    String?  @map("avatar_key")
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  entries          DailyEntry[]
+  createdInvites   InviteCode[] @relation("CreatedInvites")
+  usedInvite       InviteCode?  @relation("UsedInvite")
+  sentRequests     Friendship[] @relation("Requester")
+  receivedRequests Friendship[] @relation("Addressee")
+
+  @@map("users")
+}
+
+/// One row per user and day; a task is done when its field is set (ADR-2)
+model DailyEntry {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  /// Calendar day in Europe/Berlin
+  date            DateTime @db.Date
+  pagesRead       Int?     @map("pages_read")
+  photoKey        String?  @map("photo_key")
+  weightKg        Decimal? @map("weight_kg") @db.Decimal(5, 2)
+  sportType       String?  @map("sport_type") @db.VarChar(50)
+  sportMinutes    Int?     @map("sport_minutes")
+  mobilityMinutes Int?     @map("mobility_minutes")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@map("daily_entries")
+}
+
+model InviteCode {
+  id          String    @id @default(uuid())
+  code        String    @unique
+  createdById String    @map("created_by_id")
+  usedById    String?   @unique @map("used_by_id")
+  expiresAt   DateTime? @map("expires_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  createdBy User  @relation("CreatedInvites", fields: [createdById], references: [id], onDelete: Cascade)
+  usedBy    User? @relation("UsedInvite", fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@map("invite_codes")
+}
+
+model Friendship {
+  id          String           @id @default(uuid())
+  requesterId String           @map("requester_id")
+  addresseeId String           @map("addressee_id")
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  requester User @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("Addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@map("friendships")
+}
