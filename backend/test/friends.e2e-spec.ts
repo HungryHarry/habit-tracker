@@ -1,0 +1,149 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { hashPassword } from '../src/auth/password.js';
+import { TokensService } from '../src/auth/tokens.service.js';
+import { CLOCK } from '../src/common/clock.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+import { setupApp } from '../src/setup-app.js';
+import { migrateTestDatabase, testDatabaseUrl } from './support/test-db.js';
+
+const NOW = new Date('2026-12-21T12:00:00Z');
+
+describe.skipIf(!testDatabaseUrl)('Friends (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  const tokens: Record<string, string> = {};
+  const ids: Record<string, string> = {};
+
+  beforeAll(async () => {
+    migrateTestDatabase(testDatabaseUrl!);
+    process.env['DATABASE_URL'] = testDatabaseUrl;
+    process.env['JWT_ACCESS_SECRET'] ??= 'e2e-secret';
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(CLOCK)
+      .useValue(() => NOW)
+      .compile();
+    app = moduleRef.createNestApplication();
+    setupApp(app);
+    await app.init();
+    prisma = app.get(PrismaService);
+  }, 120_000);
+
+  beforeEach(async () => {
+    await prisma.$executeRawUnsafe('TRUNCATE TABLE refresh_tokens, friendships, daily_entries, invite_codes, users CASCADE');
+    const passwordHash = await hashPassword('secret123');
+    for (const name of ['kai', 'nico', 'nicole', 'dominico', 'lena']) {
+      const user = await prisma.user.create({ data: { username: name, email: `${name}@example.com`, passwordHash } });
+      ids[name] = user.id;
+    }
+    // Signed directly, so the login rate limit does not get in the way
+    const tokenService = app.get(TokensService);
+    for (const name of ['kai', 'nico', 'lena']) {
+      tokens[name] = await tokenService.signAccessToken({ sub: ids[name], username: name, role: 'USER' });
+    }
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  const http = () => request(app.getHttpServer());
+  const as = (name: string) => ({ Authorization: `Bearer ${tokens[name]}` });
+
+  async function befriend(a: string, b: string) {
+    await http().post('/api/friends/requests').set(as(a)).send({ username: b }).expect(201);
+    await http().post('/api/friends/requests').set(as(b)).send({ username: a }).expect(201);
+  }
+
+  describe('search', () => {
+    it('returns the exact match first and similar names, never emails', async () => {
+      const res = await http().get('/api/users/search').query({ q: 'NICO' }).set(as('kai')).expect(200);
+      expect(res.body.exact).toEqual({ username: 'nico', avatarKey: null, relation: 'none' });
+      expect(res.body.similar.map((u: { username: string }) => u.username)).toEqual(['nicole', 'dominico']);
+      expect(JSON.stringify(res.body)).not.toContain('@example.com');
+    });
+
+    it('rejects terms shorter than 3 characters and excludes the user', async () => {
+      await http().get('/api/users/search').query({ q: 'ni' }).set(as('kai')).expect(400);
+      const res = await http().get('/api/users/search').query({ q: 'kai' }).set(as('kai')).expect(200);
+      expect(res.body).toEqual({ exact: null, similar: [] });
+    });
+
+    it('requires sign-in', async () => {
+      await http().get('/api/users/search').query({ q: 'nico' }).expect(401);
+    });
+  });
+
+  describe('requests', () => {
+    it('sends, shows and accepts a request', async () => {
+      const sent = await http().post('/api/friends/requests').set(as('kai')).send({ username: 'nico' }).expect(201);
+      expect(sent.body).toEqual({ relation: 'requested' });
+
+      const search = await http().get('/api/users/search').query({ q: 'nico' }).set(as('kai')).expect(200);
+      expect(search.body.exact.relation).toBe('requested');
+
+      const nicoView = await http().get('/api/friends').set(as('nico')).expect(200);
+      expect(nicoView.body.incoming).toEqual([{ id: expect.any(String), username: 'kai', avatarKey: null }]);
+
+      await http().post(`/api/friends/requests/${nicoView.body.incoming[0].id}/accept`).set(as('nico')).expect(204);
+      const kaiView = await http().get('/api/friends').set(as('kai')).expect(200);
+      expect(kaiView.body.friends).toEqual([{ username: 'nico', avatarKey: null, completedCount: 0, done: false }]);
+    });
+
+    it('accepts automatically when both asked each other', async () => {
+      await http().post('/api/friends/requests').set(as('kai')).send({ username: 'nico' }).expect(201);
+      const res = await http().post('/api/friends/requests').set(as('nico')).send({ username: 'kai' }).expect(201);
+      expect(res.body).toEqual({ relation: 'friend' });
+      await http().post('/api/friends/requests').set(as('kai')).send({ username: 'nico' }).expect(409);
+    });
+
+    it('keeps a declined request private and lets only the addressee respond', async () => {
+      await http().post('/api/friends/requests').set(as('kai')).send({ username: 'nico' }).expect(201);
+      const { body } = await http().get('/api/friends').set(as('nico')).expect(200);
+      const id = body.incoming[0].id;
+
+      await http().post(`/api/friends/requests/${id}/accept`).set(as('lena')).expect(404);
+      await http().post(`/api/friends/requests/${id}/decline`).set(as('nico')).expect(204);
+
+      const search = await http().get('/api/users/search').query({ q: 'nico' }).set(as('kai')).expect(200);
+      expect(search.body.exact.relation).toBe('requested');
+      const nicoAfter = await http().get('/api/friends').set(as('nico')).expect(200);
+      expect(nicoAfter.body.incoming).toEqual([]);
+    });
+
+    it('rejects unknown users and requests to oneself', async () => {
+      await http().post('/api/friends/requests').set(as('kai')).send({ username: 'nobody' }).expect(404);
+      await http().post('/api/friends/requests').set(as('kai')).send({ username: 'kai' }).expect(400);
+    });
+  });
+
+  describe('overview', () => {
+    it('shows only how many tasks friends finished today', async () => {
+      await befriend('kai', 'nico');
+      await befriend('kai', 'lena');
+      await prisma.dailyEntry.create({
+        data: { userId: ids['nico'], date: new Date('2026-12-21T00:00:00Z'), pagesRead: 10, weightKg: 70, mobilityMinutes: 15 },
+      });
+      // Yesterday does not count
+      await prisma.dailyEntry.create({
+        data: { userId: ids['lena'], date: new Date('2026-12-20T00:00:00Z'), pagesRead: 10 },
+      });
+
+      const res = await http().get('/api/friends').set(as('kai')).expect(200);
+      expect(res.body.friends).toEqual([
+        { username: 'nico', avatarKey: null, completedCount: 3, done: false },
+        { username: 'lena', avatarKey: null, completedCount: 0, done: false },
+      ]);
+      expect(JSON.stringify(res.body)).not.toMatch(/pagesRead|weight|70/);
+    });
+
+    it('does not show strangers', async () => {
+      await http().post('/api/friends/requests').set(as('kai')).send({ username: 'nico' }).expect(201);
+      const res = await http().get('/api/friends').set(as('kai')).expect(200);
+      expect(res.body).toEqual({ friends: [], incoming: [] });
+    });
+  });
+});
