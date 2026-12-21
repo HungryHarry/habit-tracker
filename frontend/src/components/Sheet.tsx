@@ -27,12 +27,13 @@ export function Sheet({ title, onClose, children }: SheetProps) {
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center">
       <div aria-hidden="true" className="absolute inset-0 bg-zinc-900/40" onClick={onClose} />
+      {/* `*:shrink-0`: when the content is taller than the sheet it scrolls instead of squeezing buttons */}
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-3xl bg-white px-6 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]"
+        className="relative flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto *:shrink-0 rounded-t-3xl bg-white px-6 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]"
       >
         <div aria-hidden="true" className="h-1 w-10 self-center rounded-full bg-zinc-300" />
         <div className="mt-4 flex items-center justify-between">
