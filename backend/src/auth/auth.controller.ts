@@ -1,8 +1,17 @@
-import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
-import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from './auth.schemas.js';
+import {
+  changePasswordSchema,
+  deleteAccountSchema,
+  loginSchema,
+  registerSchema,
+  type ChangePasswordInput,
+  type DeleteAccountInput,
+  type LoginInput,
+  type RegisterInput,
+} from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 import type { AuthResult, AuthUser, PublicUser } from './auth.types.js';
 import { CurrentUser } from './current-user.decorator.js';
@@ -66,6 +75,32 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: AuthUser): Promise<PublicUser> {
     return this.auth.me(user.id);
+  }
+
+  /** Password change (F9). Other devices are signed out. */
+  @Put('password')
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async changePassword(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: changePasswordSchema }) body: ChangePasswordInput,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<SessionResponse> {
+    return this.startSession(res, await this.auth.changePassword(user.id, body));
+  }
+
+  /** Deletes the account after confirming the password (F9). */
+  @Delete('account')
+  @HttpCode(204)
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async deleteAccount(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: deleteAccountSchema }) body: DeleteAccountInput,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.deleteAccount(user.id, body.password);
+    this.clearCookie(res);
   }
 
   private startSession(res: Response, result: AuthResult): SessionResponse {

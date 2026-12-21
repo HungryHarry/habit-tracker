@@ -5,7 +5,7 @@ import { FriendsPage } from './friends/FriendsPage'
 import { getHealth } from './lib/api'
 import { AppShell } from './layout/AppShell'
 import { LoginPage } from './pages/LoginPage'
-import { AccountPage } from './pages/PlaceholderPages'
+import { AccountPage } from './account/AccountPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { TodayPage } from './today/TodayPage'
 

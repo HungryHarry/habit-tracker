@@ -39,10 +39,12 @@ export class TokensService {
     return { token, expiresAt };
   }
 
-  async revokeAllForUser(userId: string): Promise<void> {
-    await this.prisma.refreshToken.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
+  /**
+   * Ends every session of a user. The tokens are deleted, not marked revoked:
+   * a revoked marker means "already rotated" and would trigger reuse detection
+   * (which also ends the new session after a password change).
+   */
+  async deleteAllForUser(userId: string): Promise<void> {
+    await this.prisma.refreshToken.deleteMany({ where: { userId } });
   }
 }

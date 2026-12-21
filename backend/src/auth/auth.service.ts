@@ -1,13 +1,14 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { LoginInput, RegisterInput } from './auth.schemas.js';
+import type { ChangePasswordInput, LoginInput, RegisterInput } from './auth.schemas.js';
 import type { AuthResult, PublicUser } from './auth.types.js';
 import { getDummyHash, hashPassword, verifyPassword } from './password.js';
 import { hashToken, TokensService } from './tokens.service.js';
@@ -79,7 +80,10 @@ export class AuthService {
     return this.issueTokens(user);
   }
 
-  /** Rotates a refresh token. Reuse of a revoked token revokes all sessions of that user. */
+  /**
+   * Rotates a refresh token. The used token stays as `revoked`; presenting it
+   * again means it was stolen, so all sessions of that user end.
+   */
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {
     if (!refreshToken) throw this.sessionExpired();
 
@@ -90,7 +94,7 @@ export class AuthService {
     if (!stored) throw this.sessionExpired();
 
     if (stored.revokedAt) {
-      await this.tokens.revokeAllForUser(stored.userId);
+      await this.tokens.deleteAllForUser(stored.userId);
       throw this.sessionExpired();
     }
     if (stored.expiresAt < new Date()) throw this.sessionExpired();
@@ -106,16 +110,47 @@ export class AuthService {
 
   async logout(refreshToken: string | undefined): Promise<void> {
     if (!refreshToken) return;
-    await this.prisma.refreshToken.updateMany({
-      where: { tokenHash: hashToken(refreshToken), revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
+    await this.prisma.refreshToken.deleteMany({ where: { tokenHash: hashToken(refreshToken) } });
   }
 
   async me(userId: string): Promise<PublicUser> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw this.sessionExpired();
     return toPublicUser(user);
+  }
+
+  /**
+   * Changes the password and ends every other session: all refresh tokens are
+   * revoked, and this device gets a new one.
+   */
+  async changePassword(userId: string, input: ChangePasswordInput): Promise<AuthResult> {
+    const user = await this.requirePassword(userId, input.currentPassword);
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(input.newPassword) },
+    });
+    await this.tokens.deleteAllForUser(user.id);
+    return this.issueTokens(updated);
+  }
+
+  /**
+   * Deletes the account. Entries, friendships, invite codes created by the
+   * user and refresh tokens go with it (cascade). Photos will be removed from
+   * object storage here once uploads exist.
+   */
+  async deleteAccount(userId: string, password: string): Promise<void> {
+    const user = await this.requirePassword(userId, password);
+    await this.prisma.user.delete({ where: { id: user.id } });
+  }
+
+  /** 403 (not 401) on a wrong password, so the client does not treat it as an expired session. */
+  private async requirePassword(userId: string, password: string): Promise<User> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw this.sessionExpired();
+    if (!(await verifyPassword(user.passwordHash, password))) {
+      throw new ForbiddenException({ code: 'WRONG_PASSWORD', message: 'The password is wrong' });
+    }
+    return user;
   }
 
   private async issueTokens(user: User): Promise<AuthResult> {

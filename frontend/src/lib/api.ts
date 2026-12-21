@@ -113,4 +113,8 @@ export const authApi = {
   register: (input: RegisterInput) =>
     apiRequest<Session>('/api/auth/register', { method: 'POST', body: JSON.stringify(input) }),
   logout: () => apiRequest<void>('/api/auth/logout', { method: 'POST' }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    apiRequest<Session>('/api/auth/password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword }) }),
+  deleteAccount: (password: string) =>
+    apiRequest<void>('/api/auth/account', { method: 'DELETE', body: JSON.stringify({ password }) }),
 }
