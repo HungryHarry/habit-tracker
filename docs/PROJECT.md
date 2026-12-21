@@ -11,7 +11,7 @@ Das Projekt dient zugleich als Portfolio-Projekt: komplett selbst umgesetzt, KI-
 Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einladungscode** vom Admin (mir) hat. Jede Person hat einen eigenen Account. Mit anderen Nutzer:innen kann man sich verbinden und sieht dann, wie viele Aufgaben sie heute erledigt haben.
 
 ## Ablauf (MVP)
-1. **Login-Hürde:** Ohne Account kein Zugang. Neue Nutzer:innen registrieren sich mit Einladungscode, E-Mail, Passwort und einem eindeutigen Nutzernamen. Bestehende melden sich an.
+1. **Login-Hürde:** Ohne Account kein Zugang. Neue Nutzer:innen registrieren sich mit Einladungscode, E-Mail, Passwort und einem eindeutigen Nutzernamen (4–20 Zeichen). Bestehende melden sich an.
 2. **Startseite = heutige To-do-Liste:** Direkt nach dem Login sieht man die 5 Aufgaben des heutigen Tages.
 3. **Aufgaben abhaken:** Jede Aufgabe wird mit einer kurzen Angabe abgehakt (siehe unten). Am selben Tag kann man Einträge noch korrigieren oder zurücknehmen.
 4. **Tag geschafft:** Sind alle 5 Aufgaben erledigt, ist der Tag als „geschafft“ markiert.
@@ -41,6 +41,7 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 | F6 | Freunde suchen & verbinden | Suche nach Nutzername: genauer Treffer oben (mit Profilbild), ähnliche Treffer (Name enthält den Suchbegriff) darunter; Anfrage schicken, annehmen oder ablehnen |
 | F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Fotos |
 | F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen |
+| F9 | Account-Bereich | Eigener Tab in der unteren Navigation: Profilbild hochladen, Passwort ändern, abmelden, Account löschen (mit Passwort-Bestätigung, löscht alle Daten endgültig) |
 
 ## Später (nach dem MVP)
 - Streak: wie viele Tage in Folge geschafft (bewusst nicht im MVP)
@@ -67,6 +68,9 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 - **US12:** Als Nutzer:in möchte ich nach einem Nutzernamen suchen und sehe den genauen Treffer oben sowie ähnliche Namen darunter, um der richtigen Person eine Anfrage zu schicken.
 - **US13:** Als Nutzer:in möchte ich sehen, wie viele Aufgaben meine Freund:innen heute erledigt haben.
 - **US14:** Als Admin möchte ich Einladungscodes erzeugen, um Freund:innen einzuladen.
+- **US15:** Als Nutzer:in möchte ich ein Profilbild hochladen, damit mich Freund:innen bei der Suche erkennen.
+- **US16:** Als Nutzer:in möchte ich mein Passwort ändern können.
+- **US17:** Als Nutzer:in möchte ich meinen Account inklusive aller Daten löschen können.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
@@ -82,5 +86,5 @@ Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobi
 8. ~~Einladungscodes~~ → entschieden: erzeugt nur der Admin. Annahme: jeder Code gilt einmal.
 9. ~~Was sehen Freund:innen?~~ → entschieden: nur die Anzahl erledigter Aufgaben; keine Kategorien, keine Werte, keine Fotos. Detailansicht per Klick kommt später.
 10. ~~Verbinden~~ → entschieden: über einen eindeutigen Nutzernamen, der bei der Registrierung gewählt wird.
-11. ❓ **Profilbild:** Die Suche zeigt beim genauen Treffer ein Profilbild. Soll man im MVP ein Profilbild hochladen können (bei Registrierung oder im Profil)? Ohne Bild wird die Initiale gezeigt.
-12. ❓ **Suchregeln:** Vorschlag: Suche ab 2 Zeichen, Groß-/Kleinschreibung egal, höchstens 20 Treffer.
+11. ~~Profilbild~~ → entschieden: Upload im MVP, im Account-Bereich. Ohne Bild wird die Initiale gezeigt.
+12. ~~Suchregeln~~ → entschieden: Suche ab 3 Zeichen, Groß-/Kleinschreibung egal. Nutzernamen sind 4–20 Zeichen lang.
