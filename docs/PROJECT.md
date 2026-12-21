@@ -1,0 +1,83 @@
+# Projektbeschreibung: Habit-Tracker
+
+> Status: **v1.0**: MVP-Umfang abgestimmt (2026-12-21).
+
+## Vision
+Eine minimalistische Web-App, in der Nutzer:innen jeden Tag dieselben **5 festen Aufgaben** abhaken: lesen, Foto, Gewicht, Sport und Mobility. Ein Tag gilt als geschafft, wenn alle 5 erledigt sind. Am nächsten Tag geht es von vorne los.
+
+Das Projekt dient zugleich als Portfolio-Projekt: komplett selbst umgesetzt, KI-gestützt (Claude Code), nach professionellen Webentwicklungs-Standards (getrenntes Frontend/Backend, Tests, CI/CD, Deployment).
+
+## Zielgruppe
+Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einladungscode** vom Admin (mir) hat. Jede Person hat einen eigenen Account. Mit anderen Nutzer:innen kann man sich verbinden und sieht dann deren Tagesfortschritt.
+
+## Ablauf (MVP)
+1. **Login-Hürde:** Ohne Account kein Zugang. Neue Nutzer:innen registrieren sich mit Einladungscode, E-Mail, Passwort und einem eindeutigen Nutzernamen. Bestehende melden sich an.
+2. **Startseite = heutige To-do-Liste:** Direkt nach dem Login sieht man die 5 Aufgaben des heutigen Tages.
+3. **Aufgaben abhaken:** Jede Aufgabe wird mit einer kurzen Angabe abgehakt (siehe unten). Am selben Tag kann man Einträge noch korrigieren oder zurücknehmen.
+4. **Tag geschafft:** Sind alle 5 Aufgaben erledigt, ist der Tag als „geschafft“ markiert.
+5. **Tagesende um Mitternacht:** Der Tag wird gesperrt. Danach kann nichts mehr nachgetragen oder geändert werden.
+6. **Neuer Tag:** Dieselben 5 Aufgaben stehen wieder offen da.
+7. **Freunde:** Über den Nutzernamen verbindet man sich mit anderen. In der Freunde-Ansicht sieht man, wie viele und welche Aufgaben sie heute erledigt haben.
+
+## Die 5 täglichen Aufgaben
+| # | Aufgabe | Angabe beim Abhaken | Pflichtfelder |
+|---|---|---|---|
+| T1 | 📖 Lesen | Anzahl gelesener Seiten | Seiten (Zahl > 0) |
+| T2 | 📸 Tagesfoto | Foto von sich selbst hochladen | Bild (JPG/PNG/HEIC) |
+| T3 | ⚖️ Gewicht | Heutiges Gewicht | kg (Kommazahl) |
+| T4 | 🏃 Sport | Sportart und Dauer | Sportart (Text), Minuten (Zahl > 0) |
+| T5 | 🧘 Stretching / Mobility | Dauer | Minuten (Zahl > 0) |
+
+Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
+
+## MVP-Features
+| # | Feature | Beschreibung |
+|---|---|---|
+| F1 | Registrierung & Login | Registrierung nur mit Einladungscode, inkl. eindeutigem Nutzernamen; Login mit E-Mail + Passwort, Logout |
+| F2 | Heutige To-do-Liste | Die 5 Aufgaben des Tages mit Status offen/erledigt |
+| F3 | Aufgabe abhaken & korrigieren | Pro Aufgabe die passende Eingabe (Zahl, Text, Foto-Upload); am selben Tag änder- und rücknehmbar |
+| F4 | Tagesstatus | Fortschritt (z. B. 3/5) und „Tag geschafft“, wenn alle 5 erledigt sind |
+| F5 | Tagessperre & Reset | Um Mitternacht wird der Tag gesperrt (kein Nachtragen/Bearbeiten); der neue Tag startet mit 5 offenen Aufgaben |
+| F6 | Freunde verbinden | Andere per Nutzername suchen und Anfrage schicken; Anfrage annehmen oder ablehnen |
+| F7 | Freunde-Fortschritt | Übersicht der Freund:innen: Anzahl (z. B. 3/5) und welche Aufgaben erledigt sind. Keine Werte, keine Fotos |
+| F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen |
+
+## Später (nach dem MVP)
+- Streak: wie viele Tage in Folge geschafft (bewusst nicht im MVP)
+- Verlauf: Kalender mit geschafften Tagen, Gewichtskurve, Gesamtzahl gelesener Seiten
+- Foto-Slideshow bzw. Zeitraffer der eigenen Tagesfotos, um den Fortschritt zu sehen
+- Eigene Aufgaben zusätzlich zu den 5 festen anlegen
+- Einladungscodes auch durch normale Nutzer:innen
+- Erinnerungen (Push oder E-Mail)
+- PWA, damit die App auf dem Handy installierbar ist
+
+## User Stories (MVP)
+- **US1:** Als neue:r Nutzer:in möchte ich einen Account anlegen, damit meine Einträge gespeichert werden.
+- **US2:** Als Nutzer:in möchte ich direkt nach dem Login meine 5 Aufgaben für heute sehen.
+- **US3:** Als Nutzer:in möchte ich „Lesen“ abhaken und dabei die Anzahl der Seiten angeben.
+- **US4:** Als Nutzer:in möchte ich ein Foto von mir hochladen, um die Aufgabe „Tagesfoto“ zu erledigen.
+- **US5:** Als Nutzer:in möchte ich mein Gewicht in kg eintragen.
+- **US6:** Als Nutzer:in möchte ich Sport mit Sportart und Dauer eintragen.
+- **US7:** Als Nutzer:in möchte ich Stretching/Mobility mit Dauer eintragen.
+- **US8:** Als Nutzer:in möchte ich sehen, dass mein Tag geschafft ist, sobald alle Aufgaben erledigt sind
+- **US9:** Als Nutzer:in möchte ich einen heutigen Eintrag korrigieren können, falls ich mich vertippt habe.
+- **US10:** Als Nutzer:in möchte ich, dass vergangene Tage gesperrt sind, damit niemand nachträglich schummeln kann.
+- **US11:** Als eingeladene Person möchte ich mich mit meinem Einladungscode und einem eindeutigen Nutzernamen registrieren.
+- **US12:** Als Nutzer:in möchte ich Freund:innen über ihren Nutzernamen finden und ihnen eine Anfrage schicken.
+- **US13:** Als Nutzer:in möchte ich sehen, wie viele und welche Aufgaben meine Freund:innen heute erledigt haben.
+- **US14:** Als Admin möchte ich Einladungscodes erzeugen, um Freund:innen einzuladen.
+
+## Design-Richtung
+Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
+
+## Offene Fragen
+1. ~~Zielgruppe~~ → entschieden: ich und mein Freundeskreis, jede Person mit eigenem Account.
+2. ~~Frequenz~~ → entschieden: 5 feste Aufgaben, jeden Tag gleich.
+3. ~~Backend-Sprache~~ → entschieden: NestJS (TypeScript), siehe ADR-1 in [ARCHITECTURE.md](ARCHITECTURE.md)
+4. ~~Registrierung~~ → entschieden: nur mit Einladungscode.
+5. ~~Nachtragen und Korrigieren~~ → entschieden: nur am selben Tag; ab Mitternacht gesperrt.
+6. ~~Streak und Verlauf~~ → entschieden: nicht im MVP.
+7. ~~Foto-Sichtbarkeit~~ → entschieden: Fotos sieht nur die Person selbst (Slideshow kommt später).
+8. ~~Einladungscodes~~ → entschieden: erzeugt nur der Admin. Annahme: jeder Code gilt einmal.
+9. ~~Was sehen Freund:innen?~~ → entschieden: Anzahl und welche Aufgaben erledigt sind; keine Werte, keine Fotos.
+10. ~~Verbinden~~ → entschieden: über einen eindeutigen Nutzernamen, der bei der Registrierung gewählt wird.
