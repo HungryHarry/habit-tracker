@@ -76,6 +76,33 @@ describe('processDailyPhoto', () => {
     expect(isGrey(await pixel(output, 20 + 12, info.height - 30))).toBe(true);
   });
 
+  it('keeps the label width and the position of "DAY" from DAY 1 to DAY 999', async () => {
+    const photo = await grey(900, 1600);
+    // Scan one row through the middle of the label: where the badge starts and where "D" starts
+    async function layout(day: number) {
+      const output = await processDailyPhoto(photo, day);
+      const { data, info } = await sharp(output).raw().toBuffer({ resolveWithObject: true });
+      const y = info.height - 12 - 50; // inside the frame, middle of the label (about 100 px high)
+      const at = (x: number) => [...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)];
+      let badge = -1;
+      let text = -1;
+      for (let x = info.width - 600; x < info.width; x++) {
+        if (badge < 0 && isAccent(at(x))) badge = x;
+        if (text < 0 && at(x).every((c) => c > 230)) text = x;
+      }
+      let lastText = -1;
+      for (let x = text; x < info.width; x++) if (at(x).every((c) => c > 230)) lastText = x;
+      return { badge, text, lastText, width: info.width };
+    }
+    const one = await layout(1);
+    const max = await layout(999);
+    expect(one.badge).toBeGreaterThan(0);
+    expect(max.badge).toBe(one.badge);
+    expect(max.text).toBe(one.text);
+    // 999 still fits with padding before the frame
+    expect(max.lastText).toBeLessThan(max.width - 12 - 10);
+  });
+
   it('still rejects files that are not images', async () => {
     await expect(processDailyPhoto(Buffer.from('nope'), 1)).rejects.toBeInstanceOf(BadRequestException);
   });

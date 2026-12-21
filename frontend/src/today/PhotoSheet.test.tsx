@@ -35,7 +35,8 @@ describe('PhotoSheet', () => {
     fireEvent.change(within(sheet).getByTestId('gallery-input'), { target: { files: [photo()] } })
     expect(within(sheet).getByRole('img', { name: 'Vorschau des neuen Tagesfotos' })).toHaveAttribute('src', 'blob:preview')
     // Frame label of the day, as the server will store it (wireframe 9b)
-    expect(within(sheet).getByText('DAY 2')).toBeInTheDocument()
+    expect(within(sheet).getByText('DAY')).toBeInTheDocument()
+    expect(within(sheet).getByTestId('day-number')).toHaveTextContent('2')
     expect(within(sheet).getByText('So wird dein Foto gespeichert')).toBeInTheDocument()
     await userEvent.setup().click(within(sheet).getByRole('button', { name: 'Speichern' }))
 

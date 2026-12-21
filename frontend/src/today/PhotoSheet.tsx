@@ -48,8 +48,12 @@ export function PhotoSheet({ photoUrl, dayNumber, pending, error, onSave, onRemo
                 {/* Preview of what the server stores: the whole photo with frame and label */}
                 <div className="relative inline-block max-w-full border-[3px] border-accent leading-none">
                   <img src={picked.preview} alt="Vorschau des neuen Tagesfotos" className="block max-h-[392px] w-auto max-w-full" />
-                  <span className="absolute right-0 bottom-0 rounded-tl-md bg-accent pt-1 pr-1.5 pb-[3px] pl-2 text-[13px] leading-[18px] font-bold tracking-[0.5px] text-white">
-                    DAY {dayNumber}
+                  {/* "DAY" never moves: the number has a fixed room for 3 digits plus their letter spacing (wireframe 9c) */}
+                  <span className="absolute right-0 bottom-0 flex items-baseline gap-1 rounded-tl-md bg-accent pt-1 pr-1.5 pb-[3px] pl-2 text-[13px] leading-[18px] font-bold tracking-[0.5px] text-white">
+                    <span>DAY</span>
+                    <span data-testid="day-number" className="w-[calc(3ch+1.5px)] tabular-nums">
+                      {dayNumber}
+                    </span>
                   </span>
                 </div>
                 <span className="text-xs text-muted">So wird dein Foto gespeichert</span>
