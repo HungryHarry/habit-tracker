@@ -75,7 +75,8 @@ describe.skipIf(!testDatabaseUrl)('Photos (e2e)', () => {
       const [[key, object]] = [...storage.objects];
       expect(key).toMatch(new RegExp(`^users/${kaiId}/daily/2026-12-21-`));
       expect(object.contentType).toBe('image/jpeg');
-      expect(await sharp(object.body).metadata()).toMatchObject({ width: 1600, height: 1200 });
+      // Shrunk to 1600 x 1200, plus the 12 px accent frame with the DAY label (wireframe 9b)
+      expect(await sharp(object.body).metadata()).toMatchObject({ width: 1624, height: 1224 });
 
       const today = await http().get('/api/entries/today').set(as(kaiToken)).expect(200);
       expect(today.body.entry.photoUrl).toEqual(expect.any(String));

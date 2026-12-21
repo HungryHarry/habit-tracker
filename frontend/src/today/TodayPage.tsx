@@ -125,6 +125,7 @@ export function TodayPage() {
           {openTask?.key === 'photo' && (
             <PhotoSheet
               photoUrl={day.entry.photoUrl}
+              dayNumber={day.dayNumber}
               pending={save.isPending}
               error={save.isError ? saveErrorMessage(save.error) : null}
               onSave={(file) => save.mutate({ date: day.date, kind: 'photo', file })}
