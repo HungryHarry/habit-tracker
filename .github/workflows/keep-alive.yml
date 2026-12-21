@@ -1,0 +1,18 @@
+name: Keep backend awake
+
+# Render's free plan puts the backend to sleep after 15 minutes without
+# requests. This pings /health every 10 minutes (ADR-5). /health does not
+# touch the database, so Neon can still scale to zero.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    name: Ping /health
+    runs-on: ubuntu-latest
+    if: vars.BACKEND_URL != ''
+    steps:
+      - name: Ping
+        run: curl --fail --silent --show-error --max-time 60 --retry 3 --retry-delay 10 "${{ vars.BACKEND_URL }}/health"

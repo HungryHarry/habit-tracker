@@ -1,0 +1,42 @@
+# Render Blueprint for the backend (ADR-5, ADR-10). Secrets are marked
+# `sync: false`: Render asks for them once when the Blueprint is created.
+services:
+  - type: web
+    name: habit-tracker-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    # Pre-deploy commands are not available on the free plan, so the
+    # migrations run at the end of the build.
+    buildCommand: npm ci --include=dev && npm run build && npm run db:migrate
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN_TTL_SECONDS
+        value: "900"
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: "30"
+      - key: STORAGE_ENDPOINT
+        sync: false
+      - key: STORAGE_REGION
+        value: eu-central-1
+      - key: STORAGE_BUCKET
+        value: photos
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: STORAGE_URL_TTL_SECONDS
+        value: "3600"
