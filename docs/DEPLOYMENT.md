@@ -6,7 +6,7 @@
 Browser ──► Vercel (Frontend, habit-tracker-….vercel.app)
                │  /api/*, /health  (Rewrite, ADR-10)
                ▼
-            Render (Backend, habit-tracker-api.onrender.com) ──► Neon (Postgres + Fotos)
+            Render (Backend, habit-tracker-api-g4hb.onrender.com) ──► Neon (Postgres + Fotos)
                ▲
 GitHub Actions: ruft alle 10 Minuten /health auf (hält Render wach)
 ```
