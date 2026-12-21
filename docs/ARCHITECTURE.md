@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **v0.6** (Grundgerüst steht) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **v0.7** (Grundgerüst + Registrierung/Login) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -16,8 +16,8 @@ Frontend und Backend sind strikt getrennt und kommunizieren ausschließlich übe
 |---|---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router | ✅ eingerichtet |
 | Backend | NestJS 12 (TypeScript, ESM), @nestjs/config | ✅ eingerichtet |
-| Datenbank | PostgreSQL 17 + Prisma 7 (ORM, Driver-Adapter `pg`) | ✅ Schema + erste Migration |
-| Auth | JWT (Access + Refresh Token), Passwörter mit bcrypt/argon2 | vorgeschlagen |
+| Datenbank | PostgreSQL 18 + Prisma 7 (ORM, Driver-Adapter `pg`) | ✅ Schema + erste Migration |
+| Auth | JWT-Access-Token (15 Min.) + rotierendes Refresh-Token im httpOnly-Cookie, Passwörter mit argon2id, Eingaben mit zod geprüft | ✅ Registrierung, Login, Einladungscodes |
 | Tests | Vitest + Testing Library (FE), Vitest + Supertest (BE), Playwright für E2E (später) | ✅ eingerichtet |
 | Lokal | Docker Compose für Postgres (optional, siehe ADR-6) | ✅ eingerichtet |
 | CI | GitHub Actions: Lint, Typecheck, Tests, Build, Migration gegen frische DB | ✅ eingerichtet |
@@ -53,6 +53,7 @@ Die 5 Aufgaben sind fest. Deshalb gibt es pro Nutzer:in und Tag **einen** Eintra
   - `mobility_minutes` (int, null = offen)
 - **InviteCode**: id, code *(eindeutig)*, created_by (User), used_by (User, null = unbenutzt), expires_at, created_at
 - **Friendship**: id, requester_id, addressee_id, status (`pending` / `accepted` / `declined`), created_at *(eindeutig pro Paar)*
+- **RefreshToken**: id, user_id, token_hash *(SHA-256, eindeutig)*, expires_at, revoked_at, created_at
 
 Ob eine Aufgabe erledigt ist, ergibt sich daraus, ob ihr Feld ausgefüllt ist. „Tag geschafft“ heißt: alle 5 Felder sind gesetzt. Dieser Status wird berechnet und nicht separat gespeichert.
 
@@ -61,7 +62,8 @@ Ein „Tag“ richtet sich nach der Zeitzone der Nutzer:in (MVP: Europe/Berlin).
 ## Wichtige Regeln im Backend
 - **Tagessperre:** Das Backend akzeptiert Änderungen nur für den *heutigen* Tag (nach Serverzeit in Europe/Berlin). Anfragen für vergangene Tage werden mit `403` abgelehnt. Die Prüfung liegt bewusst im Backend, nicht im Frontend.
 - **Registrierung:** Nur mit gültigem, unbenutztem Einladungscode. Der Code wird beim Registrieren als benutzt markiert. Nutzername (4–20 Zeichen) und E-Mail müssen eindeutig sein.
-- **Admin:** Einladungscodes erzeugen dürfen nur Accounts mit Rolle `admin` (rollenbasierte Prüfung im Backend). Der erste Admin wird per Seed-Skript angelegt.
+- **Admin:** Einladungscodes erzeugen dürfen nur Accounts mit Rolle `admin` (rollenbasierte Prüfung im Backend). Der erste Admin wird per Skript angelegt (`npm run admin:create`, das Passwort wird nur im Terminal eingegeben). Einladungscodes haben das Format `XXXX-XXXX` (ohne leicht verwechselbare Zeichen), gelten einmal und standardmäßig 14 Tage.
+- **Sitzungen:** Login und Registrierung liefern ein kurzlebiges Access-Token (im Speicher des Frontends, nicht im `localStorage`) und setzen ein Refresh-Token als httpOnly-Cookie. Refresh-Tokens werden nur gehasht gespeichert, bei jeder Nutzung ausgetauscht (Rotation) und beim Abmelden widerrufen. Wird ein bereits benutztes Refresh-Token erneut verwendet, werden alle Sitzungen dieser Person beendet. Login und Registrierung sind pro IP begrenzt (10 Versuche pro Minute). Falsche E-Mail und falsches Passwort ergeben dieselbe Fehlermeldung.
 - **Freunde-Sicht:** Die API liefert Freund:innen nur die Anzahl erledigter Aufgaben des heutigen Tages (`completedCount` 0–5), keine Kategorien, keine Werte, keine Fotos. Nur bei Status `accepted`.
 - **Nutzersuche:** Liefert nur Nutzername (und später Profilbild), nie E-Mail. Genauer Treffer zuerst, danach Namen, die den Suchbegriff enthalten (case-insensitive). Suche erst ab 3 Zeichen; kürzere Anfragen werden mit `400` abgelehnt.
 - **Account löschen:** Nur mit erneuter Passwort-Eingabe. Löscht User, Tageseinträge, Freundschaften und alle Fotos (Tagesfotos und Profilbild) im Objektspeicher.
@@ -79,5 +81,7 @@ Bilder werden nicht in der Datenbank gespeichert, sondern in einem S3-kompatible
 | ADR-4 | Prisma 7 (stabil) statt Prisma 8 | 2026-12-21 | `prisma@latest` zeigt auf eine Vorabversion (8.0 RC); für ein stabiles Projekt wird die letzte stabile Version 7.10.1 fest gepinnt |
 | ADR-5 | Kostenloses Hosting: Vercel, Render Free, Neon Free | 2026-12-21 | Alles dauerhaft kostenlos. Render Free schläft nach ~15 Min.: ein geplanter Job ruft `/health` regelmäßig auf, und das Frontend weckt das Backend beim Öffnen. `/health` greift bewusst nicht auf die DB zu, damit Neon schlafen darf. Upgrade auf bezahlten Plan ohne Code-Änderung möglich. Fotos über eine Speicher-Schnittstelle, damit der Anbieter austauschbar bleibt |
 | ADR-6 | Entwicklung ohne Pflicht zu Docker | 2026-12-21 | Auf dem Entwicklungsrechner gibt es keine Admin-Rechte und Docker Desktop ist lizenzrechtlich unklar. Entwicklung gegen eine Neon-Dev-Datenbank; `docker-compose.yml` bleibt als Option für andere Rechner. CI testet Migrationen gegen echtes Postgres |
+| ADR-7 | Eigene Auth mit JWT + Refresh-Token-Cookie statt Auth-Dienst | 2026-12-21 | Registrierung per Einladungscode und Rollen sind einfach selbst umzusetzen; kein externer Dienst und keine Kosten. Das Access-Token liegt nur im Speicher, das Refresh-Token als httpOnly-Cookie (`SameSite=None; Secure` in Produktion, weil Frontend und Backend auf verschiedenen Domains laufen) |
+| ADR-8 | E2E-Tests mit Datenbank nur gegen Wegwerf-Datenbank | 2026-12-21 | Die Tests leeren alle Tabellen. Sie laufen in der CI gegen einen Postgres-Container; lokal nur, wenn `TEST_DATABASE_URL` gesetzt ist und auf ein eigenes Schema zeigt. Die Neon-Datenbank wird nie dafür benutzt |
 
 > Hinweis zu ADR-2: Eigene Aufgaben (nach dem MVP) würden ein flexibleres Modell brauchen, z. B. eine Tabelle `Task` plus Einträge pro Aufgabe. Das wird dann per Migration umgebaut. Für den MVP bleiben die festen Felder bewusst einfach.

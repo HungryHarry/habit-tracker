@@ -9,6 +9,7 @@ describe('Health (e2e)', () => {
 
   beforeEach(async () => {
     process.env.DATABASE_URL ??= 'postgresql://unused:unused@localhost:5432/unused';
+    process.env.JWT_ACCESS_SECRET ??= 'e2e-secret';
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();

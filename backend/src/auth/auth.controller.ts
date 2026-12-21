@@ -1,0 +1,97 @@
+import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import type { Request, Response } from 'express';
+import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from './auth.schemas.js';
+import { AuthService } from './auth.service.js';
+import type { AuthResult, AuthUser, PublicUser } from './auth.types.js';
+import { CurrentUser } from './current-user.decorator.js';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
+
+export const REFRESH_COOKIE = 'refresh_token';
+const REFRESH_COOKIE_PATH = '/api/auth';
+
+type SessionResponse = { accessToken: string; user: PublicUser };
+
+@Controller('auth')
+@UseGuards(ThrottlerGuard)
+export class AuthController {
+  private readonly secureCookies: boolean;
+
+  constructor(
+    private readonly auth: AuthService,
+    config: ConfigService,
+  ) {
+    this.secureCookies = config.get('NODE_ENV') === 'production';
+  }
+
+  @Post('register')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async register(
+    @Body({ schema: registerSchema }) body: RegisterInput,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<SessionResponse> {
+    return this.startSession(res, await this.auth.register(body));
+  }
+
+  @Post('login')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async login(
+    @Body({ schema: loginSchema }) body: LoginInput,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<SessionResponse> {
+    return this.startSession(res, await this.auth.login(body));
+  }
+
+  @Post('refresh')
+  @HttpCode(200)
+  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<SessionResponse> {
+    try {
+      return this.startSession(res, await this.auth.refresh(this.readCookie(req)));
+    } catch (error) {
+      this.clearCookie(res);
+      throw error;
+    }
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    await this.auth.logout(this.readCookie(req));
+    this.clearCookie(res);
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  me(@CurrentUser() user: AuthUser): Promise<PublicUser> {
+    return this.auth.me(user.id);
+  }
+
+  private startSession(res: Response, result: AuthResult): SessionResponse {
+    res.cookie(REFRESH_COOKIE, result.refreshToken, {
+      httpOnly: true,
+      secure: this.secureCookies,
+      // Frontend and API run on different sites in production (Vercel/Render),
+      // so the cookie must be SameSite=None there; it is only sent over HTTPS.
+      sameSite: this.secureCookies ? 'none' : 'lax',
+      path: REFRESH_COOKIE_PATH,
+      expires: result.refreshTokenExpiresAt,
+    });
+    return { accessToken: result.accessToken, user: result.user };
+  }
+
+  private clearCookie(res: Response): void {
+    res.clearCookie(REFRESH_COOKIE, {
+      path: REFRESH_COOKIE_PATH,
+      httpOnly: true,
+      secure: this.secureCookies,
+      sameSite: this.secureCookies ? 'none' : 'lax',
+    });
+  }
+
+  private readCookie(req: Request): string | undefined {
+    const cookies = req.cookies as Record<string, string> | undefined;
+    return cookies?.[REFRESH_COOKIE];
+  }
+}

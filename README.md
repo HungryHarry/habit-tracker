@@ -31,9 +31,11 @@ Requirements: Node.js (version in [`.node-version`](.node-version), e.g. via [fn
 ```bash
 # Backend
 cd backend
-cp .env.example .env   # set DATABASE_URL
+cp .env.example .env   # set DATABASE_URL and JWT_ACCESS_SECRET
 npm install
 npm run db:migrate
+npm run admin:create   # first admin account (asks for the password)
+npm run invite:create -- <admin-username>   # invite code for a new user
 npm run start:dev      # http://localhost:3000/health
 
 # Frontend (second terminal)
@@ -43,7 +45,7 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
-Useful scripts (in `frontend/` and `backend/`): `npm run lint`, `npm test`, `npm run build`. The backend also has `npm run test:e2e` and `npm run typecheck`.
+Useful scripts (in `frontend/` and `backend/`): `npm run lint`, `npm test`, `npm run build`. The backend also has `npm run test:e2e` and `npm run typecheck`. The e2e tests that need a database only run when `TEST_DATABASE_URL` is set; they empty all tables, so point it at a throwaway database (CI does this with a Postgres container).
 
 ## Documentation
 
