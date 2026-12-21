@@ -1,14 +1,15 @@
-import { ForbiddenException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
 import type { DailyEntry } from '../generated/prisma/client.js';
 import { processImage } from '../photos/image.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { dailyPhotoKey, signedUrlOrNull } from '../storage/photo-keys.js';
 import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
-import { berlinDay, dayToDate } from './berlin-day.js';
+import { berlinDay, daysBetween, dayToDate } from './berlin-day.js';
 import type { UpdateEntryInput } from './entries.schemas.js';
+import { dayNumber, summarize, TASK_COUNT, type HistorySummary } from './history.js';
 
-export const TASK_COUNT = 5;
+export { TASK_COUNT };
 
 export type EntryValues = {
   pagesRead: number | null;
@@ -20,12 +21,24 @@ export type EntryValues = {
 
 export type DayView = {
   date: string;
+  /** DAY 1 = day of registration */
+  dayNumber: number;
+  isToday: boolean;
   completedCount: number;
   done: boolean;
   entry: EntryValues & {
     /** Short-lived signed link to the daily photo; only ever sent to its owner. */
     photoUrl: string | null;
   };
+};
+
+export type HistoryView = {
+  /** Day of registration (DAY 1) and today, both `YYYY-MM-DD` in Europe/Berlin */
+  firstDay: string;
+  today: string;
+  /** Days with at least one task done; all other days in the range have 0 */
+  days: { date: string; completedCount: number }[];
+  summary: HistorySummary;
 };
 
 const EMPTY: EntryValues = { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null };
@@ -55,8 +68,6 @@ export function countCompleted(values: EntryValues): number {
   ].filter(Boolean).length;
 }
 
-
-
 @Injectable()
 export class EntriesService {
   constructor(
@@ -65,11 +76,27 @@ export class EntriesService {
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
-  private async toDayView(date: string, entry: DailyEntry | null): Promise<DayView> {
+  private async toDayView(userId: string, date: string, entry: DailyEntry | null): Promise<DayView> {
     const values = toEntryValues(entry);
     const completedCount = countCompleted(values);
-    const photoUrl = await signedUrlOrNull(this.storage, entry?.photoKey ?? null);
-    return { date, completedCount, done: completedCount === TASK_COUNT, entry: { ...values, photoUrl } };
+    const [firstDay, photoUrl] = await Promise.all([
+      this.firstDay(userId),
+      signedUrlOrNull(this.storage, entry?.photoKey ?? null),
+    ]);
+    return {
+      date,
+      dayNumber: dayNumber(firstDay, date),
+      isToday: date === this.today(),
+      completedCount,
+      done: completedCount === TASK_COUNT,
+      entry: { ...values, photoUrl },
+    };
+  }
+
+  /** Day of registration in Europe/Berlin = DAY 1. */
+  private async firstDay(userId: string): Promise<string> {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { createdAt: true } });
+    return berlinDay(user.createdAt);
   }
 
   private assertToday(date: string): void {
@@ -82,11 +109,19 @@ export class EntriesService {
     return berlinDay(this.clock());
   }
 
+  /** Today or a past day since registration (read-only unless it is today). */
   async getDay(userId: string, date: string): Promise<DayView> {
+    const today = this.today();
+    if (date !== today) {
+      const firstDay = await this.firstDay(userId);
+      if (daysBetween(firstDay, date) < 0 || daysBetween(date, today) < 0) {
+        throw new NotFoundException({ code: 'DAY_NOT_AVAILABLE', message: 'Only days since registration up to today' });
+      }
+    }
     const entry = await this.prisma.dailyEntry.findUnique({
       where: { userId_date: { userId, date: dayToDate(date) } },
     });
-    return this.toDayView(date, entry);
+    return this.toDayView(userId, date, entry);
   }
 
   /** Changes are only allowed for today in Europe/Berlin (ADR-3). */
@@ -108,7 +143,7 @@ export class EntriesService {
       create: { userId, date: dayToDate(date), ...data },
       update: data,
     });
-    return this.toDayView(date, entry);
+    return this.toDayView(userId, date, entry);
   }
 
   /** Uploads or replaces today's photo (F3). The old file is deleted afterwards. */
@@ -129,16 +164,30 @@ export class EntriesService {
       update: { photoKey: key },
     });
     if (previous?.photoKey) await this.storage.delete(previous.photoKey);
-    return this.toDayView(date, entry);
+    return this.toDayView(userId, date, entry);
   }
 
   async removePhoto(userId: string, date: string): Promise<DayView> {
     this.assertToday(date);
     const where = { userId_date: { userId, date: dayToDate(date) } };
     const existing = await this.prisma.dailyEntry.findUnique({ where });
-    if (!existing?.photoKey) return this.toDayView(date, existing);
+    if (!existing?.photoKey) return this.toDayView(userId, date, existing);
     const entry = await this.prisma.dailyEntry.update({ where, data: { photoKey: null } });
     await this.storage.delete(existing.photoKey);
-    return this.toDayView(date, entry);
+    return this.toDayView(userId, date, entry);
+  }
+
+  /** Calendar and counters for the stats tab. */
+  async history(userId: string): Promise<HistoryView> {
+    const [firstDay, entries] = await Promise.all([
+      this.firstDay(userId),
+      this.prisma.dailyEntry.findMany({ where: { userId }, orderBy: { date: 'asc' } }),
+    ]);
+    const today = this.today();
+    const days = entries
+      .map((entry) => ({ date: entry.date.toISOString().slice(0, 10), completedCount: countCompleted(toEntryValues(entry)) }))
+      .filter((day) => day.completedCount > 0 && daysBetween(firstDay, day.date) >= 0 && daysBetween(day.date, today) >= 0);
+    const counts = new Map(days.map((day) => [day.date, day.completedCount]));
+    return { firstDay, today, days, summary: summarize(firstDay, today, counts) };
   }
 }

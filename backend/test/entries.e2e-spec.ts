@@ -14,6 +14,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
   let prisma: PrismaService;
   let now = new Date('2026-12-21T12:00:00Z');
   let token: string;
+  let userId: string;
 
   beforeAll(async () => {
     migrateTestDatabase(testDatabaseUrl!);
@@ -33,9 +34,17 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
   beforeEach(async () => {
     now = new Date('2026-12-21T12:00:00Z');
     await prisma.$executeRawUnsafe('TRUNCATE TABLE refresh_tokens, friendships, daily_entries, invite_codes, users CASCADE');
-    await prisma.user.create({
-      data: { username: 'kai_90', email: 'kai@example.com', passwordHash: await hashPassword('secret123') },
-    });
+    // Registered on 18 Dec (Berlin), so 21 Dec is DAY 4
+    userId = (
+      await prisma.user.create({
+        data: {
+          username: 'kai_90',
+          email: 'kai@example.com',
+          passwordHash: await hashPassword('secret123'),
+          createdAt: new Date('2026-12-18T09:00:00Z'),
+        },
+      })
+    ).id;
     const res = await http().post('/api/auth/login').send({ email: 'kai@example.com', password: 'secret123' }).expect(200);
     token = res.body.accessToken;
   });
@@ -55,6 +64,8 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
     const res = await http().get('/api/entries/today').set(auth()).expect(200);
     expect(res.body).toEqual({
       date: '2026-12-21',
+      dayNumber: 4,
+      isToday: true,
       completedCount: 0,
       done: false,
       entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null, photoUrl: null },
@@ -95,5 +106,69 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
     await http().patch('/api/entries/21.12.2026').set(auth()).send({ pagesRead: 1 }).expect(400);
     await http().patch('/api/entries/2026-12-21').set(auth()).send({ pagesRead: -1 }).expect(400);
     await http().patch('/api/entries/2026-12-21').set(auth()).send({ photoKey: 'x' }).expect(400);
+  });
+
+  describe('past days and history', () => {
+    const entry = (date: string, data: Record<string, unknown>) =>
+      prisma.dailyEntry.create({ data: { userId, date: new Date(`${date}T00:00:00Z`), ...data } });
+    const all = { pagesRead: 10, photoKey: 'users/x/daily/a.jpg', weightKg: 80, sportType: 'Laufen', sportMinutes: 20, mobilityMinutes: 10 };
+
+    it('shows a past day read-only with its DAY number', async () => {
+      await entry('2026-12-19', { pagesRead: 12, weightKg: 78.4 });
+
+      const res = await http().get('/api/entries/2026-12-19').set(auth()).expect(200);
+      expect(res.body).toMatchObject({
+        date: '2026-12-19',
+        dayNumber: 2,
+        isToday: false,
+        completedCount: 2,
+        done: false,
+        entry: { pagesRead: 12, weightKg: 78.4 },
+      });
+
+      const empty = await http().get('/api/entries/2026-12-18').set(auth()).expect(200);
+      expect(empty.body).toMatchObject({ dayNumber: 1, completedCount: 0 });
+
+      const locked = await http().patch('/api/entries/2026-12-19').set(auth()).send({ pagesRead: 20 }).expect(403);
+      expect(locked.body.code).toBe('DAY_LOCKED');
+    });
+
+    it('rejects days before registration and in the future', async () => {
+      const before = await http().get('/api/entries/2026-12-17').set(auth()).expect(404);
+      expect(before.body.code).toBe('DAY_NOT_AVAILABLE');
+      await http().get('/api/entries/2026-12-22').set(auth()).expect(404);
+      await http().get('/api/entries/nope').set(auth()).expect(400);
+    });
+
+    it('returns the calendar data and counters', async () => {
+      await entry('2026-12-18', all);
+      await entry('2026-12-19', { pagesRead: 5 });
+      // 20 Dec: nothing; 21 Dec (today): partial, not counted yet
+
+      await http().patch('/api/entries/2026-12-21').set(auth()).send({ pagesRead: 3 }).expect(200);
+      const res = await http().get('/api/entries/history').set(auth()).expect(200);
+      expect(res.body).toEqual({
+        firstDay: '2026-12-18',
+        today: '2026-12-21',
+        days: [
+          { date: '2026-12-18', completedCount: 5 },
+          { date: '2026-12-19', completedCount: 1 },
+          { date: '2026-12-21', completedCount: 1 },
+        ],
+        summary: { total: 3, done: 1, partial: 1, missed: 1 },
+      });
+    });
+
+    it('keeps other users out', async () => {
+      const other = await prisma.user.create({
+        data: { username: 'nico', email: 'nico@example.com', passwordHash: 'x', createdAt: new Date('2026-12-01T09:00:00Z') },
+      });
+      await prisma.dailyEntry.create({ data: { userId: other.id, date: new Date('2026-12-19T00:00:00Z'), ...all } });
+
+      const res = await http().get('/api/entries/2026-12-19').set(auth()).expect(200);
+      expect(res.body.completedCount).toBe(0);
+      const history = await http().get('/api/entries/history').set(auth()).expect(200);
+      expect(history.body.days).toEqual([]);
+    });
   });
 });

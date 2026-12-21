@@ -18,7 +18,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { photoUpload, requireFile } from '../photos/upload.js';
 import { isValidDay } from './berlin-day.js';
 import { updateEntrySchema, type UpdateEntryInput } from './entries.schemas.js';
-import { EntriesService, type DayView } from './entries.service.js';
+import { EntriesService, type DayView, type HistoryView } from './entries.service.js';
 
 @Controller('entries')
 @UseGuards(JwtAuthGuard)
@@ -29,6 +29,19 @@ export class EntriesController {
   @Get('today')
   today(@CurrentUser() user: AuthUser): Promise<DayView> {
     return this.entries.getDay(user.id, this.entries.today());
+  }
+
+  /** Calendar data and counters for the stats tab. Declared before `:date`. */
+  @Get('history')
+  history(@CurrentUser() user: AuthUser): Promise<HistoryView> {
+    return this.entries.history(user.id);
+  }
+
+  /** A past day since registration, read-only (or today). */
+  @Get(':date')
+  day(@CurrentUser() user: AuthUser, @Param('date') date: string): Promise<DayView> {
+    assertValidDay(date);
+    return this.entries.getDay(user.id, date);
   }
 
   /** Updates one or more tasks; only for today (F3, F5). */

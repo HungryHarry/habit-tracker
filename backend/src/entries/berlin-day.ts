@@ -23,3 +23,15 @@ export function isValidDay(day: string): boolean {
   const date = dayToDate(day);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Whole days from `from` to `to` (both `YYYY-MM-DD`); negative if `to` is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((dayToDate(to).getTime() - dayToDate(from).getTime()) / DAY_MS);
+}
+
+/** `day` shifted by `amount` days, as `YYYY-MM-DD`. */
+export function addDays(day: string, amount: number): string {
+  return new Date(dayToDate(day).getTime() + amount * DAY_MS).toISOString().slice(0, 10);
+}

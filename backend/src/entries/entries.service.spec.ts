@@ -7,7 +7,8 @@ function createService(now: string) {
   const upsert = vi.fn().mockResolvedValue({
     pagesRead: 12, photoKey: null, weightKg: null, sportType: null, sportMinutes: null, mobilityMinutes: null,
   });
-  const prisma = { dailyEntry: { upsert } } as unknown as PrismaService;
+  const user = { findUniqueOrThrow: vi.fn().mockResolvedValue({ createdAt: new Date('2026-12-20T10:00:00Z') }) };
+  const prisma = { dailyEntry: { upsert }, user } as unknown as PrismaService;
   return { service: new EntriesService(prisma, () => new Date(now), new MemoryPhotoStorage()), upsert };
 }
 
@@ -16,7 +17,7 @@ describe('EntriesService.update', () => {
     const { service, upsert } = createService('2026-12-21T12:00:00Z');
     const day = await service.update('u1', '2026-12-21', { pagesRead: 12 });
 
-    expect(day).toMatchObject({ date: '2026-12-21', completedCount: 1, done: false });
+    expect(day).toMatchObject({ date: '2026-12-21', dayNumber: 2, isToday: true, completedCount: 1, done: false });
     expect(upsert).toHaveBeenCalledWith(
       expect.objectContaining({ update: { pagesRead: 12 }, create: expect.objectContaining({ userId: 'u1', pagesRead: 12 }) }),
     );

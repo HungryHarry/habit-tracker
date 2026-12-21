@@ -44,6 +44,8 @@ export function renderApp(path: string, handler: Handler = () => ({ status: 404 
 
 export const emptyDay = {
   date: '2026-12-21',
+  dayNumber: 2,
+  isToday: true,
   completedCount: 0,
   done: false,
   entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null, photoUrl: null },

@@ -7,6 +7,8 @@ import { AppShell } from './layout/AppShell'
 import { LoginPage } from './pages/LoginPage'
 import { AccountPage } from './account/AccountPage'
 import { InvitePage } from './invites/InvitePage'
+import { PastDayPage } from './history/PastDayPage'
+import { StatsPage } from './stats/StatsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { TodayPage } from './today/TodayPage'
 
@@ -20,7 +22,9 @@ function App() {
       <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
         <Route path="/" element={<TodayPage />} />
+        <Route path="/day/:date" element={<PastDayPage />} />
         <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/stats" element={<StatsPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/account/invite" element={<InvitePage />} />
       </Route>

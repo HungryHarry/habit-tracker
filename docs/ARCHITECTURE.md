@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **v0.13** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde, Account, Fotos, Deployment, Einladungscodes in der App) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **v0.14** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde, Account, Fotos, Deployment, Einladungscodes in der App, vergangene Tage und Stats) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -61,7 +61,9 @@ Ein „Tag“ richtet sich nach der Zeitzone der Nutzer:in (MVP: Europe/Berlin).
 
 ## Wichtige Regeln im Backend
 - **Tagessperre:** Das Backend akzeptiert Änderungen nur für den *heutigen* Tag (nach Serverzeit in Europe/Berlin). Anfragen für andere Tage werden mit `403` (`DAY_LOCKED`) abgelehnt. Die Prüfung liegt bewusst im Backend, nicht im Frontend. Die Uhrzeit kommt über einen austauschbaren `CLOCK`-Provider, damit Tests Mitternacht simulieren können.
-- **Tageseintrag:** `GET /api/entries/today` liefert den heutigen Tag mit Werten, `completedCount` und `done`. `PATCH /api/entries/:date` ändert einzelne Aufgaben; ein weggelassenes Feld bleibt, `null` setzt es zurück. Sport wird nur zusammen gesendet (Sportart + Minuten). Der Eintrag wird beim ersten Speichern angelegt.
+- **Tageseintrag:** `GET /api/entries/today` liefert den heutigen Tag mit Werten, `completedCount`, `done`, `dayNumber` und `isToday`. `PATCH /api/entries/:date` ändert einzelne Aufgaben; ein weggelassenes Feld bleibt, `null` setzt es zurück. Sport wird nur zusammen gesendet (Sportart + Minuten). Der Eintrag wird beim ersten Speichern angelegt.
+- **Vergangene Tage:** DAY 1 ist der Tag der Registrierung (`created_at` in Europe/Berlin). `GET /api/entries/:date` liefert jeden Tag von DAY 1 bis heute, nur lesend; davor oder danach gibt es `404` (`DAY_NOT_AVAILABLE`). Das Foto vergangener Tage kommt wie heute als signierter Link.
+- **Stats:** `GET /api/entries/history` liefert `firstDay`, `today`, alle Tage mit mindestens einer erledigten Aufgabe und die Zähler `done` (alle 5), `partial` (1–4), `missed` (0) samt `total`. Gezählt werden alle abgeschlossenen Tage seit DAY 1; der heutige erst, sobald er geschafft ist, damit er nicht schon morgens als „nichts geschafft“ zählt. Die Zählung liegt im Backend, das Frontend zeichnet nur den Kalender.
 - **Registrierung:** Nur mit gültigem, unbenutztem Einladungscode. Der Code wird beim Registrieren als benutzt markiert. Nutzername (4–20 Zeichen) und E-Mail müssen eindeutig sein.
 - **Admin:** Einladungscodes erzeugen dürfen nur Accounts mit Rolle `admin` (rollenbasierte Prüfung im Backend). Der erste Admin wird per Skript angelegt (`npm run admin:create`, das Passwort wird nur im Terminal eingegeben). Einladungscodes haben das Format `XXXX-XXXX` (ohne leicht verwechselbare Zeichen), gelten einmal und standardmäßig 14 Tage. Admins erzeugen sie in der App unter Account → Einladungscode (`POST /api/invites`) und kopieren sie dort mit einem Tipp; der Eintrag ist nur für die Rolle `admin` sichtbar, die Prüfung macht trotzdem das Backend. `npm run invite:create` bleibt als Notlösung im Terminal.
 - **Sitzungen:** Login und Registrierung liefern ein kurzlebiges Access-Token (im Speicher des Frontends, nicht im `localStorage`) und setzen ein Refresh-Token als httpOnly-Cookie. Refresh-Tokens werden nur gehasht gespeichert, bei jeder Nutzung ausgetauscht (Rotation) und beim Abmelden gelöscht. Wird ein bereits benutztes Refresh-Token erneut verwendet, werden alle Sitzungen dieser Person beendet. Login und Registrierung sind pro IP begrenzt (10 Versuche pro Minute). Falsche E-Mail und falsches Passwort ergeben dieselbe Fehlermeldung.
