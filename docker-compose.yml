@@ -2,7 +2,7 @@
 # Matches DATABASE_URL in backend/.env.example.
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: habit
       POSTGRES_PASSWORD: habit
@@ -10,7 +10,8 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - db-data:/var/lib/postgresql/data
+      # Postgres 18+ images keep their data under /var/lib/postgresql
+      - db-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U habit -d habit_tracker"]
       interval: 5s
