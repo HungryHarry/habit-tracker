@@ -1,10 +1,51 @@
 # Habit Tracker
 
-A full-stack web app to build and track daily habits – with streaks, statistics and a clean UI.
+A full-stack web app to build and track daily habits with friends: five fixed daily tasks (reading, photo, weight, sport, mobility), a day that locks at midnight, and a friends view with daily progress.
 
-> 🚧 Work in progress – currently in the planning phase.
+> 🚧 Work in progress: project setup is done, features follow pull request by pull request.
 
 Built as a self-directed, AI-assisted project (Claude Code) following professional web development practices: separated frontend/backend, REST API, tests, CI/CD and deployment.
 
-- Project description: [docs/PROJECT.md](docs/PROJECT.md)
-- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query |
+| Backend | NestJS 12, TypeScript, Prisma 7 |
+| Database | PostgreSQL 17 |
+| Tests | Vitest, Testing Library, Supertest |
+| CI | GitHub Actions |
+
+## Project structure
+
+```
+frontend/   React app
+backend/    NestJS REST API + Prisma schema and migrations
+docs/       Project description and architecture decisions
+```
+
+## Getting started
+
+Requirements: Node.js (version in [`.node-version`](.node-version), e.g. via [fnm](https://github.com/Schniz/fnm)) and a PostgreSQL database: either a free [Neon](https://neon.tech) database or Docker (`docker compose up -d`).
+
+```bash
+# Backend
+cd backend
+cp .env.example .env   # set DATABASE_URL
+npm install
+npm run db:migrate
+npm run start:dev      # http://localhost:3000/health
+
+# Frontend (second terminal)
+cd frontend
+cp .env.example .env
+npm install
+npm run dev            # http://localhost:5173
+```
+
+Useful scripts (in `frontend/` and `backend/`): `npm run lint`, `npm test`, `npm run build`. The backend also has `npm run test:e2e` and `npm run typecheck`.
+
+## Documentation
+
+- Project description and MVP scope: [docs/PROJECT.md](docs/PROJECT.md)
+- Architecture and decisions (ADRs): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)

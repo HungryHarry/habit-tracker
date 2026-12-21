@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **Entwurf v0.5** – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **v0.6** (Grundgerüst steht) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -11,30 +11,37 @@
 ```
 Frontend und Backend sind strikt getrennt und kommunizieren ausschließlich über eine dokumentierte REST-API (OpenAPI/Swagger).
 
-## Tech-Stack (Vorschlag)
+## Tech-Stack
 | Schicht | Technologie | Status |
 |---|---|---|
-| Frontend | React, TypeScript, Vite, Tailwind CSS, React Query | vorgeschlagen |
-| Backend | NestJS (TypeScript) | ✅ entschieden |
-| Datenbank | PostgreSQL + Prisma (ORM) | vorgeschlagen |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router | ✅ eingerichtet |
+| Backend | NestJS 12 (TypeScript, ESM), @nestjs/config | ✅ eingerichtet |
+| Datenbank | PostgreSQL 17 + Prisma 7 (ORM, Driver-Adapter `pg`) | ✅ Schema + erste Migration |
 | Auth | JWT (Access + Refresh Token), Passwörter mit bcrypt/argon2 | vorgeschlagen |
-| Tests | Vitest (FE), Jest + Supertest (BE), Playwright für E2E | vorgeschlagen |
-| Lokal | Docker Compose (Frontend, Backend, DB) | vorgeschlagen |
-| CI | GitHub Actions (Lint, Tests, Build bei jedem PR) | vorgeschlagen |
-| Datei-Speicher | Cloudflare R2 oder Supabase Storage (S3-kompatibel) | vorgeschlagen |
-| Hosting | Vercel (FE), Render (BE), Neon/Supabase (DB) | vorgeschlagen |
+| Tests | Vitest + Testing Library (FE), Vitest + Supertest (BE), Playwright für E2E (später) | ✅ eingerichtet |
+| Lokal | Docker Compose für Postgres (optional, siehe ADR-6) | ✅ eingerichtet |
+| CI | GitHub Actions: Lint, Typecheck, Tests, Build, Migration gegen frische DB | ✅ eingerichtet |
+| Datei-Speicher | Supabase Storage oder Cloudflare R2 (S3-kompatibel), hinter eigener Schnittstelle | vorgeschlagen (ADR-5) |
+| Hosting | Vercel (FE), Render Free (BE), Neon Free (DB) | vorgeschlagen (ADR-5) |
 
-## Geplante Repo-Struktur (Monorepo)
+## Repo-Struktur (Monorepo)
 ```
 habit-tracker/
-├── frontend/
-├── backend/
+├── frontend/              React-App (Vite)
+│   └── src/lib/api.ts     API-Client
+├── backend/               NestJS-API
+│   ├── prisma/            Schema + Migrationen
+│   └── src/
+│       ├── health/        GET /health (ohne DB-Zugriff)
+│       └── prisma/        PrismaService (globales Modul)
 ├── docs/
-├── docker-compose.yml
-└── .github/workflows/
+├── docker-compose.yml     lokale Postgres-DB (optional)
+├── .node-version          Node-Version für fnm und CI
+└── .github/workflows/     CI
 ```
 
-## Erstes Datenmodell (Entwurf)
+## Datenmodell
+Umgesetzt in [`backend/prisma/schema.prisma`](../backend/prisma/schema.prisma).
 Die 5 Aufgaben sind fest. Deshalb gibt es pro Nutzer:in und Tag **einen** Eintrag mit festen Feldern statt frei konfigurierbarer Habits.
 
 - **User**: id, email *(eindeutig)*, username *(eindeutig, 4–20 Zeichen, für die Freundesuche)*, password_hash, avatar_key *(Profilbild im Objektspeicher, optional)*, role (`user` / `admin`), created_at
@@ -69,5 +76,8 @@ Bilder werden nicht in der Datenbank gespeichert, sondern in einem S3-kompatible
 | ADR-1 | Backend mit NestJS (TypeScript) | 2026-12-21 | Eine Sprache für Frontend und Backend; strukturierte, modulare Architektur (Module, DI); Open Source und kostenlos |
 | ADR-2 | Feste Tagesfelder statt frei konfigurierbarer Habits | 2026-12-21 | Die 5 Aufgaben sind fest vorgegeben; ein Eintrag pro Tag ist einfacher, typsicher und leicht auszuwerten |
 | ADR-3 | Tagessperre wird im Backend erzwungen | 2026-12-21 | Nachträgliches Bearbeiten ist nicht erlaubt; nur das Backend kann das verlässlich prüfen |
+| ADR-4 | Prisma 7 (stabil) statt Prisma 8 | 2026-12-21 | `prisma@latest` zeigt auf eine Vorabversion (8.0 RC); für ein stabiles Projekt wird die letzte stabile Version 7.10.1 fest gepinnt |
+| ADR-5 | Kostenloses Hosting: Vercel, Render Free, Neon Free | 2026-12-21 | Alles dauerhaft kostenlos. Render Free schläft nach ~15 Min.: ein geplanter Job ruft `/health` regelmäßig auf, und das Frontend weckt das Backend beim Öffnen. `/health` greift bewusst nicht auf die DB zu, damit Neon schlafen darf. Upgrade auf bezahlten Plan ohne Code-Änderung möglich. Fotos über eine Speicher-Schnittstelle, damit der Anbieter austauschbar bleibt |
+| ADR-6 | Entwicklung ohne Pflicht zu Docker | 2026-12-21 | Auf dem Entwicklungsrechner gibt es keine Admin-Rechte und Docker Desktop ist lizenzrechtlich unklar. Entwicklung gegen eine Neon-Dev-Datenbank; `docker-compose.yml` bleibt als Option für andere Rechner. CI testet Migrationen gegen echtes Postgres |
 
 > Hinweis zu ADR-2: Eigene Aufgaben (nach dem MVP) würden ein flexibleres Modell brauchen, z. B. eine Tabelle `Task` plus Einträge pro Aufgabe. Das wird dann per Migration umgebaut. Für den MVP bleiben die festen Felder bewusst einfach.
