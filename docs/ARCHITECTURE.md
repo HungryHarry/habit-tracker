@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **v0.8** (Grundgerüst, Registrierung/Login, Tagesliste) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **v0.9** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -65,8 +65,9 @@ Ein „Tag“ richtet sich nach der Zeitzone der Nutzer:in (MVP: Europe/Berlin).
 - **Registrierung:** Nur mit gültigem, unbenutztem Einladungscode. Der Code wird beim Registrieren als benutzt markiert. Nutzername (4–20 Zeichen) und E-Mail müssen eindeutig sein.
 - **Admin:** Einladungscodes erzeugen dürfen nur Accounts mit Rolle `admin` (rollenbasierte Prüfung im Backend). Der erste Admin wird per Skript angelegt (`npm run admin:create`, das Passwort wird nur im Terminal eingegeben). Einladungscodes haben das Format `XXXX-XXXX` (ohne leicht verwechselbare Zeichen), gelten einmal und standardmäßig 14 Tage.
 - **Sitzungen:** Login und Registrierung liefern ein kurzlebiges Access-Token (im Speicher des Frontends, nicht im `localStorage`) und setzen ein Refresh-Token als httpOnly-Cookie. Refresh-Tokens werden nur gehasht gespeichert, bei jeder Nutzung ausgetauscht (Rotation) und beim Abmelden widerrufen. Wird ein bereits benutztes Refresh-Token erneut verwendet, werden alle Sitzungen dieser Person beendet. Login und Registrierung sind pro IP begrenzt (10 Versuche pro Minute). Falsche E-Mail und falsches Passwort ergeben dieselbe Fehlermeldung.
-- **Freunde-Sicht:** Die API liefert Freund:innen nur die Anzahl erledigter Aufgaben des heutigen Tages (`completedCount` 0–5), keine Kategorien, keine Werte, keine Fotos. Nur bei Status `accepted`.
-- **Nutzersuche:** Liefert nur Nutzername (und später Profilbild), nie E-Mail. Genauer Treffer zuerst, danach Namen, die den Suchbegriff enthalten (case-insensitive). Suche erst ab 3 Zeichen; kürzere Anfragen werden mit `400` abgelehnt.
+- **Freunde-Sicht:** `GET /api/friends` liefert Freund:innen nur die Anzahl erledigter Aufgaben des heutigen Tages (`completedCount` 0–5, `done`), keine Kategorien, keine Werte, keine Fotos. Nur bei Status `accepted`. Dazu die offenen Anfragen an mich.
+- **Freundschaftsanfragen:** `POST /api/friends/requests` mit Nutzername. Hat die andere Person mich schon angefragt, wird die Freundschaft direkt angenommen. Annehmen/Ablehnen (`POST /api/friends/requests/:id/accept|decline`) darf nur die angefragte Person. Eine Ablehnung bleibt privat: Für die anfragende Person sieht die Anfrage weiter wie „Angefragt“ aus.
+- **Nutzersuche:** `GET /api/users/search?q=` liefert nur Nutzername (und später Profilbild) plus Beziehung (`none`, `requested`, `incoming`, `friend`), nie E-Mail. Genauer Treffer zuerst, danach Namen, die den Suchbegriff enthalten (Namen mit dem Begriff am Anfang zuerst, höchstens 20). Suche erst ab 3 Zeichen; kürzere Anfragen werden mit `400` abgelehnt. Die eigene Person wird nicht gefunden.
 - **Account löschen:** Nur mit erneuter Passwort-Eingabe. Löscht User, Tageseinträge, Freundschaften und alle Fotos (Tagesfotos und Profilbild) im Objektspeicher.
 - **Passwort ändern:** Erfordert das aktuelle Passwort; danach werden bestehende Refresh-Tokens ungültig.
 

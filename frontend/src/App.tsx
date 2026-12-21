@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Navigate, Route, Routes } from 'react-router'
 import { GuestOnly, RequireAuth } from './auth/RequireAuth'
+import { FriendsPage } from './friends/FriendsPage'
 import { getHealth } from './lib/api'
 import { AppShell } from './layout/AppShell'
 import { LoginPage } from './pages/LoginPage'
-import { AccountPage, FriendsPage } from './pages/PlaceholderPages'
+import { AccountPage } from './pages/PlaceholderPages'
 import { RegisterPage } from './pages/RegisterPage'
 import { TodayPage } from './today/TodayPage'
 
