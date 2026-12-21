@@ -1,7 +1,10 @@
-import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
 import type { DailyEntry } from '../generated/prisma/client.js';
+import { processImage } from '../photos/image.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { dailyPhotoKey, signedUrlOrNull } from '../storage/photo-keys.js';
+import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
 import { berlinDay, dayToDate } from './berlin-day.js';
 import type { UpdateEntryInput } from './entries.schemas.js';
 
@@ -19,7 +22,10 @@ export type DayView = {
   date: string;
   completedCount: number;
   done: boolean;
-  entry: EntryValues;
+  entry: EntryValues & {
+    /** Short-lived signed link to the daily photo; only ever sent to its owner. */
+    photoUrl: string | null;
+  };
 };
 
 const EMPTY: EntryValues = { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null };
@@ -49,18 +55,28 @@ export function countCompleted(values: EntryValues): number {
   ].filter(Boolean).length;
 }
 
-function toDayView(date: string, entry: DailyEntry | null): DayView {
-  const values = toEntryValues(entry);
-  const completedCount = countCompleted(values);
-  return { date, completedCount, done: completedCount === TASK_COUNT, entry: values };
-}
+
 
 @Injectable()
 export class EntriesService {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
+
+  private async toDayView(date: string, entry: DailyEntry | null): Promise<DayView> {
+    const values = toEntryValues(entry);
+    const completedCount = countCompleted(values);
+    const photoUrl = await signedUrlOrNull(this.storage, entry?.photoKey ?? null);
+    return { date, completedCount, done: completedCount === TASK_COUNT, entry: { ...values, photoUrl } };
+  }
+
+  private assertToday(date: string): void {
+    if (date !== this.today()) {
+      throw new ForbiddenException({ code: 'DAY_LOCKED', message: 'Only today can be changed' });
+    }
+  }
 
   today(): string {
     return berlinDay(this.clock());
@@ -70,14 +86,12 @@ export class EntriesService {
     const entry = await this.prisma.dailyEntry.findUnique({
       where: { userId_date: { userId, date: dayToDate(date) } },
     });
-    return toDayView(date, entry);
+    return this.toDayView(date, entry);
   }
 
   /** Changes are only allowed for today in Europe/Berlin (ADR-3). */
   async update(userId: string, date: string, input: UpdateEntryInput): Promise<DayView> {
-    if (date !== this.today()) {
-      throw new ForbiddenException({ code: 'DAY_LOCKED', message: 'Only today can be changed' });
-    }
+    this.assertToday(date);
 
     const data = {
       ...(input.pagesRead !== undefined && { pagesRead: input.pagesRead }),
@@ -94,6 +108,37 @@ export class EntriesService {
       create: { userId, date: dayToDate(date), ...data },
       update: data,
     });
-    return toDayView(date, entry);
+    return this.toDayView(date, entry);
+  }
+
+  /** Uploads or replaces today's photo (F3). The old file is deleted afterwards. */
+  async setPhoto(userId: string, date: string, upload: Buffer): Promise<DayView> {
+    this.assertToday(date);
+    if (!this.storage.enabled) {
+      throw new ServiceUnavailableException({ code: 'STORAGE_DISABLED', message: 'Photo upload is not available' });
+    }
+    const image = await processImage(upload, 'daily');
+    const key = dailyPhotoKey(userId, date);
+    await this.storage.put(key, image, 'image/jpeg');
+
+    const where = { userId_date: { userId, date: dayToDate(date) } };
+    const previous = await this.prisma.dailyEntry.findUnique({ where, select: { photoKey: true } });
+    const entry = await this.prisma.dailyEntry.upsert({
+      where,
+      create: { userId, date: dayToDate(date), photoKey: key },
+      update: { photoKey: key },
+    });
+    if (previous?.photoKey) await this.storage.delete(previous.photoKey);
+    return this.toDayView(date, entry);
+  }
+
+  async removePhoto(userId: string, date: string): Promise<DayView> {
+    this.assertToday(date);
+    const where = { userId_date: { userId, date: dayToDate(date) } };
+    const existing = await this.prisma.dailyEntry.findUnique({ where });
+    if (!existing?.photoKey) return this.toDayView(date, existing);
+    const entry = await this.prisma.dailyEntry.update({ where, data: { photoKey: null } });
+    await this.storage.delete(existing.photoKey);
+    return this.toDayView(date, entry);
   }
 }

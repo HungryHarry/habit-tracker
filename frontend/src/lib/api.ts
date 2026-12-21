@@ -9,7 +9,8 @@ export type User = {
   username: string
   email: string
   role: 'USER' | 'ADMIN'
-  avatarKey: string | null
+  /** Short-lived signed link to the profile picture */
+  avatarUrl: string | null
 }
 
 export type Session = {
@@ -49,7 +50,8 @@ async function toApiError(response: Response): Promise<ApiError> {
 
 async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
-  if (init.body !== undefined) headers.set('Content-Type', 'application/json')
+  // FormData sets its own multipart content type with the boundary
+  if (init.body !== undefined && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   return fetch(`${API_URL}${path}`, { ...init, headers, credentials: 'include' })
 }
@@ -100,6 +102,13 @@ export async function getHealth(): Promise<HealthResponse> {
   return response.json() as Promise<HealthResponse>
 }
 
+/** Sends one image as multipart field `photo`. */
+export function photoForm(file: Blob): FormData {
+  const form = new FormData()
+  form.append('photo', file, 'photo.jpg')
+  return form
+}
+
 export type RegisterInput = {
   inviteCode: string
   username: string
@@ -117,4 +126,7 @@ export const authApi = {
     apiRequest<Session>('/api/auth/password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword }) }),
   deleteAccount: (password: string) =>
     apiRequest<void>('/api/auth/account', { method: 'DELETE', body: JSON.stringify({ password }) }),
+  setAvatar: (file: Blob) =>
+    apiRequest<{ avatarUrl: string | null }>('/api/account/avatar', { method: 'PUT', body: photoForm(file) }),
+  removeAvatar: () => apiRequest<{ avatarUrl: null }>('/api/account/avatar', { method: 'DELETE' }),
 }

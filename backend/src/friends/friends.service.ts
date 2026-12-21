@@ -4,13 +4,15 @@ import { berlinDay, dayToDate } from '../entries/berlin-day.js';
 import { countCompleted, TASK_COUNT, toEntryValues } from '../entries/entries.service.js';
 import type { Friendship } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { signedUrlOrNull } from '../storage/photo-keys.js';
+import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
 
 /** How the signed-in user relates to another user. */
 export type Relation = 'none' | 'requested' | 'incoming' | 'friend';
 
 export type SearchResult = {
   username: string;
-  avatarKey: string | null;
+  avatarUrl: string | null;
   relation: Relation;
 };
 
@@ -21,7 +23,7 @@ export type SearchResponse = {
 
 export type FriendView = {
   username: string;
-  avatarKey: string | null;
+  avatarUrl: string | null;
   completedCount: number;
   done: boolean;
 };
@@ -29,7 +31,7 @@ export type FriendView = {
 export type IncomingRequest = {
   id: string;
   username: string;
-  avatarKey: string | null;
+  avatarUrl: string | null;
 };
 
 export type FriendsOverview = {
@@ -63,7 +65,12 @@ export class FriendsService {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
+
+  private avatarUrl(key: string | null): Promise<string | null> {
+    return signedUrlOrNull(this.storage, key);
+  }
 
   /** Finds users by name. Never returns email addresses. */
   async search(meId: string, term: string): Promise<SearchResponse> {
@@ -87,15 +94,15 @@ export class FriendsService {
       },
     });
 
-    const toResult = (username: string): SearchResult => {
+    const toResult = async (username: string): Promise<SearchResult> => {
       const user = shown.find((u) => u.username === username)!;
       const pair = rows.filter((row) => row.requesterId === user.id || row.addresseeId === user.id);
-      return { username: user.username, avatarKey: user.avatarKey, relation: relationFrom(meId, pair) };
+      return { username: user.username, avatarUrl: await this.avatarUrl(user.avatarKey), relation: relationFrom(meId, pair) };
     };
 
     return {
-      exact: ranked.exact ? toResult(ranked.exact) : null,
-      similar: ranked.similar.map(toResult),
+      exact: ranked.exact ? await toResult(ranked.exact) : null,
+      similar: await Promise.all(ranked.similar.map(toResult)),
     };
   }
 
@@ -164,16 +171,29 @@ export class FriendsService {
       where: { userId: { in: friendUsers.map((u) => u.id) }, date: dayToDate(berlinDay(this.clock())) },
     });
 
-    const friends = friendUsers
-      .map((user) => {
-        const completedCount = countCompleted(toEntryValues(entries.find((e) => e.userId === user.id) ?? null));
-        return { username: user.username, avatarKey: user.avatarKey, completedCount, done: completedCount === TASK_COUNT };
-      })
-      .sort((a, b) => b.completedCount - a.completedCount || a.username.localeCompare(b.username));
+    const friends = (
+      await Promise.all(
+        friendUsers.map(async (user) => {
+          const completedCount = countCompleted(toEntryValues(entries.find((e) => e.userId === user.id) ?? null));
+          return {
+            username: user.username,
+            avatarUrl: await this.avatarUrl(user.avatarKey),
+            completedCount,
+            done: completedCount === TASK_COUNT,
+          };
+        }),
+      )
+    ).sort((a, b) => b.completedCount - a.completedCount || a.username.localeCompare(b.username));
 
-    const incoming = rows
-      .filter((row) => row.status === 'PENDING' && row.addresseeId === meId)
-      .map((row) => ({ id: row.id, username: row.requester.username, avatarKey: row.requester.avatarKey }));
+    const incoming = await Promise.all(
+      rows
+        .filter((row) => row.status === 'PENDING' && row.addresseeId === meId)
+        .map(async (row) => ({
+          id: row.id,
+          username: row.requester.username,
+          avatarUrl: await this.avatarUrl(row.requester.avatarKey),
+        })),
+    );
 
     return { friends, incoming };
   }

@@ -1,18 +1,35 @@
+import { useState } from 'react'
+
 type AvatarProps = {
   username: string
-  size: 36 | 40 | 64
+  /** Signed link to the profile picture; without one the initial is shown. */
+  url?: string | null
+  size: 36 | 40 | 44 | 64 | 80
   muted?: boolean
 }
 
-const SIZES = { 36: 'size-9 text-sm', 40: 'size-10 text-base', 64: 'size-16 text-xl' }
+const SIZES = {
+  36: 'size-9 text-sm',
+  40: 'size-10 text-base',
+  44: 'size-11 text-[15px]',
+  64: 'size-16 text-xl',
+  80: 'size-20 text-2xl',
+}
 
-/** Initial of the user until profile pictures can be uploaded. */
-export function Avatar({ username, size, muted = false }: AvatarProps) {
+/** Profile picture, or the user's initial when there is none (or it fails to load). */
+export function Avatar({ username, url, size, muted = false }: AvatarProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const base = `flex shrink-0 items-center justify-center overflow-hidden rounded-full ${SIZES[size]}`
+
+  if (url && url !== failedUrl) {
+    return (
+      <span aria-hidden="true" className={`${base} bg-line`}>
+        <img src={url} alt="" className="size-full object-cover" onError={() => setFailedUrl(url)} />
+      </span>
+    )
+  }
   return (
-    <span
-      aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-zinc-700 ${SIZES[size]} ${muted ? 'bg-zinc-100' : 'bg-line'}`}
-    >
+    <span aria-hidden="true" className={`${base} font-semibold text-zinc-700 ${muted ? 'bg-zinc-100' : 'bg-line'}`}>
       {username.charAt(0).toUpperCase()}
     </span>
   )

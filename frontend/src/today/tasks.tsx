@@ -11,8 +11,6 @@ export type Task = {
   icon: ReactNode
   /** Display value when done, otherwise null. */
   value: (entry: EntryValues) => string | null
-  /** The photo upload comes in a later step. */
-  available: boolean
 }
 
 const icon = (path: ReactNode) => (
@@ -34,12 +32,11 @@ export const TASKS: Task[] = [
       </>,
     ),
     value: (e) => (e.pagesRead === null ? null : `${e.pagesRead} ${e.pagesRead === 1 ? 'Seite' : 'Seiten'}`),
-    available: true,
   },
   {
     key: 'photo',
     title: 'Tagesfoto',
-    prompt: 'Foto-Upload kommt bald',
+    prompt: 'Foto hochladen',
     icon: icon(
       <>
         <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
@@ -47,7 +44,6 @@ export const TASKS: Task[] = [
       </>,
     ),
     value: (e) => (e.hasPhoto ? 'hochgeladen' : null),
-    available: false,
   },
   {
     key: 'weight',
@@ -61,7 +57,6 @@ export const TASKS: Task[] = [
       </>,
     ),
     value: (e) => (e.weightKg === null ? null : formatWeight(e.weightKg)),
-    available: true,
   },
   {
     key: 'sport',
@@ -69,7 +64,6 @@ export const TASKS: Task[] = [
     prompt: 'Sportart und Dauer eintragen',
     icon: icon(<path d="M3 12h4l2.5-6 5 12 2.5-6h4" />),
     value: (e) => (e.sport === null ? null : formatSport(e.sport)),
-    available: true,
   },
   {
     key: 'mobility',
@@ -84,6 +78,5 @@ export const TASKS: Task[] = [
       </>,
     ),
     value: (e) => (e.mobilityMinutes === null ? null : `${e.mobilityMinutes} Min.`),
-    available: true,
   },
 ]

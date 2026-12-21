@@ -1,7 +1,21 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Put,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { photoUpload, requireFile } from '../photos/upload.js';
 import { isValidDay } from './berlin-day.js';
 import { updateEntrySchema, type UpdateEntryInput } from './entries.schemas.js';
 import { EntriesService, type DayView } from './entries.service.js';
@@ -24,9 +38,31 @@ export class EntriesController {
     @Param('date') date: string,
     @Body({ schema: updateEntrySchema }) body: UpdateEntryInput,
   ): Promise<DayView> {
-    if (!isValidDay(date)) {
-      throw new BadRequestException({ code: 'INVALID_DATE', message: 'Date must be YYYY-MM-DD' });
-    }
+    assertValidDay(date);
     return this.entries.update(user.id, date, body);
+  }
+
+  /** Uploads today's photo as multipart field `photo` (max. 10 MB). */
+  @Put(':date/photo')
+  @UseInterceptors(FileInterceptor('photo', photoUpload))
+  setPhoto(
+    @CurrentUser() user: AuthUser,
+    @Param('date') date: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ): Promise<DayView> {
+    assertValidDay(date);
+    return this.entries.setPhoto(user.id, date, requireFile(file));
+  }
+
+  @Delete(':date/photo')
+  removePhoto(@CurrentUser() user: AuthUser, @Param('date') date: string): Promise<DayView> {
+    assertValidDay(date);
+    return this.entries.removePhoto(user.id, date);
+  }
+}
+
+function assertValidDay(date: string): void {
+  if (!isValidDay(date)) {
+    throw new BadRequestException({ code: 'INVALID_DATE', message: 'Date must be YYYY-MM-DD' });
   }
 }

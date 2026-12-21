@@ -94,7 +94,7 @@ function SearchResults({ query, onClear }: { query: string; onClear: () => void 
         <>
           <span className="mx-1 mb-2 block text-[13px] font-medium text-muted">Genauer Treffer</span>
           <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-3.5">
-            <Avatar username={results.exact.username} size={64} />
+            <Avatar username={results.exact.username} url={results.exact.avatarUrl} size={64} />
             <span className="grow text-[17px] font-semibold">@{results.exact.username}</span>
             <RequestButton result={results.exact} pending={request.isPending} onRequest={(name) => request.mutate(name)} />
           </div>
@@ -107,7 +107,7 @@ function SearchResults({ query, onClear }: { query: string; onClear: () => void 
           <ul className="flex flex-col rounded-2xl border border-line bg-white px-3.5 py-1">
             {results.similar.map((result, index) => (
               <li key={result.username} className={`flex h-[60px] items-center gap-3 ${index > 0 ? 'border-t border-zinc-100' : ''}`}>
-                <Avatar username={result.username} size={36} muted />
+                <Avatar username={result.username} url={result.avatarUrl} size={36} muted />
                 <span className="grow text-[15px] font-medium">@{result.username}</span>
                 <RequestButton result={result} pending={request.isPending} onRequest={(name) => request.mutate(name)} />
               </li>
@@ -180,7 +180,7 @@ function FriendsOverviewSection() {
           <ul className="flex flex-col gap-2">
             {incoming.map((req) => (
               <li key={req.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-3.5 py-3">
-                <Avatar username={req.username} size={40} />
+                <Avatar username={req.username} url={req.avatarUrl} size={40} />
                 <span className="grow text-[15px] font-semibold">@{req.username}</span>
                 <button
                   type="button"
@@ -220,7 +220,7 @@ function FriendsOverviewSection() {
           <ul className="flex flex-col gap-2">
             {friends.map((friend) => (
               <li key={friend.username} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-3.5 py-3">
-                <Avatar username={friend.username} size={40} />
+                <Avatar username={friend.username} url={friend.avatarUrl} size={40} />
                 <span className="grow text-[15px] font-semibold">@{friend.username}</span>
                 <span className={`text-[15px] font-semibold ${friend.done ? 'text-accent' : 'text-muted'}`}>
                   {friend.done ? 'geschafft' : `${friend.completedCount}/5`}

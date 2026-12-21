@@ -8,7 +8,7 @@ import { setAccessToken } from '../lib/api'
 
 type Handler = (path: string, init: RequestInit) => { status: number; body?: unknown } | undefined
 
-export const testUser = { id: 'u1', username: 'kai_90', email: 'kai@example.com', role: 'USER', avatarKey: null }
+export const testUser = { id: 'u1', username: 'kai_90', email: 'kai@example.com', role: 'USER', avatarUrl: null }
 
 /**
  * Renders the app at a path with a fake backend. Health and refresh have
@@ -46,7 +46,7 @@ export const emptyDay = {
   date: '2026-12-21',
   completedCount: 0,
   done: false,
-  entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null },
+  entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null, photoUrl: null },
 }
 
 /** Signed in, with `day` as today's entry. */

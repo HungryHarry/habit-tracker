@@ -19,7 +19,8 @@ export type PublicUser = {
   username: string;
   email: string;
   role: Role;
-  avatarKey: string | null;
+  /** Short-lived signed link to the profile picture */
+  avatarUrl: string | null;
 };
 
 export type AuthResult = {

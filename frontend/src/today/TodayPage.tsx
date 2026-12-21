@@ -2,9 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/auth-context'
+import { authErrorMessage } from '../auth/error-messages'
+import { Avatar } from '../components/Avatar'
+import { prepareImage } from '../photos/prepare-image'
 import { ApiError } from '../lib/api'
 import { entriesApi, TASK_COUNT, TODAY_QUERY_KEY, type DayView, type EntryUpdate } from './entries-api'
 import { formatDay } from './format'
+import { PhotoSheet } from './PhotoSheet'
 import { TaskSheet } from './TaskSheet'
 import { TASKS, type Task } from './tasks'
 
@@ -12,9 +16,18 @@ function saveErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.code === 'DAY_LOCKED') {
     return 'Dieser Tag ist schon abgeschlossen. Die Liste zeigt jetzt den neuen Tag.'
   }
+  if (error instanceof ApiError && (error.code === 'UNSUPPORTED_IMAGE' || error.code === 'STORAGE_DISABLED')) {
+    return authErrorMessage(error)
+  }
+  if (error instanceof ApiError && error.status === 413) return 'Das Bild ist zu groß (höchstens 10 MB).'
   if (error instanceof ApiError && error.status === 400) return 'Bitte prüfe deine Eingabe.'
   return 'Speichern hat nicht geklappt. Bitte versuche es noch einmal.'
 }
+
+type Change =
+  | { date: string; kind: 'values'; update: EntryUpdate }
+  | { date: string; kind: 'photo'; file: File }
+  | { date: string; kind: 'removePhoto' }
 
 /** Today's list with the 5 tasks (wireframes 3–5). */
 export function TodayPage() {
@@ -24,7 +37,16 @@ export function TodayPage() {
   const today = useQuery({ queryKey: TODAY_QUERY_KEY, queryFn: entriesApi.today })
 
   const save = useMutation({
-    mutationFn: ({ date, update }: { date: string; update: EntryUpdate }) => entriesApi.update(date, update),
+    mutationFn: async (change: Change) => {
+      switch (change.kind) {
+        case 'values':
+          return entriesApi.update(change.date, change.update)
+        case 'photo':
+          return entriesApi.uploadPhoto(change.date, await prepareImage(change.file))
+        case 'removePhoto':
+          return entriesApi.removePhoto(change.date)
+      }
+    },
     onSuccess: (day) => {
       queryClient.setQueryData<DayView>(TODAY_QUERY_KEY, day)
       setOpenTask(null)
@@ -53,9 +75,9 @@ export function TodayPage() {
         <Link
           to="/account"
           aria-label={`Account von ${user?.username ?? ''}`}
-          className="flex size-11 items-center justify-center rounded-full bg-line text-[15px] font-semibold text-zinc-700"
+          className="rounded-full"
         >
-          {user?.username.charAt(0).toUpperCase()}
+          {user && <Avatar username={user.username} url={user.avatarUrl} size={44} />}
         </Link>
       </header>
 
@@ -115,14 +137,24 @@ export function TodayPage() {
           </ul>
           {day.done && <p className="mt-3 px-1 text-[13px] text-muted">Antippen zum Korrigieren, bis heute 23:59.</p>}
 
-          {openTask && (
+          {openTask?.key === 'photo' && (
+            <PhotoSheet
+              photoUrl={day.entry.photoUrl}
+              pending={save.isPending}
+              error={save.isError ? saveErrorMessage(save.error) : null}
+              onSave={(file) => save.mutate({ date: day.date, kind: 'photo', file })}
+              onRemove={() => save.mutate({ date: day.date, kind: 'removePhoto' })}
+              onClose={() => setOpenTask(null)}
+            />
+          )}
+          {openTask && openTask.key !== 'photo' && (
             <TaskSheet
               key={openTask.key}
               task={openTask}
               entry={day.entry}
               pending={save.isPending}
               error={save.isError ? saveErrorMessage(save.error) : null}
-              onSave={(update) => save.mutate({ date: day.date, update })}
+              onSave={(update) => save.mutate({ date: day.date, kind: 'values', update })}
               onClose={() => setOpenTask(null)}
             />
           )}

@@ -12,6 +12,8 @@ export type AuthContextValue = AuthState & {
   logout: () => Promise<void>
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>
   deleteAccount: (password: string) => Promise<void>
+  /** Uploads (file) or removes (null) the profile picture. */
+  setAvatar: (file: Blob | null) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

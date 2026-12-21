@@ -2,9 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/auth-context'
 import { authErrorMessage } from '../auth/error-messages'
 import { FormError } from '../components/AuthLayout'
+import { Avatar } from '../components/Avatar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Sheet } from '../components/Sheet'
 import { TextField } from '../components/TextField'
+import { checkImageFile, prepareImage } from '../photos/prepare-image'
+import { PhotoPicker } from '../photos/PhotoPicker'
 
 type Dialog = 'password' | 'delete' | null
 
@@ -26,23 +29,7 @@ export function AccountPage() {
         </p>
       )}
 
-      <section aria-label="Profil" className="mt-5 flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-4">
-        <div className="flex items-center gap-4">
-          <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-line text-2xl font-semibold text-zinc-700" aria-hidden="true">
-            {user.username.charAt(0).toUpperCase()}
-          </span>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-lg font-semibold">@{user.username}</span>
-            <span className="truncate text-sm text-muted">{user.email}</span>
-          </div>
-        </div>
-        <button type="button" disabled className="h-11 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold text-ink disabled:opacity-50">
-          Profilbild hochladen
-        </button>
-        <span className="text-[13px] leading-[18px] text-muted">
-          Der Upload kommt mit dem Foto-Speicher. Dein Profilbild sehen andere bei der Suche nach deinem Nutzernamen.
-        </span>
-      </section>
+      <ProfileCard />
 
       <h2 className="mx-1 mt-6 mb-2.5 text-sm font-semibold text-muted">Einstellungen</h2>
       <div className="flex flex-col rounded-2xl border border-line bg-white px-4">
@@ -86,6 +73,57 @@ export function AccountPage() {
       )}
       {dialog === 'delete' && <DeleteAccountDialog onCancel={() => setDialog(null)} />}
     </main>
+  )
+}
+
+function ProfileCard() {
+  const { user, setAvatar } = useAuth()
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  if (!user) return null
+
+  async function change(file: File | null) {
+    const problem = file && checkImageFile(file)
+    if (problem) {
+      setError(problem)
+      return
+    }
+    setPending(true)
+    setError(null)
+    try {
+      await setAvatar(file && (await prepareImage(file)))
+    } catch (err) {
+      setError(authErrorMessage(err))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <section aria-label="Profil" className="mt-5 flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-4">
+      <div className="flex items-center gap-4">
+        <Avatar username={user.username} url={user.avatarUrl} size={80} />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-lg font-semibold">@{user.username}</span>
+          <span className="truncate text-sm text-muted">{user.email}</span>
+        </div>
+      </div>
+      <FormError message={error} />
+      <PhotoPicker
+        onPick={(file) => void change(file)}
+        disabled={pending}
+        className="h-11 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold text-ink disabled:opacity-60"
+      >
+        {pending ? 'Wird gespeichert …' : user.avatarUrl ? 'Profilbild ändern' : 'Profilbild hochladen'}
+      </PhotoPicker>
+      {user.avatarUrl && (
+        <button type="button" disabled={pending} onClick={() => void change(null)} className="-mt-1.5 h-9 text-sm font-semibold text-muted disabled:opacity-60">
+          Profilbild entfernen
+        </button>
+      )}
+      <span className="text-[13px] leading-[18px] text-muted">Dein Profilbild sehen andere bei der Suche nach deinem Nutzernamen.</span>
+    </section>
   )
 }
 

@@ -6,6 +6,8 @@ const MESSAGES: Record<string, string> = {
   USERNAME_TAKEN: 'Dieser Nutzername ist schon vergeben.',
   EMAIL_TAKEN: 'Für diese E-Mail gibt es schon einen Account.',
   WRONG_PASSWORD: 'Das Passwort ist falsch.',
+  UNSUPPORTED_IMAGE: 'Diese Datei können wir nicht als Bild lesen. Bitte nimm ein JPEG, PNG oder WebP.',
+  STORAGE_DISABLED: 'Der Foto-Upload ist gerade nicht verfügbar.',
 }
 
 /** Turns an error from the API into a German message for the user. */

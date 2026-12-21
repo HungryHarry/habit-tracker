@@ -57,7 +57,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       date: '2026-12-21',
       completedCount: 0,
       done: false,
-      entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null },
+      entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null, photoUrl: null },
     });
   });
 

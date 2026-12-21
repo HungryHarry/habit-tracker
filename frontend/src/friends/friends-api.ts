@@ -2,11 +2,11 @@ import { apiRequest } from '../lib/api'
 
 export type Relation = 'none' | 'requested' | 'incoming' | 'friend'
 
-export type SearchResult = { username: string; avatarKey: string | null; relation: Relation }
+export type SearchResult = { username: string; avatarUrl: string | null; relation: Relation }
 export type SearchResponse = { exact: SearchResult | null; similar: SearchResult[] }
 
-export type Friend = { username: string; avatarKey: string | null; completedCount: number; done: boolean }
-export type IncomingRequest = { id: string; username: string; avatarKey: string | null }
+export type Friend = { username: string; avatarUrl: string | null; completedCount: number; done: boolean }
+export type IncomingRequest = { id: string; username: string; avatarUrl: string | null }
 export type FriendsOverview = { friends: Friend[]; incoming: IncomingRequest[] }
 
 export const MIN_SEARCH_LENGTH = 3

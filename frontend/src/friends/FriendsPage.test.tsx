@@ -9,17 +9,17 @@ afterEach(() => {
 
 const overview = {
   friends: [
-    { username: 'lena', avatarKey: null, completedCount: 5, done: true },
-    { username: 'tom', avatarKey: null, completedCount: 3, done: false },
+    { username: 'lena', avatarUrl: null, completedCount: 5, done: true },
+    { username: 'tom', avatarUrl: null, completedCount: 3, done: false },
   ],
-  incoming: [{ id: 'req-1', username: 'max', avatarKey: null }],
+  incoming: [{ id: 'req-1', username: 'max', avatarUrl: null }],
 }
 
 const searchResponse = {
-  exact: { username: 'nico', avatarKey: null, relation: 'none' },
+  exact: { username: 'nico', avatarUrl: null, relation: 'none' },
   similar: [
-    { username: 'nicole', avatarKey: null, relation: 'requested' },
-    { username: 'dominico', avatarKey: null, relation: 'friend' },
+    { username: 'nicole', avatarUrl: null, relation: 'requested' },
+    { username: 'dominico', avatarUrl: null, relation: 'friend' },
   ],
 }
 

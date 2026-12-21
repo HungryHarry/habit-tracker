@@ -31,7 +31,7 @@ Requirements: Node.js (version in [`.node-version`](.node-version), e.g. via [fn
 ```bash
 # Backend
 cd backend
-cp .env.example .env   # set DATABASE_URL and JWT_ACCESS_SECRET
+cp .env.example .env   # set DATABASE_URL, JWT_ACCESS_SECRET and (for photos) STORAGE_*
 npm install
 npm run db:migrate
 npm run admin:create   # first admin account (asks for the password)
