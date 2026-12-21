@@ -4,6 +4,90 @@ export type HealthResponse = {
   status: 'ok'
 }
 
+export type User = {
+  id: string
+  username: string
+  email: string
+  role: 'USER' | 'ADMIN'
+  avatarKey: string | null
+}
+
+export type Session = {
+  accessToken: string
+  user: User
+}
+
+/** Error returned by the API, with the machine-readable `code` from the backend. */
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: string | undefined
+
+  constructor(status: number, code: string | undefined, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+/**
+ * The access token lives only in memory (not in localStorage), so scripts
+ * cannot read it from storage. The refresh token is an httpOnly cookie.
+ */
+let accessToken: string | null = null
+let refreshInFlight: Promise<Session | null> | null = null
+
+export function setAccessToken(token: string | null): void {
+  accessToken = token
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => ({}))) as { code?: string; message?: unknown }
+  const message = typeof body.message === 'string' ? body.message : `Request failed (${response.status})`
+  return new ApiError(response.status, body.code, message)
+}
+
+async function send(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers)
+  if (init.body !== undefined) headers.set('Content-Type', 'application/json')
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
+  return fetch(`${API_URL}${path}`, { ...init, headers, credentials: 'include' })
+}
+
+/**
+ * Gets a new access token with the refresh cookie. Parallel calls share one
+ * request, because each refresh token can only be used once.
+ */
+export function refreshSession(): Promise<Session | null> {
+  refreshInFlight ??= (async () => {
+    try {
+      const response = await send('/api/auth/refresh', { method: 'POST' })
+      if (!response.ok) {
+        setAccessToken(null)
+        return null
+      }
+      const session = (await response.json()) as Session
+      setAccessToken(session.accessToken)
+      return session
+    } finally {
+      refreshInFlight = null
+    }
+  })()
+  return refreshInFlight
+}
+
+/** JSON request to the API. Retries once with a fresh access token after a 401. */
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let response = await send(path, init)
+  if (response.status === 401 && accessToken) {
+    const session = await refreshSession()
+    if (session) response = await send(path, init)
+  }
+  if (!response.ok) throw await toApiError(response)
+  if (response.status === 204) return undefined as T
+  return response.json() as Promise<T>
+}
+
 /**
  * Calls the backend health endpoint. Also used to wake the free-tier
  * backend early (see ADR-5 in docs/ARCHITECTURE.md).
@@ -14,4 +98,19 @@ export async function getHealth(): Promise<HealthResponse> {
     throw new Error(`Health check failed with status ${response.status}`)
   }
   return response.json() as Promise<HealthResponse>
+}
+
+export type RegisterInput = {
+  inviteCode: string
+  username: string
+  email: string
+  password: string
+}
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    apiRequest<Session>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  register: (input: RegisterInput) =>
+    apiRequest<Session>('/api/auth/register', { method: 'POST', body: JSON.stringify(input) }),
+  logout: () => apiRequest<void>('/api/auth/logout', { method: 'POST' }),
 }

@@ -1,21 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
+import { Navigate, Route, Routes } from 'react-router'
+import { GuestOnly, RequireAuth } from './auth/RequireAuth'
 import { getHealth } from './lib/api'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
 
 function App() {
-  const health = useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false })
-
-  let statusText = 'Backend wird geweckt …'
-  if (health.isSuccess) statusText = 'Backend verbunden'
-  if (health.isError) statusText = 'Backend nicht erreichbar'
+  // Wakes the free-tier backend as early as possible (ADR-5)
+  useQuery({ queryKey: ['health'], queryFn: getHealth, retry: 2, staleTime: Infinity })
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-6 py-16">
-      <h1 className="text-3xl font-bold tracking-tight">Habit Tracker</h1>
-      <p className="text-muted">Grundgerüst steht. Die Screens folgen in den nächsten Pull Requests.</p>
-      <p role="status" className="rounded-2xl border border-line bg-white px-4 py-3 text-sm font-medium">
-        {statusText}
-      </p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
+      <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
+      <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
 

@@ -1,0 +1,47 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { vi } from 'vitest'
+import App from '../App'
+import { AuthProvider } from '../auth/AuthProvider'
+import { setAccessToken } from '../lib/api'
+
+type Handler = (path: string, init: RequestInit) => { status: number; body?: unknown } | undefined
+
+export const testUser = { id: 'u1', username: 'kai_90', email: 'kai@example.com', role: 'USER', avatarKey: null }
+
+/**
+ * Renders the app at a path with a fake backend. Health and refresh have
+ * defaults (refresh = not signed in); `handler` answers everything else.
+ */
+export function renderApp(path: string, handler: Handler = () => ({ status: 404 })) {
+  setAccessToken(null)
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+    const url = new URL(String(input))
+    const result =
+      url.pathname === '/health'
+        ? { status: 200, body: { status: 'ok' } }
+        : handler(url.pathname, init) ?? { status: 404 }
+    return new Response(result.body === undefined ? null : JSON.stringify(result.body), {
+      status: result.status,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  return { fetchMock }
+}
+
+export function anonymous(path: string): { status: number } | undefined {
+  return path === '/api/auth/refresh' ? { status: 401 } : undefined
+}
