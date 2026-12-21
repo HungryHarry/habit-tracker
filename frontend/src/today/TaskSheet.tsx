@@ -49,7 +49,7 @@ export function TaskSheet({ task, entry, pending, error, onSave, onClose }: Task
       case 'mobility':
         return { mobilityMinutes }
       case 'photo':
-        return 'Der Foto-Upload kommt in einem der nächsten Schritte.'
+        return 'Das Tagesfoto hat einen eigenen Dialog.'
     }
   }
 
@@ -139,21 +139,15 @@ export function TaskSheet({ task, entry, pending, error, onSave, onClose }: Task
           </>
         )}
 
-        {task.key === 'photo' && (
-          <p className="mt-5 text-base text-muted">Der Foto-Upload kommt in einem der nächsten Schritte. Bis dahin bleibt diese Aufgabe offen.</p>
-        )}
-
         <div className="mt-4">
           <FormError message={validation ?? error} />
         </div>
         <p className="mt-3 text-[13px] leading-[18px] text-muted">Du kannst den Eintrag heute bis 23:59 noch ändern.</p>
 
-        {task.available && (
-          <button type="submit" disabled={pending} className="mt-6 h-13 rounded-[14px] bg-accent text-base font-semibold text-white hover:bg-accent-hover disabled:opacity-60">
-            {pending ? 'Speichern …' : 'Speichern'}
-          </button>
-        )}
-        {task.available && hasValue && (
+        <button type="submit" disabled={pending} className="mt-6 h-13 rounded-[14px] bg-accent text-base font-semibold text-white hover:bg-accent-hover disabled:opacity-60">
+          {pending ? 'Speichern …' : 'Speichern'}
+        </button>
+        {hasValue && (
           <button type="button" disabled={pending} onClick={() => onSave(clearUpdate())} className="mt-3 h-12 rounded-[14px] text-base font-semibold text-danger disabled:opacity-60">
             Eintrag entfernen
           </button>

@@ -67,9 +67,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [endSession],
   )
 
+  const setAvatar = useCallback(async (file: Blob | null) => {
+    const { avatarUrl } = file ? await authApi.setAvatar(file) : await authApi.removeAvatar()
+    setState((current) => (current.user ? { ...current, user: { ...current.user, avatarUrl } } : current))
+  }, [])
+
   const value = useMemo(
-    () => ({ ...state, login, register, logout, changePassword, deleteAccount }),
-    [state, login, register, logout, changePassword, deleteAccount],
+    () => ({ ...state, login, register, logout, changePassword, deleteAccount, setAvatar }),
+    [state, login, register, logout, changePassword, deleteAccount, setAvatar],
   )
   return <AuthContext value={value}>{children}</AuthContext>
 }

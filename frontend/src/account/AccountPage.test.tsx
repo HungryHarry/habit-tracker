@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderApp, signedIn, testUser } from '../test/render-app'
@@ -93,5 +93,35 @@ describe('AccountPage', () => {
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/api/auth/account'))).toBe(false)
+  })
+
+  it('uploads a profile picture', async () => {
+    const avatarUrl = 'https://storage.test/users/u1/avatar/a.jpg?sig'
+    const { fetchMock } = renderApp('/account', (path, init) =>
+      path === '/api/account/avatar' && init.method === 'PUT' ? { status: 200, body: { avatarUrl } } : signedIn(path),
+    )
+    const profile = await screen.findByRole('region', { name: 'Profil' })
+    expect(within(profile).getByRole('button', { name: 'Profilbild hochladen' })).toBeEnabled()
+
+    fireEvent.change(within(profile).getByTestId('gallery-input'), {
+      target: { files: [new File(['jpeg'], 'me.jpg', { type: 'image/jpeg' })] },
+    })
+
+    expect(await within(profile).findByRole('button', { name: 'Profilbild ändern' })).toBeInTheDocument()
+    expect(profile.querySelector('img')).toHaveAttribute('src', avatarUrl)
+    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/api/account/avatar'))
+    expect((call?.[1] as RequestInit | undefined)?.body).toBeInstanceOf(FormData)
+  })
+
+  it('removes the profile picture', async () => {
+    const withAvatar = { ...testUser, avatarUrl: 'https://storage.test/a.jpg' }
+    renderApp('/account', (path, init) => {
+      if (path === '/api/auth/refresh') return { status: 200, body: { accessToken: 't', user: withAvatar } }
+      if (path === '/api/account/avatar' && init.method === 'DELETE') return { status: 200, body: { avatarUrl: null } }
+      return signedIn(path)
+    })
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Profilbild entfernen' }))
+    expect(await screen.findByRole('button', { name: 'Profilbild hochladen' })).toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-import { apiRequest } from '../lib/api'
+import { apiRequest, photoForm } from '../lib/api'
 
 export type Sport = { type: string; minutes: number }
 
@@ -8,6 +8,8 @@ export type EntryValues = {
   weightKg: number | null
   sport: Sport | null
   mobilityMinutes: number | null
+  /** Short-lived signed link to today's photo (only ever sent to its owner) */
+  photoUrl: string | null
 }
 
 export type DayView = {
@@ -34,4 +36,7 @@ export const entriesApi = {
   today: () => apiRequest<DayView>('/api/entries/today'),
   update: (date: string, update: EntryUpdate) =>
     apiRequest<DayView>(`/api/entries/${date}`, { method: 'PATCH', body: JSON.stringify(update) }),
+  uploadPhoto: (date: string, file: Blob) =>
+    apiRequest<DayView>(`/api/entries/${date}/photo`, { method: 'PUT', body: photoForm(file) }),
+  removePhoto: (date: string) => apiRequest<DayView>(`/api/entries/${date}/photo`, { method: 'DELETE' }),
 }
