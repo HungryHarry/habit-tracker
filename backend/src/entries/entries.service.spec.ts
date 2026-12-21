@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { MemoryPhotoStorage } from '../storage/memory-photo-storage.js';
 import { countCompleted, EntriesService, toEntryValues } from './entries.service.js';
@@ -42,6 +42,42 @@ describe('EntriesService.update', () => {
 
     await service.update('u1', '2026-12-21', { sport: null });
     expect(upsert.mock.calls[1][0].update).toEqual({ sportType: null, sportMinutes: null });
+  });
+});
+
+describe('EntriesService.reset', () => {
+  it('deletes entries and daily photos, keeps the avatar and starts DAY 1 today', async () => {
+    const now = new Date('2026-12-21T12:00:00Z');
+    const deleteMany = vi.fn().mockReturnValue('deleteMany');
+    const update = vi.fn().mockReturnValue('update');
+    const $transaction = vi.fn().mockResolvedValue([]);
+    const prisma = { dailyEntry: { deleteMany }, user: { update }, $transaction } as unknown as PrismaService;
+    const storage = new MemoryPhotoStorage();
+    await storage.put('users/u1/daily/2026-12-20-a.jpg', Buffer.from('x'), 'image/jpeg');
+    await storage.put('users/u1/avatar/b.jpg', Buffer.from('x'), 'image/jpeg');
+    await storage.put('users/u2/daily/2026-12-20-c.jpg', Buffer.from('x'), 'image/jpeg');
+
+    await new EntriesService(prisma, () => now, storage).reset('u1');
+
+    expect(deleteMany).toHaveBeenCalledWith({ where: { userId: 'u1' } });
+    expect(update).toHaveBeenCalledWith({ where: { id: 'u1' }, data: { trackerResetAt: now } });
+    expect($transaction).toHaveBeenCalledWith(['deleteMany', 'update']);
+    expect([...storage.objects.keys()]).toEqual(['users/u1/avatar/b.jpg', 'users/u2/daily/2026-12-20-c.jpg']);
+  });
+
+  it('counts days from the reset instead of the registration', async () => {
+    const user = {
+      findUniqueOrThrow: vi.fn().mockResolvedValue({
+        createdAt: new Date('2026-12-01T10:00:00Z'),
+        trackerResetAt: new Date('2026-12-20T23:30:00Z'), // 00:30 on 21 Dec in Berlin
+      }),
+    };
+    const findUnique = vi.fn().mockResolvedValue(null);
+    const prisma = { user, dailyEntry: { findUnique } } as unknown as PrismaService;
+    const service = new EntriesService(prisma, () => new Date('2026-12-22T12:00:00Z'), new MemoryPhotoStorage());
+
+    await expect(service.getDay('u1', '2026-12-22')).resolves.toMatchObject({ dayNumber: 2 });
+    await expect(service.getDay('u1', '2026-12-20')).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 

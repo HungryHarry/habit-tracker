@@ -14,7 +14,7 @@ export type EntryValues = {
 
 export type DayView = {
   date: string
-  /** DAY 1 = day of registration */
+  /** DAY 1 = day of registration or of the last tracker reset */
   dayNumber: number
   isToday: boolean
   completedCount: number
@@ -31,6 +31,8 @@ export type EntryUpdate = Partial<{
 
 export const TASK_COUNT = 5
 
+/** Prefix of every entries query, e.g. to drop them all after a tracker reset */
+export const ENTRIES_QUERY_KEY = ['entries']
 export const TODAY_QUERY_KEY = ['entries', 'today']
 export const HISTORY_QUERY_KEY = ['entries', 'history']
 export const dayQueryKey = (date: string) => ['entries', 'day', date]
@@ -57,4 +59,6 @@ export const entriesApi = {
   uploadPhoto: (date: string, file: Blob) =>
     apiRequest<DayView>(`/api/entries/${date}/photo`, { method: 'PUT', body: photoForm(file) }),
   removePhoto: (date: string) => apiRequest<DayView>(`/api/entries/${date}/photo`, { method: 'DELETE' }),
+  /** Deletes all entries and daily photos; today becomes DAY 1 */
+  reset: () => apiRequest<void>('/api/entries/reset', { method: 'POST' }),
 }

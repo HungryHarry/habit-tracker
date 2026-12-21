@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 type ConfirmDialogProps = {
   title: string
-  description: string
+  description?: string
   onCancel: () => void
   children: ReactNode
 }
@@ -33,15 +33,17 @@ export function ConfirmDialog({ title, description, onCancel, children }: Confir
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={textId}
+        aria-describedby={description ? textId : undefined}
         className="flex w-full max-w-sm flex-col gap-3 rounded-[20px] bg-white p-6"
       >
         <h2 id={titleId} className="text-xl font-bold">
           {title}
         </h2>
-        <p id={textId} className="text-[15px] leading-[22px] text-muted">
-          {description}
-        </p>
+        {description && (
+          <p id={textId} className="text-[15px] leading-[22px] text-muted">
+            {description}
+          </p>
+        )}
         {children}
       </div>
     </div>

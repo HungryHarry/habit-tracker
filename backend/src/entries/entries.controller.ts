@@ -4,8 +4,10 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   Patch,
+  Post,
   Put,
   UploadedFile,
   UseGuards,
@@ -37,7 +39,14 @@ export class EntriesController {
     return this.entries.history(user.id);
   }
 
-  /** A past day since registration, read-only (or today). */
+  /** Deletes all entries and photos and makes today DAY 1 (F12). Declared before `:date`. */
+  @Post('reset')
+  @HttpCode(204)
+  reset(@CurrentUser() user: AuthUser): Promise<void> {
+    return this.entries.reset(user.id);
+  }
+
+  /** A past day since DAY 1, read-only (or today). */
   @Get(':date')
   day(@CurrentUser() user: AuthUser, @Param('date') date: string): Promise<DayView> {
     assertValidDay(date);

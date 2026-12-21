@@ -6,9 +6,14 @@ export function userPrefix(userId: string): string {
   return `users/${userId}/`;
 }
 
+/** All daily photos of a user, so a tracker reset can remove them in one go. */
+export function dailyPhotoPrefix(userId: string): string {
+  return `${userPrefix(userId)}daily/`;
+}
+
 /** A new key per upload, so links to an old version never show the new one. */
 export function dailyPhotoKey(userId: string, date: string): string {
-  return `${userPrefix(userId)}daily/${date}-${randomUUID()}.jpg`;
+  return `${dailyPhotoPrefix(userId)}${date}-${randomUUID()}.jpg`;
 }
 
 export function avatarKey(userId: string): string {
