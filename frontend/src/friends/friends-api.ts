@@ -1,0 +1,22 @@
+import { apiRequest } from '../lib/api'
+
+export type Relation = 'none' | 'requested' | 'incoming' | 'friend'
+
+export type SearchResult = { username: string; avatarKey: string | null; relation: Relation }
+export type SearchResponse = { exact: SearchResult | null; similar: SearchResult[] }
+
+export type Friend = { username: string; avatarKey: string | null; completedCount: number; done: boolean }
+export type IncomingRequest = { id: string; username: string; avatarKey: string | null }
+export type FriendsOverview = { friends: Friend[]; incoming: IncomingRequest[] }
+
+export const MIN_SEARCH_LENGTH = 3
+export const FRIENDS_QUERY_KEY = ['friends']
+
+export const friendsApi = {
+  overview: () => apiRequest<FriendsOverview>('/api/friends'),
+  search: (term: string) => apiRequest<SearchResponse>(`/api/users/search?q=${encodeURIComponent(term)}`),
+  request: (username: string) =>
+    apiRequest<{ relation: Relation }>('/api/friends/requests', { method: 'POST', body: JSON.stringify({ username }) }),
+  accept: (id: string) => apiRequest<void>(`/api/friends/requests/${id}/accept`, { method: 'POST' }),
+  decline: (id: string) => apiRequest<void>(`/api/friends/requests/${id}/decline`, { method: 'POST' }),
+}
