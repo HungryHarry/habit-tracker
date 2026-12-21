@@ -15,4 +15,6 @@
 
 body {
   @apply bg-ground text-ink font-sans antialiased;
+  /* Keep content clear of the notch / Dynamic Island when started from the home screen */
+  padding-top: env(safe-area-inset-top);
 }

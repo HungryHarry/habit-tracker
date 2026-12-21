@@ -32,7 +32,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-3xl bg-white px-6 pt-3 pb-8"
+        className="relative flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-3xl bg-white px-6 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]"
       >
         <div aria-hidden="true" className="h-1 w-10 self-center rounded-full bg-zinc-300" />
         <div className="mt-4 flex items-center justify-between">
