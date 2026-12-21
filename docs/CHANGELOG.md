@@ -26,6 +26,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #13 | Kein Logout mehr bei Deploys: Serverfehler werden wiederholt statt abzumelden; 60 s Schonfrist bei Refresh-Wiederverwendung |
 | #14 | Projektwissen in CLAUDE.md und dieses Changelog |
 | #15 | Tracker zurücksetzen: neue Serie ab DAY 1, alle Einträge und Tagesfotos werden gelöscht (F12, ADR-11) |
+| #16 | Untere Navigation: Inhalt verschwindet nicht mehr dahinter; auf dem iPhone sitzt die Leiste tiefer (weniger Leerraum unter den Tabs) |
 
 ## Ideen für später
 
