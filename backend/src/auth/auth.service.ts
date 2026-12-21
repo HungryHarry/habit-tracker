@@ -80,7 +80,10 @@ export class AuthService {
     return this.issueTokens(user);
   }
 
-  /** Rotates a refresh token. Reuse of a revoked token revokes all sessions of that user. */
+  /**
+   * Rotates a refresh token. The used token stays as `revoked`; presenting it
+   * again means it was stolen, so all sessions of that user end.
+   */
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {
     if (!refreshToken) throw this.sessionExpired();
 
@@ -91,7 +94,7 @@ export class AuthService {
     if (!stored) throw this.sessionExpired();
 
     if (stored.revokedAt) {
-      await this.tokens.revokeAllForUser(stored.userId);
+      await this.tokens.deleteAllForUser(stored.userId);
       throw this.sessionExpired();
     }
     if (stored.expiresAt < new Date()) throw this.sessionExpired();
@@ -107,10 +110,7 @@ export class AuthService {
 
   async logout(refreshToken: string | undefined): Promise<void> {
     if (!refreshToken) return;
-    await this.prisma.refreshToken.updateMany({
-      where: { tokenHash: hashToken(refreshToken), revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
+    await this.prisma.refreshToken.deleteMany({ where: { tokenHash: hashToken(refreshToken) } });
   }
 
   async me(userId: string): Promise<PublicUser> {
@@ -129,7 +129,7 @@ export class AuthService {
       where: { id: user.id },
       data: { passwordHash: await hashPassword(input.newPassword) },
     });
-    await this.tokens.revokeAllForUser(user.id);
+    await this.tokens.deleteAllForUser(user.id);
     return this.issueTokens(updated);
   }
 
