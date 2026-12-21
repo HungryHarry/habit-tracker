@@ -6,17 +6,21 @@ import { EntriesModule } from './entries/entries.module.js';
 import { FriendsModule } from './friends/friends.module.js';
 import { HealthController } from './health/health.controller.js';
 import { InvitesModule } from './invites/invites.module.js';
+import { PhotosModule } from './photos/photos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { StorageModule } from './storage/storage.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
     PrismaModule,
+    StorageModule,
     AuthModule,
     InvitesModule,
     EntriesModule,
     FriendsModule,
+    PhotosModule,
   ],
   controllers: [HealthController],
 })

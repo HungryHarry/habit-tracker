@@ -61,7 +61,7 @@ describe.skipIf(!testDatabaseUrl)('Friends (e2e)', () => {
   describe('search', () => {
     it('returns the exact match first and similar names, never emails', async () => {
       const res = await http().get('/api/users/search').query({ q: 'NICO' }).set(as('kai')).expect(200);
-      expect(res.body.exact).toEqual({ username: 'nico', avatarKey: null, relation: 'none' });
+      expect(res.body.exact).toEqual({ username: 'nico', avatarUrl: null, relation: 'none' });
       expect(res.body.similar.map((u: { username: string }) => u.username)).toEqual(['nicole', 'dominico']);
       expect(JSON.stringify(res.body)).not.toContain('@example.com');
     });
@@ -86,11 +86,11 @@ describe.skipIf(!testDatabaseUrl)('Friends (e2e)', () => {
       expect(search.body.exact.relation).toBe('requested');
 
       const nicoView = await http().get('/api/friends').set(as('nico')).expect(200);
-      expect(nicoView.body.incoming).toEqual([{ id: expect.any(String), username: 'kai', avatarKey: null }]);
+      expect(nicoView.body.incoming).toEqual([{ id: expect.any(String), username: 'kai', avatarUrl: null }]);
 
       await http().post(`/api/friends/requests/${nicoView.body.incoming[0].id}/accept`).set(as('nico')).expect(204);
       const kaiView = await http().get('/api/friends').set(as('kai')).expect(200);
-      expect(kaiView.body.friends).toEqual([{ username: 'nico', avatarKey: null, completedCount: 0, done: false }]);
+      expect(kaiView.body.friends).toEqual([{ username: 'nico', avatarUrl: null, completedCount: 0, done: false }]);
     });
 
     it('accepts automatically when both asked each other', async () => {
@@ -134,8 +134,8 @@ describe.skipIf(!testDatabaseUrl)('Friends (e2e)', () => {
 
       const res = await http().get('/api/friends').set(as('kai')).expect(200);
       expect(res.body.friends).toEqual([
-        { username: 'nico', avatarKey: null, completedCount: 3, done: false },
-        { username: 'lena', avatarKey: null, completedCount: 0, done: false },
+        { username: 'nico', avatarUrl: null, completedCount: 3, done: false },
+        { username: 'lena', avatarUrl: null, completedCount: 0, done: false },
       ]);
       expect(JSON.stringify(res.body)).not.toMatch(/pagesRead|weight|70/);
     });

@@ -2,24 +2,27 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { signedUrlOrNull, userPrefix } from '../storage/photo-keys.js';
+import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
 import type { ChangePasswordInput, LoginInput, RegisterInput } from './auth.schemas.js';
 import type { AuthResult, PublicUser } from './auth.types.js';
 import { getDummyHash, hashPassword, verifyPassword } from './password.js';
 import { hashToken, TokensService } from './tokens.service.js';
 
-export function toPublicUser(user: User): PublicUser {
+export async function toPublicUser(user: User, storage: PhotoStorage): Promise<PublicUser> {
   return {
     id: user.id,
     username: user.username,
     email: user.email,
     role: user.role,
-    avatarKey: user.avatarKey,
+    avatarUrl: await signedUrlOrNull(storage, user.avatarKey),
   };
 }
 
@@ -28,6 +31,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokens: TokensService,
+    @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
   /** Registers a user with a single-use invite code. */
@@ -116,7 +120,7 @@ export class AuthService {
   async me(userId: string): Promise<PublicUser> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw this.sessionExpired();
-    return toPublicUser(user);
+    return toPublicUser(user, this.storage);
   }
 
   /**
@@ -134,12 +138,13 @@ export class AuthService {
   }
 
   /**
-   * Deletes the account. Entries, friendships, invite codes created by the
-   * user and refresh tokens go with it (cascade). Photos will be removed from
-   * object storage here once uploads exist.
+   * Deletes the account. Photos are removed first, so a storage error keeps
+   * the account instead of leaving orphaned photos. Entries, friendships,
+   * invite codes created by the user and refresh tokens go with it (cascade).
    */
   async deleteAccount(userId: string, password: string): Promise<void> {
     const user = await this.requirePassword(userId, password);
+    await this.storage.deletePrefix(userPrefix(user.id));
     await this.prisma.user.delete({ where: { id: user.id } });
   }
 
@@ -164,7 +169,7 @@ export class AuthService {
       accessToken,
       refreshToken: refresh.token,
       refreshTokenExpiresAt: refresh.expiresAt,
-      user: toPublicUser(user),
+      user: await toPublicUser(user, this.storage),
     };
   }
 

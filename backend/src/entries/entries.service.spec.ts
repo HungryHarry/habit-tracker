@@ -1,5 +1,6 @@
 import { ForbiddenException } from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { MemoryPhotoStorage } from '../storage/memory-photo-storage.js';
 import { countCompleted, EntriesService, toEntryValues } from './entries.service.js';
 
 function createService(now: string) {
@@ -7,7 +8,7 @@ function createService(now: string) {
     pagesRead: 12, photoKey: null, weightKg: null, sportType: null, sportMinutes: null, mobilityMinutes: null,
   });
   const prisma = { dailyEntry: { upsert } } as unknown as PrismaService;
-  return { service: new EntriesService(prisma, () => new Date(now)), upsert };
+  return { service: new EntriesService(prisma, () => new Date(now), new MemoryPhotoStorage()), upsert };
 }
 
 describe('EntriesService.update', () => {
