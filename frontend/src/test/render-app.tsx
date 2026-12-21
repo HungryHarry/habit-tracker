@@ -17,7 +17,7 @@ export const testUser = { id: 'u1', username: 'kai_90', email: 'kai@example.com'
 export function renderApp(path: string, handler: Handler = () => ({ status: 404 })) {
   setAccessToken(null)
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
-    const url = new URL(String(input))
+    const url = new URL(String(input), 'http://localhost')
     const result =
       url.pathname === '/health'
         ? { status: 200, body: { status: 'ok' } }
