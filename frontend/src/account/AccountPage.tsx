@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { authErrorMessage } from '../auth/error-messages'
 import { FormError } from '../components/AuthLayout'
@@ -6,6 +7,7 @@ import { Avatar } from '../components/Avatar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Sheet } from '../components/Sheet'
 import { TextField } from '../components/TextField'
+import { AdminBadge } from '../invites/InvitePage'
 import { checkImageFile, prepareImage } from '../photos/prepare-image'
 import { PhotoPicker } from '../photos/PhotoPicker'
 
@@ -39,14 +41,34 @@ export function AccountPage() {
             setNotice(null)
             setDialog('password')
           }}
-          className="flex h-14 items-center border-b border-zinc-100 text-left text-[15px] font-medium"
+          className={ROW}
         >
+          <RowIcon>
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </RowIcon>
           <span className="grow">Passwort ändern</span>
           <Chevron />
         </button>
-        <button type="button" onClick={() => void logout()} className="flex h-14 items-center text-left text-[15px] font-medium">
+        {user.role === 'ADMIN' && (
+          <Link to="/account/invite" className={ROW}>
+            <RowIcon>
+              <circle cx="9" cy="8" r="3.2" />
+              <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+              <path d="M18 8v6M15 11h6" />
+            </RowIcon>
+            <span className="grow">Einladungscode</span>
+            <AdminBadge />
+            <Chevron />
+          </Link>
+        )}
+        <button type="button" onClick={() => void logout()} className="flex h-14 items-center gap-3 text-left text-[15px] font-medium">
+          <RowIcon>
+            <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+            <path d="M10 16l-4-4 4-4" />
+            <path d="M6 12h10" />
+          </RowIcon>
           <span className="grow">Abmelden</span>
-          <Chevron />
         </button>
       </div>
 
@@ -124,6 +146,16 @@ function ProfileCard() {
       )}
       <span className="text-[13px] leading-[18px] text-muted">Dein Profilbild sehen andere bei der Suche nach deinem Nutzernamen.</span>
     </section>
+  )
+}
+
+const ROW = 'flex h-14 items-center gap-3 border-b border-zinc-100 text-left text-[15px] font-medium'
+
+function RowIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-muted">
+      {children}
+    </svg>
   )
 }
 

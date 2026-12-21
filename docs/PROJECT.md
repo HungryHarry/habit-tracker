@@ -40,7 +40,7 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 | F5 | Tagessperre & Reset | Um Mitternacht wird der Tag gesperrt (kein Nachtragen/Bearbeiten); der neue Tag startet mit 5 offenen Aufgaben |
 | F6 | Freunde suchen & verbinden | Suche nach Nutzername: genauer Treffer oben (mit Profilbild), ähnliche Treffer (Name enthält den Suchbegriff) darunter; Anfrage schicken, annehmen oder ablehnen |
 | F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Fotos |
-| F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen |
+| F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen; in der App unter Account → Einladungscode, mit Kopieren-Knopf |
 | F9 | Account-Bereich | Eigener Tab in der unteren Navigation: Profilbild hochladen, Passwort ändern, abmelden, Account löschen (mit Passwort-Bestätigung, löscht alle Daten endgültig) |
 
 ## Später (nach dem MVP)

@@ -62,6 +62,8 @@ npm run admin:create
 npm run invite:create -- <admin-name>
 ```
 
+Weitere Einladungscodes erzeugst du danach direkt in der App: **Account → Einladungscode** (nur für Admins sichtbar).
+
 Lokale Entwicklung und Produktion nutzen dieselbe Neon-Datenbank (Branch `production`).
 
 ### 5. Als App auf dem iPhone

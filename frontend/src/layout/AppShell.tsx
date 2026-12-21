@@ -53,7 +53,7 @@ export function AppShell() {
             <NavLink
               key={tab.to}
               to={tab.to}
-              end
+              end={tab.to === '/'}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-1 text-xs ${isActive ? 'font-semibold text-ink' : 'font-medium text-muted'}`
               }

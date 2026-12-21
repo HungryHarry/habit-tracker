@@ -35,7 +35,7 @@ cp .env.example .env   # set DATABASE_URL, JWT_ACCESS_SECRET and (for photos) ST
 npm install
 npm run db:migrate
 npm run admin:create   # first admin account (asks for the password)
-npm run invite:create -- <admin-username>   # invite code for a new user
+npm run invite:create -- <admin-username>   # invite code for a new user (admins can also do this in the app: Account → Einladungscode)
 npm run start:dev      # http://localhost:3000/health
 
 # Frontend (second terminal)
