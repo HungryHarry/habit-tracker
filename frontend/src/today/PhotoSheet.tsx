@@ -6,6 +6,8 @@ import { PhotoPicker } from '../photos/PhotoPicker'
 
 type PhotoSheetProps = {
   photoUrl: string | null
+  /** Shown on the preview; the server draws the same label into the stored photo */
+  dayNumber: number
   pending: boolean
   error: string | null
   onSave: (file: File) => void
@@ -16,8 +18,8 @@ type PhotoSheetProps = {
 const outline =
   'flex h-12 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold text-ink disabled:opacity-60'
 
-/** Daily photo upload (wireframe 9). */
-export function PhotoSheet({ photoUrl, pending, error, onSave, onRemove, onClose }: PhotoSheetProps) {
+/** Daily photo upload (wireframes 9 and 9b). */
+export function PhotoSheet({ photoUrl, dayNumber, pending, error, onSave, onRemove, onClose }: PhotoSheetProps) {
   const [picked, setPicked] = useState<{ file: File; preview: string } | null>(null)
   const [validation, setValidation] = useState<string | null>(null)
   const file = picked?.file ?? null
@@ -40,14 +42,30 @@ export function PhotoSheet({ photoUrl, pending, error, onSave, onRemove, onClose
     <Sheet title="Tagesfoto" onClose={onClose}>
       {shown ? (
         <>
-          <img src={shown} alt={file ? 'Vorschau des neuen Tagesfotos' : 'Dein Tagesfoto'} className="mt-5 aspect-[4/3] w-full rounded-2xl bg-line object-cover" />
+          <div className="mt-5 flex flex-col items-center gap-2 rounded-2xl bg-zinc-100 p-3">
+            {picked ? (
+              <>
+                {/* Preview of what the server stores: the whole photo with frame and label */}
+                <div className="relative inline-block max-w-full border-[3px] border-accent leading-none">
+                  <img src={picked.preview} alt="Vorschau des neuen Tagesfotos" className="block max-h-[392px] w-auto max-w-full" />
+                  <span className="absolute right-0 bottom-0 rounded-tl-md bg-accent pt-1 pr-1.5 pb-[3px] pl-2 text-[13px] leading-[18px] font-bold tracking-[0.5px] text-white">
+                    DAY {dayNumber}
+                  </span>
+                </div>
+                <span className="text-xs text-muted">So wird dein Foto gespeichert</span>
+              </>
+            ) : (
+              // Stored photos already carry frame and label
+              <img src={shown} alt="Dein Tagesfoto" className="block max-h-[392px] w-auto max-w-full" />
+            )}
+          </div>
           <PhotoPicker onPick={pick} disabled={pending} className={`mt-3 ${outline}`}>
             Anderes Foto wählen
           </PhotoPicker>
         </>
       ) : (
         <>
-          <div className="mt-5 flex aspect-[4/3] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-zinc-300 bg-ground px-6 text-center">
+          <div className="mt-5 flex aspect-[3/4] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-zinc-300 bg-ground px-6 text-center">
             <span className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
               <CameraIcon size={28} />
             </span>

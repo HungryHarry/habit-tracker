@@ -1,7 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
 import type { DailyEntry } from '../generated/prisma/client.js';
-import { processImage } from '../photos/image.js';
+import { processDailyPhoto } from '../photos/image.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { dailyPhotoKey, dailyPhotoPrefix, signedUrlOrNull } from '../storage/photo-keys.js';
 import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
@@ -155,7 +155,7 @@ export class EntriesService {
     if (!this.storage.enabled) {
       throw new ServiceUnavailableException({ code: 'STORAGE_DISABLED', message: 'Photo upload is not available' });
     }
-    const image = await processImage(upload, 'daily');
+    const image = await processDailyPhoto(upload, dayNumber(await this.firstDay(userId), date));
     const key = dailyPhotoKey(userId, date);
     await this.storage.put(key, image, 'image/jpeg');
 
