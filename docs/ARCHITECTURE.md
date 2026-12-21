@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **v0.7** (Grundgerüst + Registrierung/Login) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **v0.8** (Grundgerüst, Registrierung/Login, Tagesliste) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -60,7 +60,8 @@ Ob eine Aufgabe erledigt ist, ergibt sich daraus, ob ihr Feld ausgefüllt ist. �
 Ein „Tag“ richtet sich nach der Zeitzone der Nutzer:in (MVP: Europe/Berlin).
 
 ## Wichtige Regeln im Backend
-- **Tagessperre:** Das Backend akzeptiert Änderungen nur für den *heutigen* Tag (nach Serverzeit in Europe/Berlin). Anfragen für vergangene Tage werden mit `403` abgelehnt. Die Prüfung liegt bewusst im Backend, nicht im Frontend.
+- **Tagessperre:** Das Backend akzeptiert Änderungen nur für den *heutigen* Tag (nach Serverzeit in Europe/Berlin). Anfragen für andere Tage werden mit `403` (`DAY_LOCKED`) abgelehnt. Die Prüfung liegt bewusst im Backend, nicht im Frontend. Die Uhrzeit kommt über einen austauschbaren `CLOCK`-Provider, damit Tests Mitternacht simulieren können.
+- **Tageseintrag:** `GET /api/entries/today` liefert den heutigen Tag mit Werten, `completedCount` und `done`. `PATCH /api/entries/:date` ändert einzelne Aufgaben; ein weggelassenes Feld bleibt, `null` setzt es zurück. Sport wird nur zusammen gesendet (Sportart + Minuten). Der Eintrag wird beim ersten Speichern angelegt.
 - **Registrierung:** Nur mit gültigem, unbenutztem Einladungscode. Der Code wird beim Registrieren als benutzt markiert. Nutzername (4–20 Zeichen) und E-Mail müssen eindeutig sein.
 - **Admin:** Einladungscodes erzeugen dürfen nur Accounts mit Rolle `admin` (rollenbasierte Prüfung im Backend). Der erste Admin wird per Skript angelegt (`npm run admin:create`, das Passwort wird nur im Terminal eingegeben). Einladungscodes haben das Format `XXXX-XXXX` (ohne leicht verwechselbare Zeichen), gelten einmal und standardmäßig 14 Tage.
 - **Sitzungen:** Login und Registrierung liefern ein kurzlebiges Access-Token (im Speicher des Frontends, nicht im `localStorage`) und setzen ein Refresh-Token als httpOnly-Cookie. Refresh-Tokens werden nur gehasht gespeichert, bei jeder Nutzung ausgetauscht (Rotation) und beim Abmelden widerrufen. Wird ein bereits benutztes Refresh-Token erneut verwendet, werden alle Sitzungen dieser Person beendet. Login und Registrierung sind pro IP begrenzt (10 Versuche pro Minute). Falsche E-Mail und falsches Passwort ergeben dieselbe Fehlermeldung.

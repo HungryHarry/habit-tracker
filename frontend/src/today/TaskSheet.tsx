@@ -1,0 +1,164 @@
+import { useState, type FormEvent } from 'react'
+import { FormError } from '../components/AuthLayout'
+import { Sheet } from '../components/Sheet'
+import { Stepper } from '../components/Stepper'
+import { SPORT_TYPES, type EntryUpdate, type EntryValues } from './entries-api'
+import { parseDecimal } from './format'
+import type { Task } from './tasks'
+
+const OTHER = 'Andere'
+
+type TaskSheetProps = {
+  task: Task
+  entry: EntryValues
+  pending: boolean
+  error: string | null
+  onSave: (update: EntryUpdate) => void
+  onClose: () => void
+}
+
+/** Edit sheet for one task. Saving sends only that task's field. */
+export function TaskSheet({ task, entry, pending, error, onSave, onClose }: TaskSheetProps) {
+  const [pages, setPages] = useState(entry.pagesRead ?? 10)
+  const [weight, setWeight] = useState(entry.weightKg === null ? '' : String(entry.weightKg).replace('.', ','))
+  const initialType = entry.sport?.type ?? 'Laufen'
+  const isKnownType = (SPORT_TYPES as readonly string[]).includes(initialType)
+  const [sportChoice, setSportChoice] = useState<string>(isKnownType ? initialType : OTHER)
+  const [otherSport, setOtherSport] = useState(isKnownType ? '' : initialType)
+  const [sportMinutes, setSportMinutes] = useState(entry.sport?.minutes ?? 30)
+  const [mobilityMinutes, setMobilityMinutes] = useState(entry.mobilityMinutes ?? 15)
+  const [validation, setValidation] = useState<string | null>(null)
+
+  const hasValue = task.value(entry) !== null
+
+  function buildUpdate(): EntryUpdate | string {
+    switch (task.key) {
+      case 'reading':
+        return { pagesRead: pages }
+      case 'weight': {
+        const kg = parseDecimal(weight)
+        if (kg === null || kg < 20 || kg > 400) return 'Bitte ein Gewicht zwischen 20 und 400 kg eingeben.'
+        if (Math.abs(kg * 100 - Math.round(kg * 100)) > 1e-6) return 'Bitte höchstens 2 Nachkommastellen eingeben.'
+        return { weightKg: kg }
+      }
+      case 'sport': {
+        const type = sportChoice === OTHER ? otherSport.trim() : sportChoice
+        if (!type) return 'Bitte gib eine Sportart ein.'
+        return { sport: { type, minutes: sportMinutes } }
+      }
+      case 'mobility':
+        return { mobilityMinutes }
+      case 'photo':
+        return 'Der Foto-Upload kommt in einem der nächsten Schritte.'
+    }
+  }
+
+  function clearUpdate(): EntryUpdate {
+    switch (task.key) {
+      case 'reading':
+        return { pagesRead: null }
+      case 'weight':
+        return { weightKg: null }
+      case 'sport':
+        return { sport: null }
+      default:
+        return { mobilityMinutes: null }
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const update = buildUpdate()
+    if (typeof update === 'string') {
+      setValidation(update)
+      return
+    }
+    setValidation(null)
+    onSave(update)
+  }
+
+  const chipClass = (active: boolean) =>
+    `h-10 rounded-full border px-4 text-[15px] font-medium ${active ? 'border-ink bg-ink text-white' : 'border-zinc-300 bg-white text-ink'}`
+
+  return (
+    <Sheet title={task.title} onClose={onClose}>
+      <form onSubmit={handleSubmit} className="flex flex-col">
+        {task.key === 'reading' && (
+          <>
+            <label htmlFor="pages" className="mt-5 text-sm font-medium">Gelesene Seiten</label>
+            <Stepper id="pages" value={pages} onChange={setPages} step={1} min={1} max={2000} unit="Seiten" unitLabel="Seiten" />
+          </>
+        )}
+
+        {task.key === 'weight' && (
+          <label className="mt-5 flex flex-col gap-2 text-sm font-medium">
+            Gewicht in kg
+            <input
+              type="text"
+              inputMode="decimal"
+              value={weight}
+              onChange={(event) => setWeight(event.target.value)}
+              placeholder="z. B. 78,4"
+              className="h-12 rounded-xl border border-zinc-300 px-3.5 text-xl font-semibold outline-none focus:outline-2 focus:outline-accent"
+            />
+          </label>
+        )}
+
+        {task.key === 'sport' && (
+          <>
+            <span id="sport-type" className="mt-5 text-sm font-medium">Sportart</span>
+            <div role="group" aria-labelledby="sport-type" className="mt-2 flex flex-wrap gap-2">
+              {[...SPORT_TYPES, OTHER].map((type) => (
+                <button key={type} type="button" aria-pressed={sportChoice === type} onClick={() => setSportChoice(type)} className={chipClass(sportChoice === type)}>
+                  {type}
+                </button>
+              ))}
+            </div>
+            {sportChoice === OTHER && (
+              <label className="mt-3 flex flex-col gap-2 text-sm font-medium">
+                Welche Sportart?
+                <input
+                  type="text"
+                  value={otherSport}
+                  maxLength={50}
+                  onChange={(event) => setOtherSport(event.target.value)}
+                  placeholder="z. B. Yoga"
+                  className="h-12 rounded-xl border border-zinc-300 px-3.5 text-base font-normal outline-none focus:outline-2 focus:outline-accent"
+                />
+              </label>
+            )}
+            <label htmlFor="sport-minutes" className="mt-5 text-sm font-medium">Dauer</label>
+            <Stepper id="sport-minutes" value={sportMinutes} onChange={setSportMinutes} step={5} min={1} max={1440} unit="Min." unitLabel="Minuten" />
+          </>
+        )}
+
+        {task.key === 'mobility' && (
+          <>
+            <label htmlFor="mobility-minutes" className="mt-5 text-sm font-medium">Dauer</label>
+            <Stepper id="mobility-minutes" value={mobilityMinutes} onChange={setMobilityMinutes} step={5} min={1} max={1440} unit="Min." unitLabel="Minuten" />
+          </>
+        )}
+
+        {task.key === 'photo' && (
+          <p className="mt-5 text-base text-muted">Der Foto-Upload kommt in einem der nächsten Schritte. Bis dahin bleibt diese Aufgabe offen.</p>
+        )}
+
+        <div className="mt-4">
+          <FormError message={validation ?? error} />
+        </div>
+        <p className="mt-3 text-[13px] leading-[18px] text-muted">Du kannst den Eintrag heute bis 23:59 noch ändern.</p>
+
+        {task.available && (
+          <button type="submit" disabled={pending} className="mt-6 h-13 rounded-[14px] bg-accent text-base font-semibold text-white hover:bg-accent-hover disabled:opacity-60">
+            {pending ? 'Speichern …' : 'Speichern'}
+          </button>
+        )}
+        {task.available && hasValue && (
+          <button type="button" disabled={pending} onClick={() => onSave(clearUpdate())} className="mt-3 h-12 rounded-[14px] text-base font-semibold text-danger disabled:opacity-60">
+            Eintrag entfernen
+          </button>
+        )}
+      </form>
+    </Sheet>
+  )
+}

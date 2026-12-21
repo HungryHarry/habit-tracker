@@ -42,6 +42,20 @@ export function renderApp(path: string, handler: Handler = () => ({ status: 404 
   return { fetchMock }
 }
 
+export const emptyDay = {
+  date: '2026-12-21',
+  completedCount: 0,
+  done: false,
+  entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null },
+}
+
+/** Signed in, with `day` as today's entry. */
+export function signedIn(path: string, day: unknown = emptyDay): { status: number; body?: unknown } | undefined {
+  if (path === '/api/auth/refresh') return { status: 200, body: { accessToken: 'token-1', user: testUser } }
+  if (path === '/api/entries/today') return { status: 200, body: day }
+  return undefined
+}
+
 export function anonymous(path: string): { status: number } | undefined {
   return path === '/api/auth/refresh' ? { status: 401 } : undefined
 }

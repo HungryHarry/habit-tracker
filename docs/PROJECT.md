@@ -1,6 +1,6 @@
 # Projektbeschreibung: Habit-Tracker
 
-> Status: **v1.1**: MVP-Umfang abgestimmt, Freunde-Sicht und Suche nach Wireframe-Review präzisiert (2026-12-21).
+> Status: **v1.2**: MVP-Umfang abgestimmt, Freunde-Sicht und Suche nach Wireframe-Review präzisiert, Akzentfarbe Violett (2026-12-21).
 
 ## Vision
 Eine minimalistische Web-App, in der Nutzer:innen jeden Tag dieselben **5 festen Aufgaben** abhaken: lesen, Foto, Gewicht, Sport und Mobility. Ein Tag gilt als geschafft, wenn alle 5 erledigt sind. Am nächsten Tag geht es von vorne los.
@@ -74,6 +74,8 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
+
+Stand der Wireframes: helle Flächen, dunkle Schrift, eine Akzentfarbe **Violett** (`#9400D3`) für Hauptbuttons, Fortschritt und erledigte Aufgaben. Der Login sitzt im unteren Bereich des Bildschirms, gut mit dem Daumen erreichbar.
 
 ## Offene Fragen
 1. ~~Zielgruppe~~ → entschieden: ich und mein Freundeskreis, jede Person mit eigenem Account.
