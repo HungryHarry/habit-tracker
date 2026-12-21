@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **v0.11** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde, Account, Fotos) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **v0.12** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde, Account, Fotos, Deployment-Konfiguration) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -22,7 +22,7 @@ Frontend und Backend sind strikt getrennt und kommunizieren ausschließlich übe
 | Lokal | Docker Compose für Postgres (optional, siehe ADR-6) | ✅ eingerichtet |
 | CI | GitHub Actions: Lint, Typecheck, Tests, Build, Migration gegen frische DB | ✅ eingerichtet |
 | Datei-Speicher | Neon Object Storage (S3-kompatibel), hinter eigener Schnittstelle; Bildverarbeitung mit sharp | entschieden (ADR-9) |
-| Hosting | Vercel (FE), Render Free (BE), Neon Free (DB) | vorgeschlagen (ADR-5) |
+| Hosting | Vercel (FE), Render Free (BE), Neon Free (DB); API über Vercel-Rewrite unter der Frontend-Domain | entschieden (ADR-5, ADR-10), Anleitung in [DEPLOYMENT.md](DEPLOYMENT.md) |
 
 ## Repo-Struktur (Monorepo)
 ```
@@ -90,8 +90,9 @@ Bilder liegen nicht in der Datenbank, sondern in einem privaten Bucket von Neon 
 | ADR-4 | Prisma 7 (stabil) statt Prisma 8 | 2026-12-21 | `prisma@latest` zeigt auf eine Vorabversion (8.0 RC); für ein stabiles Projekt wird die letzte stabile Version 7.10.1 fest gepinnt |
 | ADR-5 | Kostenloses Hosting: Vercel, Render Free, Neon Free | 2026-12-21 | Alles dauerhaft kostenlos. Render Free schläft nach ~15 Min.: ein geplanter Job ruft `/health` regelmäßig auf, und das Frontend weckt das Backend beim Öffnen. `/health` greift bewusst nicht auf die DB zu, damit Neon schlafen darf. Upgrade auf bezahlten Plan ohne Code-Änderung möglich. Fotos über eine Speicher-Schnittstelle, damit der Anbieter austauschbar bleibt |
 | ADR-6 | Entwicklung ohne Pflicht zu Docker | 2026-12-21 | Auf dem Entwicklungsrechner gibt es keine Admin-Rechte und Docker Desktop ist lizenzrechtlich unklar. Entwicklung gegen eine Neon-Dev-Datenbank; `docker-compose.yml` bleibt als Option für andere Rechner. CI testet Migrationen gegen echtes Postgres |
-| ADR-7 | Eigene Auth mit JWT + Refresh-Token-Cookie statt Auth-Dienst | 2026-12-21 | Registrierung per Einladungscode und Rollen sind einfach selbst umzusetzen; kein externer Dienst und keine Kosten. Das Access-Token liegt nur im Speicher, das Refresh-Token als httpOnly-Cookie (`SameSite=None; Secure` in Produktion, weil Frontend und Backend auf verschiedenen Domains laufen) |
+| ADR-7 | Eigene Auth mit JWT + Refresh-Token-Cookie statt Auth-Dienst | 2026-12-21 | Registrierung per Einladungscode und Rollen sind einfach selbst umzusetzen; kein externer Dienst und keine Kosten. Das Access-Token liegt nur im Speicher, das Refresh-Token als httpOnly-Cookie (`SameSite=Lax`, in Produktion `Secure`; siehe ADR-10) |
 | ADR-8 | E2E-Tests mit Datenbank nur gegen Wegwerf-Datenbank | 2026-12-21 | Die Tests leeren alle Tabellen. Sie laufen in der CI gegen einen Postgres-Container; lokal nur, wenn `TEST_DATABASE_URL` gesetzt ist und auf ein eigenes Schema zeigt. Die Neon-Datenbank wird nie dafür benutzt |
 | ADR-9 | Fotos in Neon Object Storage | 2026-12-21 | Der Speicher gehört zum bestehenden Neon-Projekt (gleiche Region eu-central-1, kein weiteres Konto, kostenloses Kontingent). Er spricht die S3-API; der Code nutzt das AWS SDK hinter der Schnittstelle `PhotoStorage`, damit ein Wechsel zu R2 oder Supabase nur eine neue Implementierung braucht. Privater Bucket, signierte Links statt öffentlicher URLs, weil Tagesfotos privat sind |
+| ADR-10 | API unter der Frontend-Domain (Vercel-Rewrite) | 2026-12-21 | Vercel leitet `/api/*` und `/health` an das Backend auf Render weiter. So ist das Refresh-Cookie ein First-Party-Cookie: Safari und Chrome blockieren Cookies fremder Domains zunehmend, ein Cookie von `onrender.com` auf `vercel.app` würde Nutzer:innen ständig abmelden. Nebeneffekte: kein CORS in Produktion, `SameSite=Lax` reicht. Weil alle Anfragen über Proxys kommen, nutzt das Backend mit `TRUST_PROXY=true` die IP aus `X-Forwarded-For` für die Rate-Limits. Lokal macht der Vite-Proxy dasselbe. Fotos verkleinert das Frontend vor dem Upload, damit sie sicher unter den Größengrenzen von Vercel bleiben |
 
 > Hinweis zu ADR-2: Eigene Aufgaben (nach dem MVP) würden ein flexibleres Modell brauchen, z. B. eine Tabelle `Task` plus Einträge pro Aufgabe. Das wird dann per Migration umgebaut. Für den MVP bleiben die festen Felder bewusst einfach.

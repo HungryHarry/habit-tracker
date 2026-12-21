@@ -51,3 +51,4 @@ Useful scripts (in `frontend/` and `backend/`): `npm run lint`, `npm test`, `npm
 
 - Project description and MVP scope: [docs/PROJECT.md](docs/PROJECT.md)
 - Architecture and decisions (ADRs): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Deployment (Vercel, Render, Neon): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)

@@ -107,9 +107,9 @@ export class AuthController {
     res.cookie(REFRESH_COOKIE, result.refreshToken, {
       httpOnly: true,
       secure: this.secureCookies,
-      // Frontend and API run on different sites in production (Vercel/Render),
-      // so the cookie must be SameSite=None there; it is only sent over HTTPS.
-      sameSite: this.secureCookies ? 'none' : 'lax',
+      // The frontend reaches the API under its own domain (Vercel rewrite, ADR-10),
+      // so the cookie is first-party and Lax is enough. Only sent over HTTPS in production.
+      sameSite: 'lax',
       path: REFRESH_COOKIE_PATH,
       expires: result.refreshTokenExpiresAt,
     });
@@ -121,7 +121,7 @@ export class AuthController {
       path: REFRESH_COOKIE_PATH,
       httpOnly: true,
       secure: this.secureCookies,
-      sameSite: this.secureCookies ? 'none' : 'lax',
+      sameSite: 'lax',
     });
   }
 

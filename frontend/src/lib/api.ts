@@ -1,4 +1,8 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+/**
+ * Empty by default: the API is reached under the frontend's own domain
+ * (Vercel rewrite in production, Vite proxy in development; ADR-10).
+ */
+const API_URL = import.meta.env.VITE_API_URL ?? ''
 
 export type HealthResponse = {
   status: 'ok'
