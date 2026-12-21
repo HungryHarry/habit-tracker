@@ -63,15 +63,20 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
 /**
  * Gets a new access token with the refresh cookie. Parallel calls share one
  * request, because each refresh token can only be used once.
+ *
+ * Resolves to null only when the session is really over (401/403). Server or
+ * network errors (e.g. while the backend restarts during a deploy) throw, so
+ * the caller can retry instead of signing the user out.
  */
 export function refreshSession(): Promise<Session | null> {
   refreshInFlight ??= (async () => {
     try {
       const response = await send('/api/auth/refresh', { method: 'POST' })
-      if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
         setAccessToken(null)
         return null
       }
+      if (!response.ok) throw await toApiError(response)
       const session = (await response.json()) as Session
       setAccessToken(session.accessToken)
       return session

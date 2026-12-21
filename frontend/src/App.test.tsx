@@ -21,6 +21,37 @@ describe('routing', () => {
   })
 })
 
+describe('backend restarting (deploy, cold start)', () => {
+  it('keeps trying instead of signing out', async () => {
+    let calls = 0
+    renderApp('/', (path) => {
+      if (path === '/api/auth/refresh' && ++calls <= 2) return { status: 502 }
+      return signedIn(path)
+    })
+    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(calls).toBe(3)
+    expect(screen.queryByRole('heading', { name: 'Willkommen' })).not.toBeInTheDocument()
+  })
+
+  it('shows a retry screen, not the login page, when the server stays away', async () => {
+    let up = false
+    renderApp('/', (path) => (path === '/api/auth/refresh' && !up ? { status: 503 } : signedIn(path)))
+    const user = userEvent.setup()
+
+    expect(await screen.findByText(/Server ist gerade nicht erreichbar/)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Willkommen' })).not.toBeInTheDocument()
+
+    up = true
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
+    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+  })
+
+  it('still shows the login page when the session is really over', async () => {
+    renderApp('/', (path) => (path === '/api/auth/refresh' ? { status: 401 } : undefined))
+    expect(await screen.findByRole('heading', { name: 'Willkommen' })).toBeInTheDocument()
+  })
+})
+
 describe('login', () => {
   it('signs in and shows the start page', async () => {
     let loggedIn = false

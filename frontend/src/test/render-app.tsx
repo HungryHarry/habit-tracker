@@ -33,7 +33,7 @@ export function renderApp(path: string, handler: Handler = () => ({ status: 404 
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
-        <AuthProvider>
+        <AuthProvider retryDelaysMs={[10, 10]}>
           <App />
         </AuthProvider>
       </MemoryRouter>

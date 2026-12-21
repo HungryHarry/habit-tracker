@@ -140,9 +140,35 @@ describe.skipIf(!testDatabaseUrl)('Auth (e2e)', () => {
       const newCookie = refreshCookie(refreshed);
       expect(newCookie).not.toBe(cookie);
 
-      // Reusing the old token revokes every session of the user
+      // Reusing the old token long after the rotation revokes every session of the user
+      await prisma.refreshToken.updateMany({
+        where: { revokedAt: { not: null } },
+        data: { revokedAt: new Date(Date.now() - 2 * 60_000) },
+      });
       await http().post('/api/auth/refresh').set('Cookie', cookie).expect(401);
       await http().post('/api/auth/refresh').set('Cookie', newCookie).expect(401);
+    });
+
+    it('lets a client retry right after a lost rotation (e.g. during a deploy)', async () => {
+      const { cookie } = await login();
+      const first = await http().post('/api/auth/refresh').set('Cookie', cookie).expect(200);
+
+      // The answer never arrived, so the client sends the old cookie again
+      const retry = await http().post('/api/auth/refresh').set('Cookie', cookie).expect(200);
+      expect(retry.body.accessToken).toEqual(expect.any(String));
+
+      // Both new sessions keep working; nothing was revoked as theft
+      await http().post('/api/auth/refresh').set('Cookie', refreshCookie(first)).expect(200);
+      await http().post('/api/auth/refresh').set('Cookie', refreshCookie(retry)).expect(200);
+    });
+
+    it('gives parallel refresh requests each a session', async () => {
+      const { cookie } = await login();
+      const results = await Promise.all([
+        http().post('/api/auth/refresh').set('Cookie', cookie),
+        http().post('/api/auth/refresh').set('Cookie', cookie),
+      ]);
+      expect(results.map((r) => r.status)).toEqual([200, 200]);
     });
 
     it('logout revokes the refresh token', async () => {
