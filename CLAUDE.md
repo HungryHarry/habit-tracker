@@ -3,6 +3,8 @@
 ## Kontext
 - Projektziel und Features: [docs/PROJECT.md](docs/PROJECT.md)
 - Architektur und Tech-Stack: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Deployment und Betrieb: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+- Was bisher gebaut wurde (pro PR): [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - Portfolio-Projekt: Code-Qualität, saubere Historie und Dokumentation sind genauso wichtig wie Features.
 
 ## Architektur-Regeln
@@ -28,3 +30,26 @@
 - `GET /health` darf keine DB-Abfrage machen (ADR-5).
 - Keine externen Telemetrie- oder Bezahldienste einbauen; das Projekt soll kostenlos betreibbar bleiben.
 - Vor jedem PR lokal: `npm run lint`, `npm test`, `npm run build` (Backend zusätzlich `typecheck` und `test:e2e`).
+
+## Design
+- Quelle der Wahrheit sind die Wireframes im claude.ai-Artifact „Habit Tracker – Wireframes“: https://claude.ai/artifact/HhT4xSzc6z4u4cLV4jYwbJ (Slug `873808d2-93c2-4c27-9916-e4c6db9d1d35`). Vor jeder UI-Arbeit `project/canvas.json` und die betroffenen Boards neu lesen – der Inhaber ergänzt und ändert dort laufend Screens.
+- Look: minimalistisch, Inter, viel Weißraum, ein Akzent Violett `#9400D3` (Tokens in `frontend/src/index.css`). UI-Texte auf Deutsch.
+- Weicht die Umsetzung bewusst vom Wireframe ab (z. B. weil es bei 390 px nicht passt), im PR und in der Antwort nennen.
+- Bei unklaren Abläufen, die das Wireframe nicht zeigt: nachfragen statt raten.
+
+## Live-Betrieb
+- App: https://habit-tracker-seven-alpha-11.vercel.app (Vercel, Root `frontend`). Adressen mit Hash (`…-<hash>-hurimons.vercel.app`) sind durch Vercel Authentication gesperrt und taugen nicht zum Testen.
+- API: https://habit-tracker-api-g4hb.onrender.com (Render Free, Frankfurt). Vercel leitet `/api/*` und `/health` dorthin weiter (ADR-10).
+- Datenbank und Fotos: Neon (Postgres + Object Storage, Branch `production`). Lokal und live nutzen dieselbe Datenbank.
+- Jeder Merge nach `main` deployt beides automatisch. Render schläft im Free-Plan ein; ein GitHub-Actions-Job weckt es alle 10 Minuten.
+- Die App ist als Homescreen-App (PWA) auf dem iPhone installiert; nach einem Deploy die App einmal ganz schließen.
+
+## Zusammenarbeit mit Claude
+- Konten anlegen, Passwörter eingeben und Geheimnisse in Dashboards (Render, Vercel, Neon) eintragen macht der Inhaber selbst. Claude tippt keine Passwörter, auch nicht für Tests in der Live-App.
+- Geheimnisse (DB-Connection-String, Storage-Schlüssel, JWT-Secret) stehen nur in `backend/.env` bzw. in Render – nie im Repo, nie im Chat. Das Repo ist öffentlich.
+- Git-Identität ist repo-lokal gesetzt; nichts an der globalen Git-Konfiguration ändern.
+- E2E-Tests leeren Tabellen (`TRUNCATE`) und laufen nur in CI gegen einen Postgres-Container, nie gegen Neon.
+- Laufende Dev-Server des Inhabers (Vite auf 5173, Backend auf 3000) nicht beenden. Für eigene Checks andere Ports nutzen.
+- UI-Änderungen ohne Login prüfen: kleines Mock-Backend (Node-`http`, z. B. Port 3999) plus Vite mit eigener Config, die `/api` dorthin weiterleitet (z. B. Port 5199), im Browser bei 390 × 844 ansehen; danach beides wieder stoppen und Temp-Dateien löschen.
+- Merge erst, wenn CI grün ist und der Inhaber „mergen“ gesagt hat.
+
