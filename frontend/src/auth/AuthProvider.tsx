@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authApi, refreshSession, setAccessToken, type RegisterInput, type Session } from '../lib/api'
 import { AuthContext, type AuthState } from './auth-context'
@@ -5,6 +6,7 @@ import { AuthContext, type AuthState } from './auth-context'
 /** Keeps the signed-in user. On start it restores the session from the refresh cookie. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading', user: null })
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     let cancelled = false
@@ -41,9 +43,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await authApi.logout()
     } finally {
       setAccessToken(null)
+      // Never show cached data of this user to the next one
+      queryClient.clear()
       setState({ status: 'anonymous', user: null })
     }
-  }, [])
+  }, [queryClient])
 
   const value = useMemo(() => ({ ...state, login, register, logout }), [state, login, register, logout])
   return <AuthContext value={value}>{children}</AuthContext>

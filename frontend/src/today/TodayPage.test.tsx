@@ -1,0 +1,151 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { emptyDay, renderApp, signedIn } from '../test/render-app'
+import { formatDay, parseDecimal } from './format'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+const partialDay = {
+  date: '2026-12-21',
+  completedCount: 2,
+  done: false,
+  entry: { pagesRead: 12, hasPhoto: false, weightKg: 78.4, sport: null, mobilityMinutes: null },
+}
+
+function patchCalls(fetchMock: ReturnType<typeof vi.fn>) {
+  return fetchMock.mock.calls
+    .filter(([, init]) => (init as RequestInit | undefined)?.method === 'PATCH')
+    .map(([url, init]) => ({ url: String(url), body: JSON.parse(String((init as RequestInit).body)) }))
+}
+
+describe('TodayPage', () => {
+  it('shows the date, the progress and the 5 tasks', async () => {
+    renderApp('/', (path) => signedIn(path, partialDay))
+
+    expect(await screen.findByText('2 von 5 erledigt')).toBeInTheDocument()
+    expect(screen.getByText('Montag, 21. Dezember')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lesen: 12 Seiten, erledigt' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Gewicht: 78,4 kg, erledigt' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sport: offen' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tagesfoto: offen' })).toBeInTheDocument()
+  })
+
+  it('saves sport with type and duration', async () => {
+    const savedDay = { ...partialDay, completedCount: 3, entry: { ...partialDay.entry, sport: { type: 'Schwimmen', minutes: 35 } } }
+    const { fetchMock } = renderApp('/', (path) =>
+      path === '/api/entries/2026-12-21' ? { status: 200, body: savedDay } : signedIn(path, partialDay),
+    )
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: /^Sport/ }))
+    const sheet = screen.getByRole('dialog', { name: 'Sport' })
+    await user.click(within(sheet).getByRole('button', { name: 'Schwimmen' }))
+    await user.click(within(sheet).getByRole('button', { name: '5 Minuten mehr' }))
+    await user.click(within(sheet).getByRole('button', { name: 'Speichern' }))
+
+    expect(await screen.findByText('3 von 5 erledigt')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(patchCalls(fetchMock)).toEqual([
+      { url: expect.stringContaining('/api/entries/2026-12-21'), body: { sport: { type: 'Schwimmen', minutes: 35 } } },
+    ])
+  })
+
+  it('accepts a weight with a comma and validates it', async () => {
+    const { fetchMock } = renderApp('/', (path) =>
+      path === '/api/entries/2026-12-21' ? { status: 200, body: partialDay } : signedIn(path, emptyDay),
+    )
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: /^Gewicht/ }))
+    const input = screen.getByLabelText('Gewicht in kg')
+    await user.type(input, '7')
+    await user.click(screen.getByRole('button', { name: 'Speichern' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('zwischen 20 und 400 kg')
+    expect(patchCalls(fetchMock)).toHaveLength(0)
+
+    await user.clear(input)
+    await user.type(input, '78,4')
+    await user.click(screen.getByRole('button', { name: 'Speichern' }))
+    expect(await screen.findByText('2 von 5 erledigt')).toBeInTheDocument()
+    expect(patchCalls(fetchMock)[0].body).toEqual({ weightKg: 78.4 })
+  })
+
+  it('removes an entry', async () => {
+    const { fetchMock } = renderApp('/', (path) =>
+      path === '/api/entries/2026-12-21' ? { status: 200, body: emptyDay } : signedIn(path, partialDay),
+    )
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: /^Lesen/ }))
+    await user.click(screen.getByRole('button', { name: 'Eintrag entfernen' }))
+
+    expect(await screen.findByText('0 von 5 erledigt')).toBeInTheDocument()
+    expect(patchCalls(fetchMock)[0].body).toEqual({ pagesRead: null })
+  })
+
+  it('explains the day lock after midnight and reloads the new day', async () => {
+    let locked = false
+    renderApp('/', (path) => {
+      if (path === '/api/entries/2026-12-21') {
+        locked = true
+        return { status: 403, body: { code: 'DAY_LOCKED', message: 'x' } }
+      }
+      if (path === '/api/entries/today' && locked) return { status: 200, body: { ...emptyDay, date: '2026-12-22' } }
+      return signedIn(path, partialDay)
+    })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: /^Stretching/ }))
+    await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Dieser Tag ist schon abgeschlossen')
+    expect(await screen.findByText('Dienstag, 22. Dezember')).toBeInTheDocument()
+  })
+
+  it('shows the done banner when all 5 tasks are done', async () => {
+    const doneDay = {
+      date: '2026-12-21',
+      completedCount: 5,
+      done: true,
+      entry: { pagesRead: 12, hasPhoto: true, weightKg: 78.4, sport: { type: 'Laufen', minutes: 30 }, mobilityMinutes: 15 },
+    }
+    renderApp('/', (path) => signedIn(path, doneDay))
+    expect(await screen.findByRole('heading', { name: 'Tag geschafft!' })).toBeInTheDocument()
+    expect(screen.getByText('Laufen · 30 Min.')).toBeInTheDocument()
+  })
+
+  it('closes the sheet with Escape', async () => {
+    renderApp('/', (path) => signedIn(path))
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: /^Lesen/ }))
+    expect(screen.getByRole('dialog', { name: 'Lesen' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('format helpers', () => {
+  it('formats days in German and parses decimals with comma', () => {
+    expect(formatDay('2026-12-21')).toBe('Montag, 21. Dezember')
+    expect(parseDecimal('78,4')).toBe(78.4)
+    expect(parseDecimal('78.45')).toBe(78.45)
+    expect(parseDecimal('abc')).toBeNull()
+  })
+})
+
+describe('navigation', () => {
+  it('switches between the tabs', async () => {
+    renderApp('/', (path) => signedIn(path))
+    const user = userEvent.setup()
+    const nav = await screen.findByRole('navigation', { name: 'Hauptnavigation' })
+
+    await user.click(within(nav).getByRole('link', { name: 'Freunde' }))
+    expect(screen.getByRole('heading', { name: 'Freunde' })).toBeInTheDocument()
+    await user.click(within(nav).getByRole('link', { name: 'Account' }))
+    expect(screen.getByRole('heading', { name: 'Account' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
+  })
+})
