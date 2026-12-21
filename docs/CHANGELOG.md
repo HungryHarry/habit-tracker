@@ -1,0 +1,35 @@
+# Changelog
+
+Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf GitHub, Regeln und Entscheidungen in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## MVP (21.12.2026)
+
+| PR | Inhalt |
+|----|--------|
+| #1 | Konzept: Freunde-Sicht, Nutzersuche und Account-Bereich in PROJECT.md festgelegt |
+| #2 | Projekt-Setup: React/Vite-Frontend, NestJS-Backend, Prisma + Postgres, CI mit GitHub Actions |
+| #3 | Registrierung nur mit Einladungscode, Login, JWT + rotierendes Refresh-Cookie, Admin- und Einladungs-Skripte |
+| #4 | Tagesliste mit den 5 Aufgaben, Tagessperre um Mitternacht (Europe/Berlin), untere Navigation |
+| #5 | Freunde: Suche ab 3 Zeichen, Anfragen, Freund:innen sehen nur „3/5“ |
+| #6 | Account: Passwort ändern (andere Geräte werden abgemeldet), abmelden, Account löschen mit Passwort |
+| #7 | Tagesfoto und Profilbild über Neon Object Storage, Bilder werden verkleinert und ohne Metadaten gespeichert (ADR-9) |
+| #8 | Deployment: Vercel (Frontend), Render (Backend), API unter der Frontend-Domain (ADR-10), Weck-Job |
+
+## Nach dem MVP (21.12.2026)
+
+| PR | Inhalt |
+|----|--------|
+| #9 | Vercel-Weiterleitung auf die echte Render-Adresse (`habit-tracker-api-g4hb`) |
+| #10 | Homescreen-App (PWA): Manifest, App-Icon, Vollbild ohne Safari-Leisten, Safe-Area-Abstände |
+| #11 | Admins erzeugen Einladungscodes in der App (Account → Einladungscode) mit Kopieren-Knopf |
+| #12 | Vergangene Tage: „DAY 1“ ab Registrierung, „Heute“-Label, Pfeile, Lese-Ansicht mit Foto; neuer Tab „Stats“ mit Kalender und Zählern (F10, F11) |
+| #13 | Kein Logout mehr bei Deploys: Serverfehler werden wiederholt statt abzumelden; 60 s Schonfrist bei Refresh-Wiederverwendung |
+
+## Ideen für später
+
+- Freund:in entfernen
+- Streak (Tage in Folge geschafft)
+- Gewichtskurve, Summe gelesener Seiten
+- Foto-Slideshow / Zeitraffer
+- Eigene Aufgaben zusätzlich zu den 5 festen
+- Erinnerungen (Push oder E-Mail)
