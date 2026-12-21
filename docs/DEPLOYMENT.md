@@ -64,6 +64,10 @@ npm run invite:create -- <admin-name>
 
 Lokale Entwicklung und Produktion nutzen dieselbe Neon-Datenbank (Branch `production`).
 
+### 5. Als App auf dem iPhone
+
+Die App bringt ein Web-App-Manifest und ein Homescreen-Icon mit. In Safari die Produktionsadresse öffnen (ohne Hash, z. B. `habit-tracker-seven-alpha-11.vercel.app`), dann **Teilen → Zum Home-Bildschirm**. Vom Icon gestartet läuft sie im Vollbild ohne Browserleisten. Die Anmeldung muss dort einmal neu erfolgen, weil iOS Homescreen-Apps eigene Cookies gibt.
+
 ## Laufender Betrieb
 
 - **Deploy:** Jeder Merge nach `main` deployt Backend (Render) und Frontend (Vercel) automatisch.
