@@ -1,13 +1,14 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { LoginInput, RegisterInput } from './auth.schemas.js';
+import type { ChangePasswordInput, LoginInput, RegisterInput } from './auth.schemas.js';
 import type { AuthResult, PublicUser } from './auth.types.js';
 import { getDummyHash, hashPassword, verifyPassword } from './password.js';
 import { hashToken, TokensService } from './tokens.service.js';
@@ -116,6 +117,40 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw this.sessionExpired();
     return toPublicUser(user);
+  }
+
+  /**
+   * Changes the password and ends every other session: all refresh tokens are
+   * revoked, and this device gets a new one.
+   */
+  async changePassword(userId: string, input: ChangePasswordInput): Promise<AuthResult> {
+    const user = await this.requirePassword(userId, input.currentPassword);
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(input.newPassword) },
+    });
+    await this.tokens.revokeAllForUser(user.id);
+    return this.issueTokens(updated);
+  }
+
+  /**
+   * Deletes the account. Entries, friendships, invite codes created by the
+   * user and refresh tokens go with it (cascade). Photos will be removed from
+   * object storage here once uploads exist.
+   */
+  async deleteAccount(userId: string, password: string): Promise<void> {
+    const user = await this.requirePassword(userId, password);
+    await this.prisma.user.delete({ where: { id: user.id } });
+  }
+
+  /** 403 (not 401) on a wrong password, so the client does not treat it as an expired session. */
+  private async requirePassword(userId: string, password: string): Promise<User> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw this.sessionExpired();
+    if (!(await verifyPassword(user.passwordHash, password))) {
+      throw new ForbiddenException({ code: 'WRONG_PASSWORD', message: 'The password is wrong' });
+    }
+    return user;
   }
 
   private async issueTokens(user: User): Promise<AuthResult> {
