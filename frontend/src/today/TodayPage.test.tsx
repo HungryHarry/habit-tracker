@@ -10,6 +10,8 @@ afterEach(() => {
 
 const partialDay = {
   date: '2026-12-21',
+  dayNumber: 2,
+  isToday: true,
   completedCount: 2,
   done: false,
   entry: { pagesRead: 12, hasPhoto: false, weightKg: 78.4, sport: null, mobilityMinutes: null, photoUrl: null },

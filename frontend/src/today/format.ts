@@ -8,6 +8,23 @@ export function formatDay(date: string): string {
   return dayFormatter.format(new Date(`${date}T00:00:00Z`))
 }
 
+/** "2026-12-21" shifted by `amount` days */
+export function addDays(date: string, amount: number): string {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + amount)
+  return d.toISOString().slice(0, 10)
+}
+
+/** Path of a day: today lives at "/", past days at "/day/YYYY-MM-DD". */
+export function dayPath(date: string, isToday = false): string {
+  return isToday ? '/' : `/day/${date}`
+}
+
+/** Title of a day: "Heute – DAY 2" for today, "DAY 1" for past days */
+export function dayTitle(dayNumber: number, isToday: boolean): string {
+  return isToday ? `Heute – DAY ${dayNumber}` : `DAY ${dayNumber}`
+}
+
 export function formatWeight(kg: number): string {
   return `${weightFormatter.format(kg)} kg`
 }

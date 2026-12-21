@@ -14,6 +14,9 @@ export type EntryValues = {
 
 export type DayView = {
   date: string
+  /** DAY 1 = day of registration */
+  dayNumber: number
+  isToday: boolean
   completedCount: number
   done: boolean
   entry: EntryValues
@@ -29,11 +32,26 @@ export type EntryUpdate = Partial<{
 export const TASK_COUNT = 5
 
 export const TODAY_QUERY_KEY = ['entries', 'today']
+export const HISTORY_QUERY_KEY = ['entries', 'history']
+export const dayQueryKey = (date: string) => ['entries', 'day', date]
+
+export type HistorySummary = { total: number; done: number; partial: number; missed: number }
+
+export type History = {
+  /** DAY 1 and today, both YYYY-MM-DD */
+  firstDay: string
+  today: string
+  /** Days with at least one task done */
+  days: { date: string; completedCount: number }[]
+  summary: HistorySummary
+}
 
 export const SPORT_TYPES = ['Laufen', 'Radfahren', 'Krafttraining', 'Schwimmen'] as const
 
 export const entriesApi = {
   today: () => apiRequest<DayView>('/api/entries/today'),
+  day: (date: string) => apiRequest<DayView>(`/api/entries/${date}`),
+  history: () => apiRequest<History>('/api/entries/history'),
   update: (date: string, update: EntryUpdate) =>
     apiRequest<DayView>(`/api/entries/${date}`, { method: 'PATCH', body: JSON.stringify(update) }),
   uploadPhoto: (date: string, file: Blob) =>

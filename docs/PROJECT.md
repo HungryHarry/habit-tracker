@@ -42,16 +42,17 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 | F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Fotos |
 | F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen; in der App unter Account → Einladungscode, mit Kopieren-Knopf |
 | F9 | Account-Bereich | Eigener Tab in der unteren Navigation: Profilbild hochladen, Passwort ändern, abmelden, Account löschen (mit Passwort-Bestätigung, löscht alle Daten endgültig) |
+| F10 | Vergangene Tage | Jeder Tag seit der Registrierung trägt ein Label „DAY 1“, „DAY 2“ …; der heutige zusätzlich „Heute“. Mit Pfeilen in der Tagesansicht oder über den Kalender lassen sich vergangene Tage ansehen, nur lesend (Tagesfoto antippen zeigt es) |
+| F11 | Stats | Eigener Tab mit Monatskalender seit der Registrierung: geschafft (alle 5), teilweise (1–4), nichts. Darunter die Zähler; gezählt werden abgeschlossene Tage, heute erst, sobald alles geschafft ist |
 
 ## Später (nach dem MVP)
 - Streak: wie viele Tage in Folge geschafft (bewusst nicht im MVP)
-- Verlauf: Kalender mit geschafften Tagen, Gewichtskurve, Gesamtzahl gelesener Seiten
+- Verlauf: Gewichtskurve, Gesamtzahl gelesener Seiten (Kalender mit geschafften Tagen ist mit F11 umgesetzt)
 - Foto-Slideshow bzw. Zeitraffer der eigenen Tagesfotos, um den Fortschritt zu sehen
 - Eigene Aufgaben zusätzlich zu den 5 festen anlegen
 - Detailansicht einer Freundin / eines Freundes per Klick: welche Aufgaben heute erledigt sind
 - Einladungscodes auch durch normale Nutzer:innen
 - Erinnerungen (Push oder E-Mail)
-- PWA, damit die App auf dem Handy installierbar ist
 
 ## User Stories (MVP)
 - **US1:** Als neue:r Nutzer:in möchte ich einen Account anlegen, damit meine Einträge gespeichert werden.
@@ -71,6 +72,8 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 - **US15:** Als Nutzer:in möchte ich ein Profilbild hochladen, damit mich Freund:innen bei der Suche erkennen.
 - **US16:** Als Nutzer:in möchte ich mein Passwort ändern können.
 - **US17:** Als Nutzer:in möchte ich meinen Account inklusive aller Daten löschen können.
+- **US18:** Als Nutzer:in möchte ich vergangene Tage seit meiner Registrierung ansehen, um zu sehen, was ich an DAY 1, DAY 2 … geschafft habe.
+- **US19:** Als Nutzer:in möchte ich in einem Kalender sehen, an welchen Tagen ich alle Aufgaben geschafft habe.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
@@ -83,7 +86,7 @@ Stand der Wireframes: helle Flächen, dunkle Schrift, eine Akzentfarbe **Violett
 3. ~~Backend-Sprache~~ → entschieden: NestJS (TypeScript), siehe ADR-1 in [ARCHITECTURE.md](ARCHITECTURE.md)
 4. ~~Registrierung~~ → entschieden: nur mit Einladungscode.
 5. ~~Nachtragen und Korrigieren~~ → entschieden: nur am selben Tag; ab Mitternacht gesperrt.
-6. ~~Streak und Verlauf~~ → entschieden: nicht im MVP.
+6. ~~Streak und Verlauf~~ → entschieden: Streak nicht im MVP; Verlauf (vergangene Tage, Kalender) kam nach dem MVP als F10/F11.
 7. ~~Foto-Sichtbarkeit~~ → entschieden: Fotos sieht nur die Person selbst (Slideshow kommt später).
 8. ~~Einladungscodes~~ → entschieden: erzeugt nur der Admin. Annahme: jeder Code gilt einmal.
 9. ~~Was sehen Freund:innen?~~ → entschieden: nur die Anzahl erledigter Aufgaben; keine Kategorien, keine Werte, keine Fotos. Detailansicht per Klick kommt später.

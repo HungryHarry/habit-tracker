@@ -1,13 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { useAuth } from '../auth/auth-context'
 import { authErrorMessage } from '../auth/error-messages'
-import { Avatar } from '../components/Avatar'
 import { prepareImage } from '../photos/prepare-image'
 import { ApiError } from '../lib/api'
-import { entriesApi, TASK_COUNT, TODAY_QUERY_KEY, type DayView, type EntryUpdate } from './entries-api'
-import { formatDay } from './format'
+import { DayHeader } from './DayHeader'
+import { entriesApi, HISTORY_QUERY_KEY, TASK_COUNT, TODAY_QUERY_KEY, type DayView, type EntryUpdate } from './entries-api'
 import { PhotoSheet } from './PhotoSheet'
 import { TaskSheet } from './TaskSheet'
 import { TASKS, type Task } from './tasks'
@@ -29,9 +26,8 @@ type Change =
   | { date: string; kind: 'photo'; file: File }
   | { date: string; kind: 'removePhoto' }
 
-/** Today's list with the 5 tasks (wireframes 3–5). */
+/** Today's list with the 5 tasks (wireframes 3–5, "Current Day"). */
 export function TodayPage() {
-  const { user } = useAuth()
   const queryClient = useQueryClient()
   const [openTask, setOpenTask] = useState<Task | null>(null)
   const today = useQuery({ queryKey: TODAY_QUERY_KEY, queryFn: entriesApi.today })
@@ -49,6 +45,7 @@ export function TodayPage() {
     },
     onSuccess: (day) => {
       queryClient.setQueryData<DayView>(TODAY_QUERY_KEY, day)
+      void queryClient.invalidateQueries({ queryKey: HISTORY_QUERY_KEY })
       setOpenTask(null)
     },
     onError: (error) => {
@@ -67,19 +64,7 @@ export function TodayPage() {
 
   return (
     <main className="px-5 pt-7">
-      <header className="flex items-start justify-between px-1">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-muted">{day ? formatDay(day.date) : '\u00a0'}</span>
-          <h1 className="text-3xl font-bold tracking-tight">Heute</h1>
-        </div>
-        <Link
-          to="/account"
-          aria-label={`Account von ${user?.username ?? ''}`}
-          className="rounded-full"
-        >
-          {user && <Avatar username={user.username} url={user.avatarUrl} size={44} />}
-        </Link>
-      </header>
+      <DayHeader day={today.data} />
 
       {today.isPending && (
         <p role="status" className="mt-8 px-1 text-muted">
@@ -164,14 +149,14 @@ export function TodayPage() {
   )
 }
 
-function Progress({ completed }: { completed: number }) {
+export function Progress({ completed, editable = true }: { completed: number; editable?: boolean }) {
   return (
     <section aria-label="Fortschritt" className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
       <div className="flex items-baseline justify-between">
         <span className="text-[15px] font-semibold">
           {completed} von {TASK_COUNT} erledigt
         </span>
-        <span className="text-[13px] text-muted">Bearbeitbar bis 23:59</span>
+        {editable && <span className="text-[13px] text-muted">Bearbeitbar bis 23:59</span>}
       </div>
       <div aria-hidden="true" className="grid grid-cols-5 gap-1.5">
         {Array.from({ length: TASK_COUNT }, (_, i) => (
@@ -182,7 +167,7 @@ function Progress({ completed }: { completed: number }) {
   )
 }
 
-function DoneBanner() {
+export function DoneBanner({ text = 'Alle 5 Aufgaben erledigt. Morgen geht es weiter.' }: { text?: string }) {
   return (
     <section className="mt-5 flex flex-col items-center gap-2.5 rounded-[20px] bg-accent px-6 py-7 text-center text-white">
       <div className="flex size-16 items-center justify-center rounded-full bg-white text-accent">
@@ -191,7 +176,7 @@ function DoneBanner() {
         </svg>
       </div>
       <h2 className="mt-1.5 text-2xl font-bold">Tag geschafft!</h2>
-      <p className="text-[15px]">Alle 5 Aufgaben erledigt. Morgen geht es weiter.</p>
+      <p className="text-[15px]">{text}</p>
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 
 const icon = (path: ReactNode) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -31,6 +31,17 @@ const TABS = [
     ),
   },
   {
+    to: '/stats',
+    label: 'Stats',
+    icon: icon(
+      <>
+        <path d="M5 20v-8" />
+        <path d="M12 20V5" />
+        <path d="M19 20v-5" />
+      </>,
+    ),
+  },
+  {
     to: '/account',
     label: 'Account',
     icon: icon(
@@ -42,26 +53,29 @@ const TABS = [
   },
 ]
 
-/** Signed-in area with the bottom navigation (Heute / Freunde / Account). */
+/** Signed-in area with the bottom navigation (Heute / Freunde / Stats / Account). */
 export function AppShell() {
+  const { pathname } = useLocation()
   return (
     <div className="mx-auto min-h-dvh w-full max-w-md pb-24">
       <Outlet />
       <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid h-[76px] max-w-md grid-cols-3 pb-2">
-          {TABS.map((tab) => (
-            <NavLink
-              key={tab.to}
-              to={tab.to}
-              end={tab.to === '/'}
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 text-xs ${isActive ? 'font-semibold text-ink' : 'font-medium text-muted'}`
-              }
-            >
-              {tab.icon}
-              {tab.label}
-            </NavLink>
-          ))}
+        <div className="mx-auto grid h-[76px] max-w-md grid-cols-4 pb-2">
+          {TABS.map((tab) => {
+            // Past days belong to "Heute", sub pages of the account to "Account"
+            const active = tab.to === '/' ? pathname === '/' || pathname.startsWith('/day/') : pathname.startsWith(tab.to)
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center gap-1 text-xs ${active ? 'font-semibold text-ink' : 'font-medium text-muted'}`}
+              >
+                {tab.icon}
+                {tab.label}
+              </Link>
+            )
+          })}
         </div>
       </nav>
     </div>
