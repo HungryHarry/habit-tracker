@@ -38,17 +38,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [startSession],
   )
 
+  const endSession = useCallback(() => {
+    setAccessToken(null)
+    // Never show cached data of this user to the next one
+    queryClient.clear()
+    setState({ status: 'anonymous', user: null })
+  }, [queryClient])
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout()
     } finally {
-      setAccessToken(null)
-      // Never show cached data of this user to the next one
-      queryClient.clear()
-      setState({ status: 'anonymous', user: null })
+      endSession()
     }
-  }, [queryClient])
+  }, [endSession])
 
-  const value = useMemo(() => ({ ...state, login, register, logout }), [state, login, register, logout])
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) =>
+      startSession(await authApi.changePassword(currentPassword, newPassword)),
+    [startSession],
+  )
+
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await authApi.deleteAccount(password)
+      endSession()
+    },
+    [endSession],
+  )
+
+  const value = useMemo(
+    () => ({ ...state, login, register, logout, changePassword, deleteAccount }),
+    [state, login, register, logout, changePassword, deleteAccount],
+  )
   return <AuthContext value={value}>{children}</AuthContext>
 }

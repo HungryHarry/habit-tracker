@@ -5,6 +5,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_INVITE: 'Der Einladungscode ist ungültig oder wurde schon benutzt.',
   USERNAME_TAKEN: 'Dieser Nutzername ist schon vergeben.',
   EMAIL_TAKEN: 'Für diese E-Mail gibt es schon einen Account.',
+  WRONG_PASSWORD: 'Das Passwort ist falsch.',
 }
 
 /** Turns an error from the API into a German message for the user. */

@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **v0.9** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **v0.10** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde, Account) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -68,8 +68,8 @@ Ein „Tag“ richtet sich nach der Zeitzone der Nutzer:in (MVP: Europe/Berlin).
 - **Freunde-Sicht:** `GET /api/friends` liefert Freund:innen nur die Anzahl erledigter Aufgaben des heutigen Tages (`completedCount` 0–5, `done`), keine Kategorien, keine Werte, keine Fotos. Nur bei Status `accepted`. Dazu die offenen Anfragen an mich.
 - **Freundschaftsanfragen:** `POST /api/friends/requests` mit Nutzername. Hat die andere Person mich schon angefragt, wird die Freundschaft direkt angenommen. Annehmen/Ablehnen (`POST /api/friends/requests/:id/accept|decline`) darf nur die angefragte Person. Eine Ablehnung bleibt privat: Für die anfragende Person sieht die Anfrage weiter wie „Angefragt“ aus.
 - **Nutzersuche:** `GET /api/users/search?q=` liefert nur Nutzername (und später Profilbild) plus Beziehung (`none`, `requested`, `incoming`, `friend`), nie E-Mail. Genauer Treffer zuerst, danach Namen, die den Suchbegriff enthalten (Namen mit dem Begriff am Anfang zuerst, höchstens 20). Suche erst ab 3 Zeichen; kürzere Anfragen werden mit `400` abgelehnt. Die eigene Person wird nicht gefunden.
-- **Account löschen:** Nur mit erneuter Passwort-Eingabe. Löscht User, Tageseinträge, Freundschaften und alle Fotos (Tagesfotos und Profilbild) im Objektspeicher.
-- **Passwort ändern:** Erfordert das aktuelle Passwort; danach werden bestehende Refresh-Tokens ungültig.
+- **Account löschen:** `DELETE /api/auth/account` nur mit erneuter Passwort-Eingabe. Löscht User, Tageseinträge, Freundschaften, Sitzungen und selbst erstellte Einladungscodes (Cascade). Sobald es Fotos gibt, werden auch Tagesfotos und Profilbild im Objektspeicher gelöscht. Ein falsches Passwort ergibt `403` (`WRONG_PASSWORD`), nicht `401`, damit das Frontend es nicht mit einer abgelaufenen Sitzung verwechselt.
+- **Passwort ändern:** `PUT /api/auth/password` erfordert das aktuelle Passwort; danach werden alle Refresh-Tokens ungültig (andere Geräte sind abgemeldet), und das aktuelle Gerät bekommt eine neue Sitzung.
 
 ## Foto-Speicher
 Bilder werden nicht in der Datenbank gespeichert, sondern in einem S3-kompatiblen Objektspeicher (z. B. Cloudflare R2 oder Supabase Storage, beide mit Gratis-Kontingent). Das Backend nimmt den Upload an, verkleinert das Bild und liefert es nur an die Besitzer:in aus (privat, über zeitlich begrenzte Links).
