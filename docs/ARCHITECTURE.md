@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **Entwurf v0.4** – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **Entwurf v0.5** – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -55,7 +55,8 @@ Ein „Tag“ richtet sich nach der Zeitzone der Nutzer:in (MVP: Europe/Berlin).
 - **Tagessperre:** Das Backend akzeptiert Änderungen nur für den *heutigen* Tag (nach Serverzeit in Europe/Berlin). Anfragen für vergangene Tage werden mit `403` abgelehnt. Die Prüfung liegt bewusst im Backend, nicht im Frontend.
 - **Registrierung:** Nur mit gültigem, unbenutztem Einladungscode. Der Code wird beim Registrieren als benutzt markiert. Nutzername und E-Mail müssen eindeutig sein.
 - **Admin:** Einladungscodes erzeugen dürfen nur Accounts mit Rolle `admin` (rollenbasierte Prüfung im Backend). Der erste Admin wird per Seed-Skript angelegt.
-- **Freunde-Sicht:** Freund:innen bekommen nur den Fortschritt (Anzahl und welche Aufgaben erledigt sind), keine Werte wie Gewicht und keine Fotos. Nur bei Status `accepted`.
+- **Freunde-Sicht:** Die API liefert Freund:innen nur die Anzahl erledigter Aufgaben des heutigen Tages (`completedCount` 0–5), keine Kategorien, keine Werte, keine Fotos. Nur bei Status `accepted`.
+- **Nutzersuche:** Liefert nur Nutzername (und später Profilbild), nie E-Mail. Genauer Treffer zuerst, danach Namen, die den Suchbegriff enthalten (case-insensitive). Mindestlänge und Trefferlimit: siehe offene Frage 12 in PROJECT.md.
 
 ## Foto-Speicher
 Bilder werden nicht in der Datenbank gespeichert, sondern in einem S3-kompatiblen Objektspeicher (z. B. Cloudflare R2 oder Supabase Storage, beide mit Gratis-Kontingent). Das Backend nimmt den Upload an, verkleinert das Bild und liefert es nur an die Besitzer:in aus (privat, über zeitlich begrenzte Links).
