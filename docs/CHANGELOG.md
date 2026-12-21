@@ -28,6 +28,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #15 | Tracker zurücksetzen: neue Serie ab DAY 1, alle Einträge und Tagesfotos werden gelöscht (F12, ADR-11) |
 | #16 | Untere Navigation: Inhalt verschwindet nicht mehr dahinter; auf dem iPhone sitzt die Leiste tiefer (weniger Leerraum unter den Tabs) |
 | #17 | Tagesfoto mit Rahmen und „DAY n“-Label, im Backend ins Bild gezeichnet; Fotos werden immer vollständig angezeigt (Wireframes 9/9b, ADR-12) |
+| #18 | Tagesfoto-Sheet: Buttons werden nicht mehr gestaucht (Sheet scrollt stattdessen), Vorschau höchstens 40 % der Bildschirmhöhe |
 
 ## Ideen für später
 

@@ -18,7 +18,10 @@ type PhotoSheetProps = {
 const outline =
   'flex h-12 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold text-ink disabled:opacity-60'
 
-/** Daily photo upload (wireframes 9 and 9b). */
+/**
+ * Daily photo upload (wireframes 9 and 9b). The preview is at most 392 px high like the
+ * wireframe, but never more than 40 % of the screen, so everything fits on an iPhone.
+ */
 export function PhotoSheet({ photoUrl, dayNumber, pending, error, onSave, onRemove, onClose }: PhotoSheetProps) {
   const [picked, setPicked] = useState<{ file: File; preview: string } | null>(null)
   const [validation, setValidation] = useState<string | null>(null)
@@ -47,7 +50,7 @@ export function PhotoSheet({ photoUrl, dayNumber, pending, error, onSave, onRemo
               <>
                 {/* Preview of what the server stores: the whole photo with frame and label */}
                 <div className="relative inline-block max-w-full border-[3px] border-accent leading-none">
-                  <img src={picked.preview} alt="Vorschau des neuen Tagesfotos" className="block max-h-[392px] w-auto max-w-full" />
+                  <img src={picked.preview} alt="Vorschau des neuen Tagesfotos" className="block max-h-[min(392px,40dvh)] w-auto max-w-full" />
                   {/* "DAY" never moves: the number has a fixed room for 3 digits plus their letter spacing (wireframe 9c) */}
                   <span className="absolute right-0 bottom-0 flex items-baseline gap-1 rounded-tl-md bg-accent pt-1 pr-1.5 pb-[3px] pl-2 text-[13px] leading-[18px] font-bold tracking-[0.5px] text-white">
                     <span>DAY</span>
@@ -60,7 +63,7 @@ export function PhotoSheet({ photoUrl, dayNumber, pending, error, onSave, onRemo
               </>
             ) : (
               // Stored photos already carry frame and label
-              <img src={shown} alt="Dein Tagesfoto" className="block max-h-[392px] w-auto max-w-full" />
+              <img src={shown} alt="Dein Tagesfoto" className="block max-h-[min(392px,40dvh)] w-auto max-w-full" />
             )}
           </div>
           <PhotoPicker onPick={pick} disabled={pending} className={`mt-3 ${outline}`}>
@@ -69,7 +72,7 @@ export function PhotoSheet({ photoUrl, dayNumber, pending, error, onSave, onRemo
         </>
       ) : (
         <>
-          <div className="mt-5 flex aspect-[3/4] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-zinc-300 bg-ground px-6 text-center">
+          <div className="mt-5 flex h-[calc(min(392px,40dvh)+54px)] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-zinc-300 bg-ground px-6 text-center">
             <span className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
               <CameraIcon size={28} />
             </span>
