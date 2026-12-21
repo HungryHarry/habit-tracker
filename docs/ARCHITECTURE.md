@@ -1,6 +1,6 @@
 # Architektur
 
-> Status: **v0.10** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde, Account) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
+> Status: **v0.11** (Grundgerüst, Registrierung/Login, Tagesliste, Freunde, Account, Fotos) – Entscheidungen werden hier festgehalten, sobald sie getroffen sind.
 
 ## Überblick
 ```
@@ -21,7 +21,7 @@ Frontend und Backend sind strikt getrennt und kommunizieren ausschließlich übe
 | Tests | Vitest + Testing Library (FE), Vitest + Supertest (BE), Playwright für E2E (später) | ✅ eingerichtet |
 | Lokal | Docker Compose für Postgres (optional, siehe ADR-6) | ✅ eingerichtet |
 | CI | GitHub Actions: Lint, Typecheck, Tests, Build, Migration gegen frische DB | ✅ eingerichtet |
-| Datei-Speicher | Supabase Storage oder Cloudflare R2 (S3-kompatibel), hinter eigener Schnittstelle | vorgeschlagen (ADR-5) |
+| Datei-Speicher | Neon Object Storage (S3-kompatibel), hinter eigener Schnittstelle; Bildverarbeitung mit sharp | entschieden (ADR-9) |
 | Hosting | Vercel (FE), Render Free (BE), Neon Free (DB) | vorgeschlagen (ADR-5) |
 
 ## Repo-Struktur (Monorepo)
@@ -68,11 +68,18 @@ Ein „Tag“ richtet sich nach der Zeitzone der Nutzer:in (MVP: Europe/Berlin).
 - **Freunde-Sicht:** `GET /api/friends` liefert Freund:innen nur die Anzahl erledigter Aufgaben des heutigen Tages (`completedCount` 0–5, `done`), keine Kategorien, keine Werte, keine Fotos. Nur bei Status `accepted`. Dazu die offenen Anfragen an mich.
 - **Freundschaftsanfragen:** `POST /api/friends/requests` mit Nutzername. Hat die andere Person mich schon angefragt, wird die Freundschaft direkt angenommen. Annehmen/Ablehnen (`POST /api/friends/requests/:id/accept|decline`) darf nur die angefragte Person. Eine Ablehnung bleibt privat: Für die anfragende Person sieht die Anfrage weiter wie „Angefragt“ aus.
 - **Nutzersuche:** `GET /api/users/search?q=` liefert nur Nutzername (und später Profilbild) plus Beziehung (`none`, `requested`, `incoming`, `friend`), nie E-Mail. Genauer Treffer zuerst, danach Namen, die den Suchbegriff enthalten (Namen mit dem Begriff am Anfang zuerst, höchstens 20). Suche erst ab 3 Zeichen; kürzere Anfragen werden mit `400` abgelehnt. Die eigene Person wird nicht gefunden.
-- **Account löschen:** `DELETE /api/auth/account` nur mit erneuter Passwort-Eingabe. Löscht User, Tageseinträge, Freundschaften, Sitzungen und selbst erstellte Einladungscodes (Cascade). Sobald es Fotos gibt, werden auch Tagesfotos und Profilbild im Objektspeicher gelöscht. Ein falsches Passwort ergibt `403` (`WRONG_PASSWORD`), nicht `401`, damit das Frontend es nicht mit einer abgelaufenen Sitzung verwechselt.
+- **Account löschen:** `DELETE /api/auth/account` nur mit erneuter Passwort-Eingabe. Löscht User, Tageseinträge, Freundschaften, Sitzungen und selbst erstellte Einladungscodes (Cascade). Vorher werden alle Fotos der Person im Objektspeicher gelöscht (Präfix `users/<id>/`); schlägt das fehl, bleibt der Account bestehen, damit keine verwaisten Fotos übrig bleiben. Ein falsches Passwort ergibt `403` (`WRONG_PASSWORD`), nicht `401`, damit das Frontend es nicht mit einer abgelaufenen Sitzung verwechselt.
 - **Passwort ändern:** `PUT /api/auth/password` erfordert das aktuelle Passwort; danach werden alle Refresh-Tokens gelöscht (andere Geräte sind abgemeldet; gelöscht statt nur gesperrt, damit ein altes Token nicht die Wiederverwendungs-Erkennung auslöst und die neue Sitzung mit beendet), und das aktuelle Gerät bekommt eine neue Sitzung.
 
 ## Foto-Speicher
-Bilder werden nicht in der Datenbank gespeichert, sondern in einem S3-kompatiblen Objektspeicher (z. B. Cloudflare R2 oder Supabase Storage, beide mit Gratis-Kontingent). Das Backend nimmt den Upload an, verkleinert das Bild und liefert es nur an die Besitzer:in aus (privat, über zeitlich begrenzte Links).
+Bilder liegen nicht in der Datenbank, sondern in einem privaten Bucket von Neon Object Storage (ADR-9). In der Datenbank steht nur der Schlüssel (`photo_key`, `avatar_key`).
+
+- **Upload:** `PUT /api/entries/:date/photo` (Tagesfoto, nur heute) und `PUT /api/account/avatar` (Profilbild), jeweils als Multipart-Feld `photo`, höchstens 10 MB. `DELETE` auf dieselben Pfade entfernt das Bild.
+- **Verarbeitung:** Das Backend dreht das Bild nach der Kamera-Ausrichtung, verkleinert es (Tagesfoto höchstens 1600 px, Profilbild 400 × 400 px quadratisch) und speichert es als JPEG. Dabei fallen alle Metadaten weg, auch der GPS-Standort. Andere Dateien als Bilder ergeben `400` (`UNSUPPORTED_IMAGE`).
+- **Im Browser:** Das Frontend verkleinert Fotos vor dem Upload (Canvas, JPEG), damit Handyfotos auch mobil schnell hochgehen. iPhones liefern HEIC-Fotos über die Dateiauswahl bereits als JPEG.
+- **Schlüssel:** `users/<user-id>/daily/<datum>-<uuid>.jpg` und `users/<user-id>/avatar/<uuid>.jpg`. Jeder Upload bekommt einen neuen Schlüssel, die alte Datei wird danach gelöscht.
+- **Auslieferung:** Nur über zeitlich begrenzte, signierte Links (Standard 1 Stunde), die die API mitliefert (`photoUrl`, `avatarUrl`). Das Tagesfoto bekommt nur die Person selbst; das Profilbild sehen auch andere in Suche und Freundesliste.
+- **Ohne Konfiguration:** Fehlen die `STORAGE_*`-Variablen, läuft die App trotzdem; Uploads antworten mit `503` (`STORAGE_DISABLED`).
 
 ## Architekturentscheidungen (ADR-Log)
 | # | Entscheidung | Datum | Begründung |
@@ -85,5 +92,6 @@ Bilder werden nicht in der Datenbank gespeichert, sondern in einem S3-kompatible
 | ADR-6 | Entwicklung ohne Pflicht zu Docker | 2026-12-21 | Auf dem Entwicklungsrechner gibt es keine Admin-Rechte und Docker Desktop ist lizenzrechtlich unklar. Entwicklung gegen eine Neon-Dev-Datenbank; `docker-compose.yml` bleibt als Option für andere Rechner. CI testet Migrationen gegen echtes Postgres |
 | ADR-7 | Eigene Auth mit JWT + Refresh-Token-Cookie statt Auth-Dienst | 2026-12-21 | Registrierung per Einladungscode und Rollen sind einfach selbst umzusetzen; kein externer Dienst und keine Kosten. Das Access-Token liegt nur im Speicher, das Refresh-Token als httpOnly-Cookie (`SameSite=None; Secure` in Produktion, weil Frontend und Backend auf verschiedenen Domains laufen) |
 | ADR-8 | E2E-Tests mit Datenbank nur gegen Wegwerf-Datenbank | 2026-12-21 | Die Tests leeren alle Tabellen. Sie laufen in der CI gegen einen Postgres-Container; lokal nur, wenn `TEST_DATABASE_URL` gesetzt ist und auf ein eigenes Schema zeigt. Die Neon-Datenbank wird nie dafür benutzt |
+| ADR-9 | Fotos in Neon Object Storage | 2026-12-21 | Der Speicher gehört zum bestehenden Neon-Projekt (gleiche Region eu-central-1, kein weiteres Konto, kostenloses Kontingent). Er spricht die S3-API; der Code nutzt das AWS SDK hinter der Schnittstelle `PhotoStorage`, damit ein Wechsel zu R2 oder Supabase nur eine neue Implementierung braucht. Privater Bucket, signierte Links statt öffentlicher URLs, weil Tagesfotos privat sind |
 
 > Hinweis zu ADR-2: Eigene Aufgaben (nach dem MVP) würden ein flexibleres Modell brauchen, z. B. eine Tabelle `Task` plus Einträge pro Aufgabe. Das wird dann per Migration umgebaut. Für den MVP bleiben die festen Felder bewusst einfach.

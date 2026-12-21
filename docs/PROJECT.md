@@ -23,7 +23,7 @@ Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einla
 | # | Aufgabe | Angabe beim Abhaken | Pflichtfelder |
 |---|---|---|---|
 | T1 | 📖 Lesen | Anzahl gelesener Seiten | Seiten (Zahl > 0) |
-| T2 | 📸 Tagesfoto | Foto von sich selbst hochladen | Bild (JPG/PNG/HEIC) |
+| T2 | 📸 Tagesfoto | Foto von sich selbst hochladen | Bild (JPG/PNG/WebP; HEIC vom iPhone kommt als JPEG an) |
 | T3 | ⚖️ Gewicht | Heutiges Gewicht | kg (Kommazahl) |
 | T4 | 🏃 Sport | Sportart und Dauer | Sportart (Text), Minuten (Zahl > 0) |
 | T5 | 🧘 Stretching / Mobility | Dauer | Minuten (Zahl > 0) |
