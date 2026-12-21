@@ -21,15 +21,17 @@ enum FriendshipStatus {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
+  id             String    @id @default(uuid())
+  email          String    @unique
   /// 4-20 characters, unique, used for the friend search
-  username     String   @unique @db.VarChar(20)
-  passwordHash String   @map("password_hash")
+  username       String    @unique @db.VarChar(20)
+  passwordHash   String    @map("password_hash")
   /// Profile picture key in object storage
-  avatarKey    String?  @map("avatar_key")
-  role         Role     @default(USER)
-  createdAt    DateTime @default(now()) @map("created_at")
+  avatarKey      String?   @map("avatar_key")
+  role           Role      @default(USER)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  /// Last tracker reset (F12); DAY 1 is this day, or the day of registration when null
+  trackerResetAt DateTime? @map("tracker_reset_at")
 
   entries          DailyEntry[]
   createdInvites   InviteCode[]   @relation("CreatedInvites")

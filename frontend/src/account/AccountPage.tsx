@@ -1,5 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { authErrorMessage } from '../auth/error-messages'
 import { FormError } from '../components/AuthLayout'
@@ -10,10 +11,11 @@ import { TextField } from '../components/TextField'
 import { AdminBadge } from '../invites/InvitePage'
 import { checkImageFile, prepareImage } from '../photos/prepare-image'
 import { PhotoPicker } from '../photos/PhotoPicker'
+import { ENTRIES_QUERY_KEY, entriesApi } from '../today/entries-api'
 
-type Dialog = 'password' | 'delete' | null
+type Dialog = 'password' | 'reset' | 'delete' | null
 
-/** Account tab (wireframe 8): profile, password, sign-out and deletion. */
+/** Account tab (wireframes 8 and 11): profile, password, sign-out, tracker reset and deletion. */
 export function AccountPage() {
   const { user, logout } = useAuth()
   const [dialog, setDialog] = useState<Dialog>(null)
@@ -74,6 +76,14 @@ export function AccountPage() {
 
       <h2 className="mx-1 mt-6 mb-2.5 text-sm font-semibold text-muted">Gefahrenzone</h2>
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+        <p className="text-sm text-muted">Einen neuen Streak starten</p>
+        <button
+          type="button"
+          onClick={() => setDialog('reset')}
+          className="h-12 rounded-xl bg-accent text-[15px] font-semibold text-white hover:bg-accent-hover"
+        >
+          Habit-Tracker zurücksetzen
+        </button>
         <p className="text-sm text-muted">Löscht deinen Account mit allen Einträgen, Fotos und Freundschaften endgültig.</p>
         <button
           type="button"
@@ -93,6 +103,7 @@ export function AccountPage() {
           }}
         />
       )}
+      {dialog === 'reset' && <ResetTrackerDialog onCancel={() => setDialog(null)} />}
       {dialog === 'delete' && <DeleteAccountDialog onCancel={() => setDialog(null)} />}
     </main>
   )
@@ -204,6 +215,47 @@ function ChangePasswordSheet({ onClose, onDone }: { onClose: () => void; onDone:
         </button>
       </form>
     </Sheet>
+  )
+}
+
+/** Starts a new series (F12): deletes every entry and daily photo, today becomes DAY 1. */
+function ResetTrackerDialog({ onCancel }: { onCancel: () => void }) {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
+
+  async function confirm() {
+    setPending(true)
+    setError(null)
+    try {
+      await entriesApi.reset()
+      // Every cached day, the calendar and the DAY numbers are outdated now
+      queryClient.removeQueries({ queryKey: ENTRIES_QUERY_KEY })
+      await navigate('/')
+    } catch (err) {
+      setError(authErrorMessage(err))
+      setPending(false)
+    }
+  }
+
+  return (
+    <ConfirmDialog title="Manchmal braucht es einen Neuanfang – alles wieder auf Null setzen und voll durchstarten?" onCancel={onCancel}>
+      <div className="mt-1 flex flex-col gap-3">
+        <FormError message={error} />
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => void confirm()}
+          className="mt-2 h-12 rounded-xl bg-accent text-[15px] font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+        >
+          {pending ? 'Wird zurückgesetzt …' : 'Bestätigen'}
+        </button>
+        <button type="button" onClick={onCancel} className="h-12 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold">
+          Abbrechen
+        </button>
+      </div>
+    </ConfirmDialog>
   )
 }
 

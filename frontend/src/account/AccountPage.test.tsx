@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderApp, signedIn, testUser } from '../test/render-app'
+import { emptyDay, renderApp, signedIn, testUser } from '../test/render-app'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -93,6 +93,50 @@ describe('AccountPage', () => {
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/api/auth/account'))).toBe(false)
+  })
+
+  it('resets the tracker after confirming and opens today', async () => {
+    let reset = false
+    const { fetchMock } = renderApp('/account', (path, init) => {
+      if (path === '/api/entries/reset' && init.method === 'POST') {
+        reset = true
+        return { status: 204 }
+      }
+      return signedIn(path, reset ? { ...emptyDay, dayNumber: 1 } : emptyDay)
+    })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Habit-Tracker zurücksetzen' }))
+    const dialog = screen.getByRole('alertdialog', { name: /Manchmal braucht es einen Neuanfang/ })
+    await user.click(within(dialog).getByRole('button', { name: 'Bestätigen' }))
+
+    expect(await screen.findByText('DAY 1')).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/api/entries/reset'))
+    expect((call?.[1] as RequestInit | undefined)?.method).toBe('POST')
+  })
+
+  it('keeps everything when the reset is cancelled', async () => {
+    const { fetchMock } = renderApp('/account', (path) => signedIn(path))
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Habit-Tracker zurücksetzen' }))
+    await user.click(screen.getByRole('button', { name: 'Abbrechen' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Account' })).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/api/entries/reset'))).toBe(false)
+  })
+
+  it('stays in the dialog when the reset fails', async () => {
+    renderApp('/account', (path) => (path === '/api/entries/reset' ? { status: 500 } : signedIn(path)))
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Habit-Tracker zurücksetzen' }))
+    await user.click(screen.getByRole('button', { name: 'Bestätigen' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('nicht erreichbar')
+    expect(screen.getByRole('button', { name: 'Bestätigen' })).toBeEnabled()
   })
 
   it('uploads a profile picture', async () => {

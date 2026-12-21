@@ -3,7 +3,7 @@ import { CLOCK, type Clock } from '../common/clock.js';
 import type { DailyEntry } from '../generated/prisma/client.js';
 import { processImage } from '../photos/image.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { dailyPhotoKey, signedUrlOrNull } from '../storage/photo-keys.js';
+import { dailyPhotoKey, dailyPhotoPrefix, signedUrlOrNull } from '../storage/photo-keys.js';
 import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
 import { berlinDay, daysBetween, dayToDate } from './berlin-day.js';
 import type { UpdateEntryInput } from './entries.schemas.js';
@@ -21,7 +21,7 @@ export type EntryValues = {
 
 export type DayView = {
   date: string;
-  /** DAY 1 = day of registration */
+  /** DAY 1 = day of registration or of the last tracker reset */
   dayNumber: number;
   isToday: boolean;
   completedCount: number;
@@ -33,7 +33,7 @@ export type DayView = {
 };
 
 export type HistoryView = {
-  /** Day of registration (DAY 1) and today, both `YYYY-MM-DD` in Europe/Berlin */
+  /** First tracked day (DAY 1) and today, both `YYYY-MM-DD` in Europe/Berlin */
   firstDay: string;
   today: string;
   /** Days with at least one task done; all other days in the range have 0 */
@@ -93,10 +93,13 @@ export class EntriesService {
     };
   }
 
-  /** Day of registration in Europe/Berlin = DAY 1. */
+  /** DAY 1 in Europe/Berlin: the day of the last tracker reset, else the day of registration. */
   private async firstDay(userId: string): Promise<string> {
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { createdAt: true } });
-    return berlinDay(user.createdAt);
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { createdAt: true, trackerResetAt: true },
+    });
+    return berlinDay(user.trackerResetAt ?? user.createdAt);
   }
 
   private assertToday(date: string): void {
@@ -109,13 +112,13 @@ export class EntriesService {
     return berlinDay(this.clock());
   }
 
-  /** Today or a past day since registration (read-only unless it is today). */
+  /** Today or a past day since DAY 1 (read-only unless it is today). */
   async getDay(userId: string, date: string): Promise<DayView> {
     const today = this.today();
     if (date !== today) {
       const firstDay = await this.firstDay(userId);
       if (daysBetween(firstDay, date) < 0 || daysBetween(date, today) < 0) {
-        throw new NotFoundException({ code: 'DAY_NOT_AVAILABLE', message: 'Only days since registration up to today' });
+        throw new NotFoundException({ code: 'DAY_NOT_AVAILABLE', message: 'Only days since DAY 1 up to today' });
       }
     }
     const entry = await this.prisma.dailyEntry.findUnique({
@@ -175,6 +178,19 @@ export class EntriesService {
     const entry = await this.prisma.dailyEntry.update({ where, data: { photoKey: null } });
     await this.storage.delete(existing.photoKey);
     return this.toDayView(userId, date, entry);
+  }
+
+  /**
+   * Starts a new series (F12): deletes all entries including today's and all daily
+   * photos, and makes today DAY 1. Profile picture and friendships stay.
+   */
+  async reset(userId: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.dailyEntry.deleteMany({ where: { userId } }),
+      this.prisma.user.update({ where: { id: userId }, data: { trackerResetAt: this.clock() } }),
+    ]);
+    // After the database, so no entry ever points at a deleted photo
+    await this.storage.deletePrefix(dailyPhotoPrefix(userId));
   }
 
   /** Calendar and counters for the stats tab. */

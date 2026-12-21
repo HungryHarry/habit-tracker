@@ -159,6 +159,31 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       });
     });
 
+    it('resets the tracker: all entries gone, today is DAY 1', async () => {
+      await entry('2026-12-19', all);
+      await http().patch('/api/entries/2026-12-21').set(auth()).send({ pagesRead: 3 }).expect(200);
+      const other = await prisma.user.create({ data: { username: 'nico', email: 'nico@example.com', passwordHash: 'x' } });
+      await prisma.dailyEntry.create({ data: { userId: other.id, date: new Date('2026-12-19T00:00:00Z'), pagesRead: 1 } });
+
+      await http().post('/api/entries/reset').expect(401);
+      await http().post('/api/entries/reset').set(auth()).expect(204);
+
+      const today = await http().get('/api/entries/today').set(auth()).expect(200);
+      expect(today.body).toMatchObject({ date: '2026-12-21', dayNumber: 1, completedCount: 0 });
+      const history = await http().get('/api/entries/history').set(auth()).expect(200);
+      expect(history.body).toMatchObject({ firstDay: '2026-12-21', days: [], summary: { total: 0 } });
+      const before = await http().get('/api/entries/2026-12-19').set(auth()).expect(404);
+      expect(before.body.code).toBe('DAY_NOT_AVAILABLE');
+
+      expect(await prisma.dailyEntry.count({ where: { userId } })).toBe(0);
+      expect(await prisma.dailyEntry.count({ where: { userId: other.id } })).toBe(1);
+
+      // The next day continues the new series
+      now = new Date('2026-12-22T12:00:00Z');
+      const next = await http().get('/api/entries/today').set(auth()).expect(200);
+      expect(next.body.dayNumber).toBe(2);
+    });
+
     it('keeps other users out', async () => {
       const other = await prisma.user.create({
         data: { username: 'nico', email: 'nico@example.com', passwordHash: 'x', createdAt: new Date('2026-12-01T09:00:00Z') },

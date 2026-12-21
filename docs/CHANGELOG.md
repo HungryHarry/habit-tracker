@@ -24,6 +24,8 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #11 | Admins erzeugen Einladungscodes in der App (Account → Einladungscode) mit Kopieren-Knopf |
 | #12 | Vergangene Tage: „DAY 1“ ab Registrierung, „Heute“-Label, Pfeile, Lese-Ansicht mit Foto; neuer Tab „Stats“ mit Kalender und Zählern (F10, F11) |
 | #13 | Kein Logout mehr bei Deploys: Serverfehler werden wiederholt statt abzumelden; 60 s Schonfrist bei Refresh-Wiederverwendung |
+| #14 | Projektwissen in CLAUDE.md und dieses Changelog |
+| #15 | Tracker zurücksetzen: neue Serie ab DAY 1, alle Einträge und Tagesfotos werden gelöscht (F12, ADR-11) |
 
 ## Ideen für später
 
