@@ -26,6 +26,12 @@ export async function toPublicUser(user: User, storage: PhotoStorage): Promise<P
   };
 }
 
+/**
+ * A refresh token that was rotated less than this long ago may be used once
+ * more (lost response, parallel request). Later reuse counts as theft.
+ */
+export const REFRESH_REUSE_GRACE_MS = 60_000;
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -97,18 +103,24 @@ export class AuthService {
     });
     if (!stored) throw this.sessionExpired();
 
+    if (stored.expiresAt < new Date()) throw this.sessionExpired();
+
     if (stored.revokedAt) {
+      // Rotated moments ago: the client most likely never got the answer
+      // (e.g. the server restarted during a deploy) and retries. Give it a
+      // new session instead of treating it as theft.
+      if (Date.now() - stored.revokedAt.getTime() <= REFRESH_REUSE_GRACE_MS) return this.issueTokens(stored.user);
+      // Older reuse: the token was probably stolen, so end every session.
       await this.tokens.deleteAllForUser(stored.userId);
       throw this.sessionExpired();
     }
-    if (stored.expiresAt < new Date()) throw this.sessionExpired();
 
-    const revoked = await this.prisma.refreshToken.updateMany({
+    // updateMany with revokedAt: null makes the rotation atomic; a parallel
+    // request that lost the race still gets its own new session.
+    await this.prisma.refreshToken.updateMany({
       where: { id: stored.id, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    if (revoked.count !== 1) throw this.sessionExpired();
-
     return this.issueTokens(stored.user);
   }
 

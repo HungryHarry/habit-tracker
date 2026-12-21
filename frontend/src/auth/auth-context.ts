@@ -5,6 +5,8 @@ export type AuthState =
   | { status: 'loading'; user: null }
   | { status: 'authenticated'; user: User }
   | { status: 'anonymous'; user: null }
+  /** The server could not be reached; the session may still be valid. */
+  | { status: 'offline'; user: null }
 
 export type AuthContextValue = AuthState & {
   login: (email: string, password: string) => Promise<void>
@@ -14,6 +16,8 @@ export type AuthContextValue = AuthState & {
   deleteAccount: (password: string) => Promise<void>
   /** Uploads (file) or removes (null) the profile picture. */
   setAvatar: (file: Blob | null) => Promise<void>
+  /** Tries to restore the session again (after 'offline'). */
+  retry: () => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

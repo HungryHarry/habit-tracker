@@ -3,24 +3,54 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { authApi, refreshSession, setAccessToken, type RegisterInput, type Session } from '../lib/api'
 import { AuthContext, type AuthState } from './auth-context'
 
+/**
+ * Waits between attempts to restore the session: in total about a minute,
+ * which is how long the free backend needs to wake up or restart.
+ */
+const RESTORE_RETRY_DELAYS_MS = [1000, 2000, 3000, 5000, 8000, 10_000, 15_000, 15_000]
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 /** Keeps the signed-in user. On start it restores the session from the refresh cookie. */
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({
+  children,
+  retryDelaysMs = RESTORE_RETRY_DELAYS_MS,
+}: {
+  children: ReactNode
+  retryDelaysMs?: number[]
+}) {
   const [state, setState] = useState<AuthState>({ status: 'loading', user: null })
+  const [attempt, setAttempt] = useState(0)
   const queryClient = useQueryClient()
 
   useEffect(() => {
     let cancelled = false
-    refreshSession()
-      .then((session) => {
-        if (cancelled) return
-        setState(session ? { status: 'authenticated', user: session.user } : { status: 'anonymous', user: null })
-      })
-      .catch(() => {
-        if (!cancelled) setState({ status: 'anonymous', user: null })
-      })
+    async function restore() {
+      for (let i = 0; ; i++) {
+        try {
+          const session = await refreshSession()
+          if (!cancelled) setState(session ? { status: 'authenticated', user: session.user } : { status: 'anonymous', user: null })
+          return
+        } catch {
+          // Server unreachable or restarting: the cookie may still be valid, so do not sign out
+          if (i >= retryDelaysMs.length) {
+            if (!cancelled) setState({ status: 'offline', user: null })
+            return
+          }
+          await wait(retryDelaysMs[i])
+          if (cancelled) return
+        }
+      }
+    }
+    void restore()
     return () => {
       cancelled = true
     }
+  }, [attempt, retryDelaysMs])
+
+  const retry = useCallback(() => {
+    setState({ status: 'loading', user: null })
+    setAttempt((n) => n + 1)
   }, [])
 
   const startSession = useCallback((session: Session) => {
@@ -73,8 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ ...state, login, register, logout, changePassword, deleteAccount, setAvatar }),
-    [state, login, register, logout, changePassword, deleteAccount, setAvatar],
+    () => ({ ...state, login, register, logout, changePassword, deleteAccount, setAvatar, retry }),
+    [state, login, register, logout, changePassword, deleteAccount, setAvatar, retry],
   )
   return <AuthContext value={value}>{children}</AuthContext>
 }
