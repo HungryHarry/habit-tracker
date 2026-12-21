@@ -7,8 +7,9 @@
   --color-ink: #18181b;
   --color-muted: #52525b;
   --color-line: #e4e4e7;
-  --color-accent: #15803d;
-  --color-accent-soft: #f0fdf4;
+  --color-accent: #9400d3;
+  --color-accent-hover: #7600a8;
+  --color-accent-soft: #f5eafc;
   --color-danger: #b91c1c;
 }
 

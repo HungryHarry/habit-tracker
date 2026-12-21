@@ -29,12 +29,13 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      title="Willkommen zurück"
-      intro="Melde dich an, um deine 5 Aufgaben für heute zu sehen."
+      align="bottom"
+      title="Willkommen"
+      intro="Dein täglicher Habit-Tracker wartet auf dich"
       footer={
         <>
           Neu hier?{' '}
-          <Link to="/register" className="font-semibold text-accent hover:text-green-800">
+          <Link to="/register" className="font-semibold text-accent hover:text-accent-hover">
             Mit Einladungscode registrieren
           </Link>
         </>
