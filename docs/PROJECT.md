@@ -1,6 +1,6 @@
 # Projektbeschreibung: Habit-Tracker
 
-> Status: **v1.0**: MVP-Umfang abgestimmt (2026-12-21).
+> Status: **v1.1**: MVP-Umfang abgestimmt, Freunde-Sicht und Suche nach Wireframe-Review präzisiert (2026-12-21).
 
 ## Vision
 Eine minimalistische Web-App, in der Nutzer:innen jeden Tag dieselben **5 festen Aufgaben** abhaken: lesen, Foto, Gewicht, Sport und Mobility. Ein Tag gilt als geschafft, wenn alle 5 erledigt sind. Am nächsten Tag geht es von vorne los.
@@ -8,16 +8,16 @@ Eine minimalistische Web-App, in der Nutzer:innen jeden Tag dieselben **5 festen
 Das Projekt dient zugleich als Portfolio-Projekt: komplett selbst umgesetzt, KI-gestützt (Claude Code), nach professionellen Webentwicklungs-Standards (getrenntes Frontend/Backend, Tests, CI/CD, Deployment).
 
 ## Zielgruppe
-Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einladungscode** vom Admin (mir) hat. Jede Person hat einen eigenen Account. Mit anderen Nutzer:innen kann man sich verbinden und sieht dann deren Tagesfortschritt.
+Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einladungscode** vom Admin (mir) hat. Jede Person hat einen eigenen Account. Mit anderen Nutzer:innen kann man sich verbinden und sieht dann, wie viele Aufgaben sie heute erledigt haben.
 
 ## Ablauf (MVP)
-1. **Login-Hürde:** Ohne Account kein Zugang. Neue Nutzer:innen registrieren sich mit Einladungscode, E-Mail, Passwort und einem eindeutigen Nutzernamen. Bestehende melden sich an.
+1. **Login-Hürde:** Ohne Account kein Zugang. Neue Nutzer:innen registrieren sich mit Einladungscode, E-Mail, Passwort und einem eindeutigen Nutzernamen (4–20 Zeichen). Bestehende melden sich an.
 2. **Startseite = heutige To-do-Liste:** Direkt nach dem Login sieht man die 5 Aufgaben des heutigen Tages.
 3. **Aufgaben abhaken:** Jede Aufgabe wird mit einer kurzen Angabe abgehakt (siehe unten). Am selben Tag kann man Einträge noch korrigieren oder zurücknehmen.
 4. **Tag geschafft:** Sind alle 5 Aufgaben erledigt, ist der Tag als „geschafft“ markiert.
 5. **Tagesende um Mitternacht:** Der Tag wird gesperrt. Danach kann nichts mehr nachgetragen oder geändert werden.
 6. **Neuer Tag:** Dieselben 5 Aufgaben stehen wieder offen da.
-7. **Freunde:** Über den Nutzernamen verbindet man sich mit anderen. In der Freunde-Ansicht sieht man, wie viele und welche Aufgaben sie heute erledigt haben.
+7. **Freunde:** Über den Nutzernamen verbindet man sich mit anderen. In der Freunde-Ansicht sieht man, wie viele Aufgaben sie heute erledigt haben (z. B. 3/5).
 
 ## Die 5 täglichen Aufgaben
 | # | Aufgabe | Angabe beim Abhaken | Pflichtfelder |
@@ -38,15 +38,17 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 | F3 | Aufgabe abhaken & korrigieren | Pro Aufgabe die passende Eingabe (Zahl, Text, Foto-Upload); am selben Tag änder- und rücknehmbar |
 | F4 | Tagesstatus | Fortschritt (z. B. 3/5) und „Tag geschafft“, wenn alle 5 erledigt sind |
 | F5 | Tagessperre & Reset | Um Mitternacht wird der Tag gesperrt (kein Nachtragen/Bearbeiten); der neue Tag startet mit 5 offenen Aufgaben |
-| F6 | Freunde verbinden | Andere per Nutzername suchen und Anfrage schicken; Anfrage annehmen oder ablehnen |
-| F7 | Freunde-Fortschritt | Übersicht der Freund:innen: Anzahl (z. B. 3/5) und welche Aufgaben erledigt sind. Keine Werte, keine Fotos |
+| F6 | Freunde suchen & verbinden | Suche nach Nutzername: genauer Treffer oben (mit Profilbild), ähnliche Treffer (Name enthält den Suchbegriff) darunter; Anfrage schicken, annehmen oder ablehnen |
+| F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Fotos |
 | F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen |
+| F9 | Account-Bereich | Eigener Tab in der unteren Navigation: Profilbild hochladen, Passwort ändern, abmelden, Account löschen (mit Passwort-Bestätigung, löscht alle Daten endgültig) |
 
 ## Später (nach dem MVP)
 - Streak: wie viele Tage in Folge geschafft (bewusst nicht im MVP)
 - Verlauf: Kalender mit geschafften Tagen, Gewichtskurve, Gesamtzahl gelesener Seiten
 - Foto-Slideshow bzw. Zeitraffer der eigenen Tagesfotos, um den Fortschritt zu sehen
 - Eigene Aufgaben zusätzlich zu den 5 festen anlegen
+- Detailansicht einer Freundin / eines Freundes per Klick: welche Aufgaben heute erledigt sind
 - Einladungscodes auch durch normale Nutzer:innen
 - Erinnerungen (Push oder E-Mail)
 - PWA, damit die App auf dem Handy installierbar ist
@@ -63,9 +65,12 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 - **US9:** Als Nutzer:in möchte ich einen heutigen Eintrag korrigieren können, falls ich mich vertippt habe.
 - **US10:** Als Nutzer:in möchte ich, dass vergangene Tage gesperrt sind, damit niemand nachträglich schummeln kann.
 - **US11:** Als eingeladene Person möchte ich mich mit meinem Einladungscode und einem eindeutigen Nutzernamen registrieren.
-- **US12:** Als Nutzer:in möchte ich Freund:innen über ihren Nutzernamen finden und ihnen eine Anfrage schicken.
-- **US13:** Als Nutzer:in möchte ich sehen, wie viele und welche Aufgaben meine Freund:innen heute erledigt haben.
+- **US12:** Als Nutzer:in möchte ich nach einem Nutzernamen suchen und sehe den genauen Treffer oben sowie ähnliche Namen darunter, um der richtigen Person eine Anfrage zu schicken.
+- **US13:** Als Nutzer:in möchte ich sehen, wie viele Aufgaben meine Freund:innen heute erledigt haben.
 - **US14:** Als Admin möchte ich Einladungscodes erzeugen, um Freund:innen einzuladen.
+- **US15:** Als Nutzer:in möchte ich ein Profilbild hochladen, damit mich Freund:innen bei der Suche erkennen.
+- **US16:** Als Nutzer:in möchte ich mein Passwort ändern können.
+- **US17:** Als Nutzer:in möchte ich meinen Account inklusive aller Daten löschen können.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
@@ -79,5 +84,7 @@ Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobi
 6. ~~Streak und Verlauf~~ → entschieden: nicht im MVP.
 7. ~~Foto-Sichtbarkeit~~ → entschieden: Fotos sieht nur die Person selbst (Slideshow kommt später).
 8. ~~Einladungscodes~~ → entschieden: erzeugt nur der Admin. Annahme: jeder Code gilt einmal.
-9. ~~Was sehen Freund:innen?~~ → entschieden: Anzahl und welche Aufgaben erledigt sind; keine Werte, keine Fotos.
+9. ~~Was sehen Freund:innen?~~ → entschieden: nur die Anzahl erledigter Aufgaben; keine Kategorien, keine Werte, keine Fotos. Detailansicht per Klick kommt später.
 10. ~~Verbinden~~ → entschieden: über einen eindeutigen Nutzernamen, der bei der Registrierung gewählt wird.
+11. ~~Profilbild~~ → entschieden: Upload im MVP, im Account-Bereich. Ohne Bild wird die Initiale gezeigt.
+12. ~~Suchregeln~~ → entschieden: Suche ab 3 Zeichen, Groß-/Kleinschreibung egal. Nutzernamen sind 4–20 Zeichen lang.
