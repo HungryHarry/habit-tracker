@@ -6,6 +6,7 @@ import { getHealth } from './lib/api'
 import { AppShell } from './layout/AppShell'
 import { LoginPage } from './pages/LoginPage'
 import { AccountPage } from './account/AccountPage'
+import { InvitePage } from './invites/InvitePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { TodayPage } from './today/TodayPage'
 
@@ -21,6 +22,7 @@ function App() {
         <Route path="/" element={<TodayPage />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/account/invite" element={<InvitePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

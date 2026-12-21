@@ -1,5 +1,6 @@
 /**
- * Creates an invite code as an admin, until there is an admin UI.
+ * Creates an invite code as an admin from the terminal (fallback; admins
+ * normally use Account → Einladungscode in the app).
  * Usage: npm run invite:create -- <admin-username> [days valid, default 14]
  */
 import { generateInviteCode } from '../invites/invite-code.js';
