@@ -8,7 +8,7 @@ Browser ──► Vercel (Frontend, habit-tracker-….vercel.app)
                ▼
             Render (Backend, habit-tracker-api-g4hb.onrender.com) ──► Neon (Postgres + Fotos)
                ▲
-GitHub Actions: ruft alle 10 Minuten /health auf (hält Render wach)
+cron-job.org: ruft alle 10 Minuten /health auf (hält Render wach)
 ```
 
 ## Was im Repo vorbereitet ist
@@ -17,7 +17,6 @@ GitHub Actions: ruft alle 10 Minuten /health auf (hält Render wach)
 |---|---|
 | [`render.yaml`](../render.yaml) | Render-Blueprint: Backend-Dienst, Build, Start, Migrationen, Umgebungsvariablen |
 | [`frontend/vercel.json`](../frontend/vercel.json) | Weiterleitung von `/api` und `/health` zum Backend, alle anderen Pfade auf die React-App |
-| [`.github/workflows/keep-alive.yml`](../.github/workflows/keep-alive.yml) | Weck-Job; läuft erst, wenn die Repo-Variable `BACKEND_URL` gesetzt ist |
 
 Die Datenbank-Migrationen laufen bei jedem Deploy am Ende des Builds (`npm run db:migrate`), weil Render im Free-Plan keine Pre-Deploy-Befehle hat. Schlägt eine Migration fehl, bricht der Build ab und die alte Version läuft weiter.
 
@@ -45,13 +44,17 @@ Die Datenbank-Migrationen laufen bei jedem Deploy am Ende des Builds (`npm run d
 
 ### 3. Weck-Job
 
-GitHub → Repo → **Settings → Secrets and variables → Actions → Variables** → neue Variable `BACKEND_URL` mit der Render-Adresse (ohne `/` am Ende). Ab dann ruft der Job alle 10 Minuten `/health` auf.
+Render Free schaltet den Dienst nach 15 Minuten ohne Anfrage ab. Ein kostenloser Cronjob bei [cron-job.org](https://cron-job.org) hält ihn wach (ADR-14):
+
+1. Konto anlegen, **Create cronjob** wählen.
+2. **URL:** `https://<render-adresse>/health`
+3. **Zeitplan:** alle 10 Minuten. 15 Minuten sind zu knapp, weil der Dienst dann genau an der Grenze einschläft.
+4. Benachrichtigung bei Fehlern einschalten.
+5. Prüfen: Unter **History** stehen Läufe mit Status `200 OK`.
 
 Hinweise:
-- GitHub führt geplante Jobs unzuverlässig aus: In der Nacht vom 21. auf den 22.12.2026 lief der Job nur 3-mal in rund 11 Stunden statt alle 10 Minuten, das Backend schlief also meistens. Der Job allein hält Render nicht wach.
-- Zuverlässiger und ebenfalls kostenlos ist ein externer Cron-Dienst, z. B. [cron-job.org](https://cron-job.org): neuer Cronjob auf `https://<render-adresse>/health`, alle 10 Minuten, Benachrichtigung bei Fehlern an. Ein einzelner Fehlschlag beim ersten Aufruf ist normal, weil der Dienst nach 30 Sekunden abbricht und Render zum Aufwachen länger brauchen kann.
-- In Repos ohne Aktivität deaktiviert GitHub geplante Jobs nach 60 Tagen. Dann im Reiter **Actions** wieder aktivieren.
-- Render Free hat 750 Stunden pro Monat; ein dauerhaft wacher Dienst braucht höchstens 744.
+- cron-job.org bricht nach 30 Sekunden ab. Schläft Render gerade, kann ein einzelner Aufruf deshalb fehlschlagen; geweckt wird der Dienst trotzdem.
+- Render Free hat 750 Stunden pro Monat und Workspace; ein dauerhaft wacher Dienst braucht höchstens 744. Ein zweiter kostenloser Dienst im selben Workspace passt nicht dazu.
 
 ### 4. Erster Account
 
