@@ -6,6 +6,8 @@ import { PhotoPicker } from '../photos/PhotoPicker'
 
 type PhotoSheetProps = {
   photoUrl: string | null
+  /** True without a `photoUrl` while the app still shows data from the last visit */
+  hasPhoto: boolean
   /** Shown on the preview; the server draws the same label into the stored photo */
   dayNumber: number
   pending: boolean
@@ -22,7 +24,7 @@ const outline =
  * Daily photo upload (wireframes 9 and 9b). The preview is at most 392 px high like the
  * wireframe, but never more than 40 % of the screen, so everything fits on an iPhone.
  */
-export function PhotoSheet({ photoUrl, dayNumber, pending, error, onSave, onRemove, onClose }: PhotoSheetProps) {
+export function PhotoSheet({ photoUrl, hasPhoto, dayNumber, pending, error, onSave, onRemove, onClose }: PhotoSheetProps) {
   const [picked, setPicked] = useState<{ file: File; preview: string } | null>(null)
   const [validation, setValidation] = useState<string | null>(null)
   const file = picked?.file ?? null
@@ -76,8 +78,8 @@ export function PhotoSheet({ photoUrl, dayNumber, pending, error, onSave, onRemo
             <span className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
               <CameraIcon size={28} />
             </span>
-            <span className="text-base font-semibold">Noch kein Foto für heute</span>
-            <span className="text-sm text-muted">Mach ein neues Foto oder wähle eins aus deiner Galerie.</span>
+            <span className="text-base font-semibold">{hasPhoto ? 'Dein Foto wird geladen …' : 'Noch kein Foto für heute'}</span>
+            {!hasPhoto && <span className="text-sm text-muted">Mach ein neues Foto oder wähle eins aus deiner Galerie.</span>}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <PhotoPicker onPick={pick} camera disabled={pending} className={outline}>

@@ -1,6 +1,7 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { authApi, refreshSession, setAccessToken, type RegisterInput, type Session } from '../lib/api'
+import { authApi, holdRequests, refreshSession, releaseRequests, setAccessToken, type RegisterInput, type Session } from '../lib/api'
+import { clearSnapshot, restoreSnapshot, saveUser, snapshotUserId, watchQueries } from '../lib/snapshot'
 import { AuthContext, type AuthState } from './auth-context'
 
 /**
@@ -11,6 +12,19 @@ const RESTORE_RETRY_DELAYS_MS = [1000, 2000, 3000, 5000, 8000, 10_000, 15_000, 1
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/**
+ * State while the session is being restored. With data from the last visit the
+ * app opens at once and requests wait for the session (ADR-13); otherwise it
+ * shows the loading screen.
+ */
+function restoringState(queryClient: QueryClient): AuthState {
+  const user = restoreSnapshot(queryClient)
+  if (!user) return { status: 'loading', user: null }
+  // Before the first render: pages send their requests before effects of this provider run
+  holdRequests()
+  return { status: 'authenticated', user }
+}
+
 /** Keeps the signed-in user. On start it restores the session from the refresh cookie. */
 export function AuthProvider({
   children,
@@ -19,9 +33,23 @@ export function AuthProvider({
   children: ReactNode
   retryDelaysMs?: number[]
 }) {
-  const [state, setState] = useState<AuthState>({ status: 'loading', user: null })
-  const [attempt, setAttempt] = useState(0)
   const queryClient = useQueryClient()
+  const [state, setState] = useState<AuthState>(() => restoringState(queryClient))
+  const [attempt, setAttempt] = useState(0)
+
+  const endSession = useCallback(() => {
+    setAccessToken(null)
+    clearSnapshot()
+    // Never show cached data of this user to the next one
+    queryClient.clear()
+    setState({ status: 'anonymous', user: null })
+  }, [queryClient])
+
+  useEffect(() => watchQueries(queryClient), [queryClient])
+
+  useEffect(() => {
+    if (state.user) saveUser(state.user)
+  }, [state.user])
 
   useEffect(() => {
     let cancelled = false
@@ -29,12 +57,24 @@ export function AuthProvider({
       for (let i = 0; ; i++) {
         try {
           const session = await refreshSession()
-          if (!cancelled) setState(session ? { status: 'authenticated', user: session.user } : { status: 'anonymous', user: null })
+          if (cancelled) return
+          if (session) {
+            const shown = snapshotUserId()
+            saveUser(session.user)
+            // The cookie belongs to someone else than the data on screen
+            if (shown && shown !== session.user.id) void queryClient.resetQueries()
+            setState({ status: 'authenticated', user: session.user })
+          } else {
+            endSession()
+          }
+          releaseRequests()
           return
         } catch {
           // Server unreachable or restarting: the cookie may still be valid, so do not sign out
           if (i >= retryDelaysMs.length) {
-            if (!cancelled) setState({ status: 'offline', user: null })
+            if (cancelled) return
+            setState({ status: 'offline', user: null })
+            releaseRequests()
             return
           }
           await wait(retryDelaysMs[i])
@@ -46,12 +86,12 @@ export function AuthProvider({
     return () => {
       cancelled = true
     }
-  }, [attempt, retryDelaysMs])
+  }, [attempt, retryDelaysMs, endSession, queryClient])
 
   const retry = useCallback(() => {
-    setState({ status: 'loading', user: null })
+    setState(restoringState(queryClient))
     setAttempt((n) => n + 1)
-  }, [])
+  }, [queryClient])
 
   const startSession = useCallback((session: Session) => {
     setAccessToken(session.accessToken)
@@ -67,13 +107,6 @@ export function AuthProvider({
     async (input: RegisterInput) => startSession(await authApi.register(input)),
     [startSession],
   )
-
-  const endSession = useCallback(() => {
-    setAccessToken(null)
-    // Never show cached data of this user to the next one
-    queryClient.clear()
-    setState({ status: 'anonymous', user: null })
-  }, [queryClient])
 
   const logout = useCallback(async () => {
     try {

@@ -4,9 +4,10 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import App from '../App'
 import { AuthProvider } from '../auth/AuthProvider'
-import { setAccessToken } from '../lib/api'
+import { releaseRequests, setAccessToken } from '../lib/api'
 
-type Handler = (path: string, init: RequestInit) => { status: number; body?: unknown } | undefined
+type Answer = { status: number; body?: unknown } | undefined
+type Handler = (path: string, init: RequestInit) => Answer | Promise<Answer>
 
 export const testUser = { id: 'u1', username: 'kai_90', email: 'kai@example.com', role: 'USER', avatarUrl: null }
 
@@ -16,12 +17,13 @@ export const testUser = { id: 'u1', username: 'kai_90', email: 'kai@example.com'
  */
 export function renderApp(path: string, handler: Handler = () => ({ status: 404 })) {
   setAccessToken(null)
+  releaseRequests()
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = new URL(String(input), 'http://localhost')
     const result =
       url.pathname === '/health'
         ? { status: 200, body: { status: 'ok' } }
-        : handler(url.pathname, init) ?? { status: 404 }
+        : (await handler(url.pathname, init)) ?? { status: 404 }
     return new Response(result.body === undefined ? null : JSON.stringify(result.body), {
       status: result.status,
       headers: { 'Content-Type': 'application/json' },

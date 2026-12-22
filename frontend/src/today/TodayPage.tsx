@@ -43,7 +43,9 @@ export function TodayPage() {
           return entriesApi.removePhoto(change.date)
       }
     },
-    onSuccess: (day) => {
+    onSuccess: async (day) => {
+      // A list still on its way may be older than this change
+      await queryClient.cancelQueries({ queryKey: TODAY_QUERY_KEY })
       queryClient.setQueryData<DayView>(TODAY_QUERY_KEY, day)
       void queryClient.invalidateQueries({ queryKey: HISTORY_QUERY_KEY })
       setOpenTask(null)
@@ -125,6 +127,7 @@ export function TodayPage() {
           {openTask?.key === 'photo' && (
             <PhotoSheet
               photoUrl={day.entry.photoUrl}
+              hasPhoto={day.entry.hasPhoto}
               dayNumber={day.dayNumber}
               pending={save.isPending}
               error={save.isError ? saveErrorMessage(save.error) : null}
