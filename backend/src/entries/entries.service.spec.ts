@@ -8,8 +8,9 @@ function createService(now: string) {
     pagesRead: 12, photoKey: null, weightKg: null, sportType: null, sportMinutes: null, mobilityMinutes: null,
   });
   const user = { findUniqueOrThrow: vi.fn().mockResolvedValue({ createdAt: new Date('2026-12-20T10:00:00Z') }) };
-  const prisma = { dailyEntry: { upsert }, user } as unknown as PrismaService;
-  return { service: new EntriesService(prisma, () => new Date(now), new MemoryPhotoStorage()), upsert };
+  const findFirst = vi.fn().mockResolvedValue(null);
+  const prisma = { dailyEntry: { upsert, findFirst }, user } as unknown as PrismaService;
+  return { service: new EntriesService(prisma, () => new Date(now), new MemoryPhotoStorage()), upsert, findFirst };
 }
 
 describe('EntriesService.update', () => {
@@ -42,6 +43,27 @@ describe('EntriesService.update', () => {
 
     await service.update('u1', '2026-12-21', { sport: null });
     expect(upsert.mock.calls[1][0].update).toEqual({ sportType: null, sportMinutes: null });
+  });
+});
+
+describe('previous weight', () => {
+  it('is the last one tracked before today, as a number', async () => {
+    const { service, findFirst } = createService('2026-12-21T12:00:00Z');
+    findFirst.mockResolvedValue({ weightKg: '78.40' }); // Prisma decimals are not numbers
+    const day = await service.update('u1', '2026-12-21', { pagesRead: 12 });
+
+    expect(day.previousWeightKg).toBe(78.4);
+    expect(findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'u1', date: { lt: new Date('2026-12-21T00:00:00Z') }, weightKg: { not: null } },
+        orderBy: { date: 'desc' },
+      }),
+    );
+  });
+
+  it('is null before the first weight', async () => {
+    const { service } = createService('2026-12-21T12:00:00Z');
+    expect((await service.update('u1', '2026-12-21', { pagesRead: 12 })).previousWeightKg).toBeNull();
   });
 });
 
@@ -111,7 +133,8 @@ describe('EntriesService.reset', () => {
       }),
     };
     const findUnique = vi.fn().mockResolvedValue(null);
-    const prisma = { user, dailyEntry: { findUnique } } as unknown as PrismaService;
+    const findFirst = vi.fn().mockResolvedValue(null);
+    const prisma = { user, dailyEntry: { findUnique, findFirst } } as unknown as PrismaService;
     const service = new EntriesService(prisma, () => new Date('2026-12-22T12:00:00Z'), new MemoryPhotoStorage());
 
     await expect(service.getDay('u1', '2026-12-22')).resolves.toMatchObject({ dayNumber: 2 });

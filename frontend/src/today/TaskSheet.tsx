@@ -1,16 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { FormError } from '../components/AuthLayout'
 import { Sheet } from '../components/Sheet'
-import { Stepper } from '../components/Stepper'
+import { Stepper, StepperField } from '../components/Stepper'
 import { SPORT_TYPES, type EntryUpdate, type EntryValues } from './entries-api'
 import { parseDecimal } from './format'
 import type { Task } from './tasks'
+import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, stepWeight, weightText } from './weight-input'
 
 const OTHER = 'Andere'
 
 type TaskSheetProps = {
   task: Task
   entry: EntryValues
+  /** Last weight of an earlier day, to start from while today has none */
+  previousWeightKg: number | null
   pending: boolean
   error: string | null
   onSave: (update: EntryUpdate) => void
@@ -18,9 +21,11 @@ type TaskSheetProps = {
 }
 
 /** Edit sheet for one task. Saving sends only that task's field. */
-export function TaskSheet({ task, entry, pending, error, onSave, onClose }: TaskSheetProps) {
+export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSave, onClose }: TaskSheetProps) {
   const [pages, setPages] = useState(entry.pagesRead ?? 10)
-  const [weight, setWeight] = useState(entry.weightKg === null ? '' : String(entry.weightKg).replace('.', ','))
+  // Fixed while the sheet is open, so an update in the background does not swap the input
+  const [startWeight] = useState(entry.weightKg ?? previousWeightKg)
+  const [weight, setWeight] = useState(startWeight === null ? '' : weightText(startWeight))
   const initialType = entry.sport?.type ?? 'Laufen'
   const isKnownType = (SPORT_TYPES as readonly string[]).includes(initialType)
   const [sportChoice, setSportChoice] = useState<string>(isKnownType ? initialType : OTHER)
@@ -37,7 +42,7 @@ export function TaskSheet({ task, entry, pending, error, onSave, onClose }: Task
         return { pagesRead: pages }
       case 'weight': {
         const kg = parseDecimal(weight)
-        if (kg === null || kg < 20 || kg > 400) return 'Bitte ein Gewicht zwischen 20 und 400 kg eingeben.'
+        if (kg === null || kg < MIN_WEIGHT_KG || kg > MAX_WEIGHT_KG) return 'Bitte ein Gewicht zwischen 20 und 400 kg eingeben.'
         if (Math.abs(kg * 100 - Math.round(kg * 100)) > 1e-6) return 'Bitte höchstens 2 Nachkommastellen eingeben.'
         return { weightKg: kg }
       }
@@ -90,7 +95,23 @@ export function TaskSheet({ task, entry, pending, error, onSave, onClose }: Task
           </>
         )}
 
-        {task.key === 'weight' && (
+        {task.key === 'weight' && startWeight !== null && (
+          <>
+            <label htmlFor="weight" className="mt-5 text-sm font-medium">Gewicht heute</label>
+            <StepperField
+              id="weight"
+              text={weight}
+              inputMode="decimal"
+              onText={setWeight}
+              unit="kg"
+              stepLabel="0,1 kg"
+              onLess={parseDecimal(weight) === MIN_WEIGHT_KG ? null : () => setWeight(stepWeight(weight, -1, startWeight))}
+              onMore={parseDecimal(weight) === MAX_WEIGHT_KG ? null : () => setWeight(stepWeight(weight, 1, startWeight))}
+            />
+          </>
+        )}
+
+        {task.key === 'weight' && startWeight === null && (
           <label className="mt-5 flex flex-col gap-2 text-sm font-medium">
             Gewicht in kg
             <input

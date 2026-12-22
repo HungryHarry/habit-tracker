@@ -24,7 +24,7 @@ Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einla
 |---|---|---|---|
 | T1 | 📖 Lesen | Anzahl gelesener Seiten | Seiten (Zahl > 0) |
 | T2 | 📸 Tagesfoto | Foto von sich selbst hochladen; gespeichert mit violettem Rahmen und „DAY n“ unten rechts | Bild (JPG/PNG/WebP; HEIC vom iPhone kommt als JPEG an) |
-| T3 | ⚖️ Gewicht | Heutiges Gewicht | kg (Kommazahl) |
+| T3 | ⚖️ Gewicht | Heutiges Gewicht; ab dem zweiten Mal mit dem zuletzt eingetragenen Wert vorbelegt und mit + und − in Schritten von 0,1 kg änderbar | kg (Kommazahl) |
 | T4 | 🏃 Sport | Sportart und Dauer | Sportart (Text), Minuten (Zahl > 0) |
 | T5 | 🧘 Stretching / Mobility | Dauer | Minuten (Zahl > 0) |
 

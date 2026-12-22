@@ -75,6 +75,55 @@ describe('TodayPage', () => {
     expect(patchCalls(fetchMock)[0].body).toEqual({ weightKg: 78.4 })
   })
 
+  describe('weight with an earlier entry (wireframe 4b)', () => {
+    async function openWeight(day: unknown) {
+      const { fetchMock } = renderApp('/', (path) =>
+        path === '/api/entries/2026-12-21' ? { status: 200, body: partialDay } : signedIn(path, day),
+      )
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: /^Gewicht/ }))
+      return { fetchMock, user, input: screen.getByLabelText('Gewicht heute') }
+    }
+    const less = () => screen.getByRole('button', { name: '0,1 kg weniger' })
+    const more = () => screen.getByRole('button', { name: '0,1 kg mehr' })
+    const save = () => screen.getByRole('button', { name: 'Speichern' })
+
+    it('starts with the last weight and changes it by 0.1 kg', async () => {
+      const { fetchMock, user, input } = await openWeight({ ...emptyDay, previousWeightKg: 78 })
+      expect(input).toHaveValue('78,0')
+      // Only a suggestion until it is saved
+      expect(screen.queryByRole('button', { name: 'Eintrag entfernen' })).not.toBeInTheDocument()
+
+      await user.click(less())
+      expect(input).toHaveValue('77,9')
+      await user.click(more())
+      await user.click(more())
+      await user.click(more())
+      expect(input).toHaveValue('78,2')
+      expect(patchCalls(fetchMock)).toHaveLength(0)
+
+      await user.click(save())
+      expect(await screen.findByText('2 von 5 erledigt')).toBeInTheDocument()
+      expect(patchCalls(fetchMock)[0].body).toEqual({ weightKg: 78.2 })
+    })
+
+    it("prefers today's weight", async () => {
+      const { input } = await openWeight({ ...partialDay, previousWeightKg: 80 })
+      expect(input).toHaveValue('78,4')
+    })
+
+    it('can still be typed and is validated', async () => {
+      const { fetchMock, user, input } = await openWeight({ ...emptyDay, previousWeightKg: 78 })
+      await user.clear(input)
+      await user.click(save())
+      expect(screen.getByRole('alert')).toHaveTextContent('zwischen 20 und 400 kg')
+      await user.type(input, '75,25')
+      await user.click(more())
+      await user.click(save())
+      expect(patchCalls(fetchMock).map((call) => call.body)).toEqual([{ weightKg: 75.35 }])
+    })
+  })
+
   it('removes an entry', async () => {
     const { fetchMock } = renderApp('/', (path) =>
       path === '/api/entries/2026-12-21' ? { status: 200, body: emptyDay } : signedIn(path, partialDay),
