@@ -2,6 +2,12 @@ import { TASK_COUNT } from '../today/entries-api'
 
 export type DayStatus = 'done' | 'partial' | 'missed'
 
+export const STATUS_LABEL: Record<DayStatus, string> = {
+  done: 'alle Aufgaben geschafft',
+  partial: 'teilweise geschafft',
+  missed: 'nichts geschafft',
+}
+
 export type CalendarCell =
   | { kind: 'blank' }
   | {

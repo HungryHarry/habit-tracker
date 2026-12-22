@@ -30,6 +30,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #17 | Tagesfoto mit Rahmen und „DAY n“-Label, im Backend ins Bild gezeichnet; Fotos werden immer vollständig angezeigt (Wireframes 9/9b, ADR-12) |
 | #18 | Tagesfoto-Sheet: Buttons werden nicht mehr gestaucht (Sheet scrollt stattdessen), Vorschau höchstens 40 % der Bildschirmhöhe |
 | #19 | Sofortstart: Die App zeigt beim Öffnen sofort die zuletzt geladenen Daten, während das Backend aufwacht (ADR-13); Anleitung für einen zuverlässigen Weckruf |
+| #20 | Stats: Statusleiste mit „Habit-Tipping Point“ bei 80 % statt der drei Zähler; der Text richtet sich nach dem Anteil perfekter und guter Tage, eine Erklärung lässt sich aufklappen (Wireframes 12b–12d) |
 
 ## Ideen für später
 
