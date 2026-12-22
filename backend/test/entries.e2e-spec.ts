@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
-import { hashPassword } from '../src/auth/password.js';
+import { TokensService } from '../src/auth/tokens.service.js';
 import { CLOCK } from '../src/common/clock.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { setupApp } from '../src/setup-app.js';
@@ -40,13 +40,13 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
         data: {
           username: 'kai_90',
           email: 'kai@example.com',
-          passwordHash: await hashPassword('secret123'),
+          passwordHash: 'x',
           createdAt: new Date('2026-12-18T09:00:00Z'),
         },
       })
     ).id;
-    const res = await http().post('/api/auth/login').send({ email: 'kai@example.com', password: 'secret123' }).expect(200);
-    token = res.body.accessToken;
+    // Signed directly, so the login rate limit does not get in the way
+    token = await app.get(TokensService).signAccessToken({ sub: userId, username: 'kai_90', role: 'USER' });
   });
 
   afterAll(async () => {
