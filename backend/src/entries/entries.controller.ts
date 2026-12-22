@@ -33,7 +33,7 @@ export class EntriesController {
     return this.entries.getDay(user.id, this.entries.today());
   }
 
-  /** Calendar data and counters for the stats tab. Declared before `:date`. */
+  /** Calendar data, counters and weights for the stats tab. Declared before `:date`. */
   @Get('history')
   history(@CurrentUser() user: AuthUser): Promise<HistoryView> {
     return this.entries.history(user.id);

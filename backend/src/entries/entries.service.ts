@@ -38,6 +38,8 @@ export type HistoryView = {
   today: string;
   /** Days with at least one task done; all other days in the range have 0 */
   days: { date: string; completedCount: number }[];
+  /** Days with a weight entry since DAY 1, oldest first */
+  weights: { dayNumber: number; weightKg: number }[];
   summary: HistorySummary;
 };
 
@@ -193,17 +195,23 @@ export class EntriesService {
     await this.storage.deletePrefix(dailyPhotoPrefix(userId));
   }
 
-  /** Calendar and counters for the stats tab. */
+  /** Calendar, counters and weights for the stats tab. */
   async history(userId: string): Promise<HistoryView> {
     const [firstDay, entries] = await Promise.all([
       this.firstDay(userId),
       this.prisma.dailyEntry.findMany({ where: { userId }, orderBy: { date: 'asc' } }),
     ]);
     const today = this.today();
-    const days = entries
-      .map((entry) => ({ date: entry.date.toISOString().slice(0, 10), completedCount: countCompleted(toEntryValues(entry)) }))
-      .filter((day) => day.completedCount > 0 && daysBetween(firstDay, day.date) >= 0 && daysBetween(day.date, today) >= 0);
+    const tracked = entries
+      .map((entry) => ({ date: entry.date.toISOString().slice(0, 10), values: toEntryValues(entry) }))
+      .filter(({ date }) => daysBetween(firstDay, date) >= 0 && daysBetween(date, today) >= 0);
+    const days = tracked
+      .map(({ date, values }) => ({ date, completedCount: countCompleted(values) }))
+      .filter((day) => day.completedCount > 0);
+    const weights = tracked.flatMap(({ date, values }) =>
+      values.weightKg === null ? [] : [{ dayNumber: dayNumber(firstDay, date), weightKg: values.weightKg }],
+    );
     const counts = new Map(days.map((day) => [day.date, day.completedCount]));
-    return { firstDay, today, days, summary: summarize(firstDay, today, counts) };
+    return { firstDay, today, days, weights, summary: summarize(firstDay, today, counts) };
   }
 }
