@@ -47,13 +47,7 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 | F12 | Tracker zurücksetzen | Account → Gefahrenzone → „Habit-Tracker zurücksetzen“ startet nach Bestätigung eine neue Serie: Alle Einträge (auch heute) und Tagesfotos werden endgültig gelöscht, heute wird DAY 1 und der Stats-Kalender beginnt neu. Profilbild, Freundschaften und Account bleiben |
 
 ## Später (nach dem MVP)
-- Streak: wie viele Tage in Folge geschafft (bewusst nicht im MVP)
-- Verlauf: Gesamtzahl gelesener Seiten (Kalender und Gewichtskurve sind mit F11 umgesetzt)
-- Foto-Slideshow bzw. Zeitraffer der eigenen Tagesfotos, um den Fortschritt zu sehen
-- Eigene Aufgaben zusätzlich zu den 5 festen anlegen
-- Detailansicht einer Freundin / eines Freundes per Klick: welche Aufgaben heute erledigt sind
-- Einladungscodes auch durch normale Nutzer:innen
-- Erinnerungen (Push oder E-Mail)
+Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Tracker: Ideen und offene User Stories](https://claude.ai/artifact/MCmi4f2ncXJMECK74PQb3N) (nicht öffentlich). Beschlossene Features kommen von dort in dieses Dokument, gebaute ins [Changelog](CHANGELOG.md).
 
 ## User Stories (MVP)
 - **US1:** Als neue:r Nutzer:in möchte ich einen Account anlegen, damit meine Einträge gespeichert werden.
