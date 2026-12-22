@@ -43,12 +43,12 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 | F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen; in der App unter Account → Einladungscode, mit Kopieren-Knopf |
 | F9 | Account-Bereich | Eigener Tab in der unteren Navigation: Profilbild hochladen, Passwort ändern, abmelden, Account löschen (mit Passwort-Bestätigung, löscht alle Daten endgültig) |
 | F10 | Vergangene Tage | Jeder Tag seit der Registrierung trägt ein Label „DAY 1“, „DAY 2“ …; der heutige zusätzlich „Heute“. Mit Pfeilen in der Tagesansicht oder über den Kalender lassen sich vergangene Tage ansehen, nur lesend (Tagesfoto antippen zeigt es) |
-| F11 | Stats | Eigener Tab mit Monatskalender seit der Registrierung: geschafft (alle 5), teilweise (1–4), nichts. Darunter eine Statusleiste mit den Anteilen perfekter (alle 5), guter (1–4) und verpasster Tage und der Marke „Habit-Tipping Point“ bei 80 %. Der Text hängt davon ab, ob perfekte Tage allein über 80 % liegen, nur perfekte und gute zusammen oder keins von beidem (genau 80 % zählt nicht als darüber). Gezählt werden abgeschlossene Tage, heute erst, sobald alles geschafft ist |
+| F11 | Stats | Eigener Tab mit Monatskalender seit der Registrierung: geschafft (alle 5), teilweise (1–4), nichts. Darunter eine Statusleiste mit den Anteilen perfekter (alle 5), guter (1–4) und verpasster Tage und der Marke „Habit-Tipping Point“ bei 80 %. Der Text hängt davon ab, ob perfekte Tage allein über 80 % liegen, nur perfekte und gute zusammen oder keins von beidem (genau 80 % zählt nicht als darüber). Gezählt werden abgeschlossene Tage, heute erst, sobald alles geschafft ist. Darunter die Karte „Gewicht“ mit dem Verlauf aus der Tagesaufgabe T3: Linie, Startwert, aktueller Wert und Veränderung seit dem ersten Eintrag (mit dessen Tag, falls es an DAY 1 keinen gibt). Bei nur einem Eintrag erscheint ein Punkt ohne Veränderung, ohne Eintrag keine Karte |
 | F12 | Tracker zurücksetzen | Account → Gefahrenzone → „Habit-Tracker zurücksetzen“ startet nach Bestätigung eine neue Serie: Alle Einträge (auch heute) und Tagesfotos werden endgültig gelöscht, heute wird DAY 1 und der Stats-Kalender beginnt neu. Profilbild, Freundschaften und Account bleiben |
 
 ## Später (nach dem MVP)
 - Streak: wie viele Tage in Folge geschafft (bewusst nicht im MVP)
-- Verlauf: Gewichtskurve, Gesamtzahl gelesener Seiten (Kalender mit geschafften Tagen ist mit F11 umgesetzt)
+- Verlauf: Gesamtzahl gelesener Seiten (Kalender und Gewichtskurve sind mit F11 umgesetzt)
 - Foto-Slideshow bzw. Zeitraffer der eigenen Tagesfotos, um den Fortschritt zu sehen
 - Eigene Aufgaben zusätzlich zu den 5 festen anlegen
 - Detailansicht einer Freundin / eines Freundes per Klick: welche Aufgaben heute erledigt sind

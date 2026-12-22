@@ -65,6 +65,44 @@ describe('EntriesService.reset', () => {
     expect([...storage.objects.keys()]).toEqual(['users/u1/avatar/b.jpg', 'users/u2/daily/2026-12-20-c.jpg']);
   });
 
+  describe('history', () => {
+    const row = (date: string, values: Record<string, unknown>) => ({
+      date: new Date(`${date}T00:00:00Z`),
+      pagesRead: null, photoKey: null, weightKg: null, sportType: null, sportMinutes: null, mobilityMinutes: null,
+      ...values,
+    });
+
+    function historyOf(rows: unknown[]) {
+      const user = {
+        findUniqueOrThrow: vi.fn().mockResolvedValue({ createdAt: new Date('2026-12-18T10:00:00Z'), trackerResetAt: null }),
+      };
+      const prisma = { user, dailyEntry: { findMany: vi.fn().mockResolvedValue(rows) } } as unknown as PrismaService;
+      return new EntriesService(prisma, () => new Date('2026-12-21T12:00:00Z'), new MemoryPhotoStorage()).history('u1');
+    }
+
+    it('returns the weights as numbers with their DAY number, without days that have none', async () => {
+      const history = await historyOf([
+        row('2026-12-18', { weightKg: '84.60' }), // Prisma decimals are not numbers
+        row('2026-12-19', { pagesRead: 10 }),
+        row('2026-12-21', { weightKg: '84.25' }),
+      ]);
+      expect(history.weights).toEqual([
+        { dayNumber: 1, weightKg: 84.6 },
+        { dayNumber: 4, weightKg: 84.25 },
+      ]);
+      expect(history.days).toHaveLength(3);
+    });
+
+    it('leaves out weights from before DAY 1', async () => {
+      const history = await historyOf([row('2026-12-17', { weightKg: '90' }), row('2026-12-20', { weightKg: '84' })]);
+      expect(history.weights).toEqual([{ dayNumber: 3, weightKg: 84 }]);
+    });
+
+    it('has no weights without a weight entry', async () => {
+      expect((await historyOf([row('2026-12-19', { pagesRead: 10 })])).weights).toEqual([]);
+    });
+  });
+
   it('counts days from the reset instead of the registration', async () => {
     const user = {
       findUniqueOrThrow: vi.fn().mockResolvedValue({

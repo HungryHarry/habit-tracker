@@ -145,7 +145,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       await entry('2026-12-19', { pagesRead: 5 });
       // 20 Dec: nothing; 21 Dec (today): partial, not counted yet
 
-      await http().patch('/api/entries/2026-12-21').set(auth()).send({ pagesRead: 3 }).expect(200);
+      await http().patch('/api/entries/2026-12-21').set(auth()).send({ pagesRead: 3, weightKg: 79.25 }).expect(200);
       const res = await http().get('/api/entries/history').set(auth()).expect(200);
       expect(res.body).toEqual({
         firstDay: '2026-12-18',
@@ -153,7 +153,11 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
         days: [
           { date: '2026-12-18', completedCount: 5 },
           { date: '2026-12-19', completedCount: 1 },
-          { date: '2026-12-21', completedCount: 1 },
+          { date: '2026-12-21', completedCount: 2 },
+        ],
+        weights: [
+          { dayNumber: 1, weightKg: 80 },
+          { dayNumber: 4, weightKg: 79.25 },
         ],
         summary: { total: 3, done: 1, partial: 1, missed: 1 },
       });
@@ -171,7 +175,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       const today = await http().get('/api/entries/today').set(auth()).expect(200);
       expect(today.body).toMatchObject({ date: '2026-12-21', dayNumber: 1, completedCount: 0 });
       const history = await http().get('/api/entries/history').set(auth()).expect(200);
-      expect(history.body).toMatchObject({ firstDay: '2026-12-21', days: [], summary: { total: 0 } });
+      expect(history.body).toMatchObject({ firstDay: '2026-12-21', days: [], weights: [], summary: { total: 0 } });
       const before = await http().get('/api/entries/2026-12-19').set(auth()).expect(404);
       expect(before.body.code).toBe('DAY_NOT_AVAILABLE');
 
@@ -194,6 +198,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       expect(res.body.completedCount).toBe(0);
       const history = await http().get('/api/entries/history').set(auth()).expect(200);
       expect(history.body.days).toEqual([]);
+      expect(history.body.weights).toEqual([]);
     });
   });
 });

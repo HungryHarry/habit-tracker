@@ -15,6 +15,11 @@ const history = {
     { date: '2026-12-20', completedCount: 5 },
     { date: '2026-12-19', completedCount: 2 },
   ],
+  weights: [
+    { dayNumber: 1, weightKg: 84.6 },
+    { dayNumber: 2, weightKg: 84.2 },
+    { dayNumber: 3, weightKg: 84.3 },
+  ],
   summary: { total: 22, done: 2, partial: 1, missed: 19 },
 }
 
@@ -140,6 +145,70 @@ describe('StatsPage', () => {
 
       await user.click(toggle)
       expect(region.queryByRole('note')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('weight', () => {
+    async function renderWeights(weights?: { dayNumber: number; weightKg: number }[]) {
+      const { fetchMock } = renderApp('/stats', (path) =>
+        path === '/api/entries/history' ? { status: 200, body: { ...history, weights } } : backend(path),
+      )
+      await screen.findByRole('region', { name: /perfekte Tage$/ })
+      return { fetchMock }
+    }
+    const card = () => within(screen.getByRole('region', { name: 'Gewicht' }))
+
+    it('shows the course, start and current weight (12c)', async () => {
+      await renderWeights(history.weights)
+      expect(card().getByText('−0,3 kg')).toBeInTheDocument()
+      expect(card().getByText('0,3 kg verloren seit Day 1')).toBeInTheDocument()
+      expect(card().getByRole('img', { name: 'Gewichtsverlauf von 84,6 kg an Day 1 auf 84,3 kg an Day 3' })).toBeInTheDocument()
+      expect(card().getByText('84,6 kg')).toBeInTheDocument()
+      expect(card().getByText('Aktuell · Day 3')).toBeInTheDocument()
+      expect(card().getByText('84,3 kg')).toBeInTheDocument()
+    })
+
+    it('takes the weights from the calendar request', async () => {
+      const { fetchMock } = await renderWeights(history.weights)
+      const paths = fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.includes('/api/entries'))
+      expect(paths).toHaveLength(1)
+      expect(paths[0]).toContain('/api/entries/history')
+    })
+
+    it('shows a gain', async () => {
+      await renderWeights([
+        { dayNumber: 1, weightKg: 70 },
+        { dayNumber: 8, weightKg: 71.2 },
+      ])
+      expect(card().getByText('+1,2 kg')).toBeInTheDocument()
+      expect(card().getByText('1,2 kg zugenommen seit Day 1')).toBeInTheDocument()
+    })
+
+    it('compares with the first entry when Day 1 has none', async () => {
+      await renderWeights([
+        { dayNumber: 3, weightKg: 84 },
+        { dayNumber: 5, weightKg: 82.8 },
+      ])
+      expect(card().getByText('1,2 kg verloren seit Day 3')).toBeInTheDocument()
+      expect(card().getByText('Day 3')).toBeInTheDocument()
+      expect(card().getByRole('img', { name: 'Gewichtsverlauf von 84,0 kg an Day 3 auf 82,8 kg an Day 5' })).toBeInTheDocument()
+    })
+
+    it('shows no difference for a single entry', async () => {
+      await renderWeights([{ dayNumber: 1, weightKg: 84.6 }])
+      expect(card().getByText('Ab dem zweiten Eintrag siehst du deine Veränderung.')).toBeInTheDocument()
+      expect(card().getByRole('img', { name: 'Gewicht 84,6 kg an Day 1' })).toBeInTheDocument()
+      expect(card().getByText('Aktuell · Day 1')).toBeInTheDocument()
+      expect(card().getAllByText('84,6 kg')).toHaveLength(1)
+      expect(card().queryByText(/verloren|zugenommen|−|\+/)).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['no weight entry', []],
+      ['data of an older version without weights', undefined],
+    ])('is hidden with %s', async (_name, weights) => {
+      await renderWeights(weights)
+      expect(screen.queryByRole('region', { name: 'Gewicht' })).not.toBeInTheDocument()
     })
   })
 })

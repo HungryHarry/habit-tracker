@@ -39,12 +39,19 @@ export const dayQueryKey = (date: string) => ['entries', 'day', date]
 
 export type HistorySummary = { total: number; done: number; partial: number; missed: number }
 
+export type WeightEntry = { dayNumber: number; weightKg: number }
+
 export type History = {
   /** DAY 1 and today, both YYYY-MM-DD */
   firstDay: string
   today: string
   /** Days with at least one task done */
   days: { date: string; completedCount: number }[]
+  /**
+   * Days with a weight entry since DAY 1, oldest first. Missing in data stored
+   * by an older version of the app and while an older backend is still running.
+   */
+  weights?: WeightEntry[]
   summary: HistorySummary
 }
 

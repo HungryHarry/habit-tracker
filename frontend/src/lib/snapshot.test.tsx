@@ -86,6 +86,21 @@ describe('start with data from the last visit', () => {
     expect(screen.getByRole('heading', { name: 'Dezember 2026' })).toBeInTheDocument()
   })
 
+  it('adds the weight to a calendar stored before the app knew weights', async () => {
+    store({ user: testUser, history: storedHistory })
+    const backend = sleepingBackend()
+    const weights = [{ dayNumber: 1, weightKg: 84.6 }]
+    renderApp('/stats', (path) =>
+      path === '/api/entries/history' ? { status: 200, body: { ...storedHistory, weights } } : backend.answer(path),
+    )
+    expect(screen.getByRole('heading', { name: 'Dezember 2026' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Gewicht' })).not.toBeInTheDocument()
+
+    await backend.wake()
+    expect(await screen.findByRole('region', { name: 'Gewicht' })).toBeInTheDocument()
+    await waitFor(() => expect(stored().history.weights).toEqual(weights))
+  })
+
   it('does not show an older calendar', () => {
     vi.setSystemTime(new Date('2026-12-22T12:00:00Z'))
     store({ user: testUser, history: storedHistory })
