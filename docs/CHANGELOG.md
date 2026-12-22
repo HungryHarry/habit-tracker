@@ -33,7 +33,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #20 | Stats: Statusleiste mit „Habit-Tipping Point“ bei 80 % statt der drei Zähler; der Text richtet sich nach dem Anteil perfekter und guter Tage, eine Erklärung lässt sich aufklappen (Wireframes 12b–12d) |
 | #21 | Stats: Karte „Gewicht“ mit Verlauf, Startwert, aktuellem Wert und Veränderung; die Werte kommen aus der Tagesaufgabe und werden mit dem Kalender geladen (Wireframes 12b–12d) |
 | #22 | Gewicht eintragen: Das Feld startet mit dem zuletzt eingetragenen Gewicht, + und − ändern es um 0,1 kg (Wireframe 4b) |
-| #23 | Weckruf läuft jetzt über cron-job.org; der unzuverlässige GitHub-Actions-Job ist entfernt (ADR-14) |
+| #24 | Weckruf läuft jetzt über cron-job.org; der unzuverlässige GitHub-Actions-Job ist entfernt (ADR-14) |
 
 ## Ideen für später
 
