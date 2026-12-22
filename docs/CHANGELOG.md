@@ -34,6 +34,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #21 | Stats: Karte „Gewicht“ mit Verlauf, Startwert, aktuellem Wert und Veränderung; die Werte kommen aus der Tagesaufgabe und werden mit dem Kalender geladen (Wireframes 12b–12d) |
 | #22 | Gewicht eintragen: Das Feld startet mit dem zuletzt eingetragenen Gewicht, + und − ändern es um 0,1 kg (Wireframe 4b) |
 | #23 | Doku: Ideenlisten durch einen Link auf die bearbeitbare Übersicht mit offenen User Stories ersetzt |
+| #24 | Weckruf läuft jetzt über cron-job.org; der unzuverlässige GitHub-Actions-Job ist entfernt (ADR-14) |
 
 ## Ideen für später
 
