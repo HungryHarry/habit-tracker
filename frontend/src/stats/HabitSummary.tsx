@@ -3,20 +3,14 @@ import type { HistorySummary } from '../today/entries-api'
 import { STATUS_LABEL, type DayStatus } from './calendar'
 import { habitLevel, percentOf, TIPPING_POINT, type HabitLevel } from './tipping-point'
 
-const TEXT: Record<HabitLevel, { message: string; info: string }> = {
-  perfect: {
-    message: 'Du liegst über dem Tipping Point. Weiter so!',
-    info: 'Ab rund 80 % guten Tagen wird aus einer Routine eine echte Gewohnheit. Achte darauf, mit deinen guten Tagen nicht unter diese Grenze zu fallen.',
-  },
-  good: {
-    message: 'Keep Pushing - Dein Körper wird dir danken!',
-    info: 'Ab rund 80 % perfekten Tagen wird aus einer Routine eine echte Gewohnheit. Achte darauf, mit deinen guten Tagen nicht unter diese Grenze zu fallen.',
-  },
-  below: {
-    message: 'Stay Strong - neue Gewohnheiten entstehen nicht von alleine!',
-    info: 'Ab rund 80 % perfekten Tagen wird aus einer Routine eine echte Gewohnheit. Achte darauf, mit deinen perfekten Tagen nicht unter diese Grenze zu fallen.',
-  },
+const MESSAGE: Record<HabitLevel, string> = {
+  perfect: 'Du liegst über dem Tipping Point. Weiter so!',
+  good: 'Keep Pushing - Dein Körper wird dir danken!',
+  below: 'Stay Strong - neue Gewohnheiten entstehen nicht von alleine!',
 }
+
+const TIPPING_POINT_INFO =
+  'Ab rund 80 % guten Tagen wird aus einer Routine eine echte Gewohnheit. Achte darauf, mit deinen guten Tagen nicht unter diese Grenze zu fallen.'
 
 const BAR_COLOR: Record<DayStatus, string> = {
   done: 'bg-accent',
@@ -29,10 +23,9 @@ const formatPercent = (days: number, total: number) => `${Math.round(percentOf(d
 /** Status bar with the habit tipping point (wireframes 12b, 12c and 12d). */
 export function HabitSummary({ summary }: { summary: HistorySummary }) {
   const { total, done, partial, missed } = summary
-  const [infoOpen, setInfoOpen] = useState(true)
+  const [infoOpen, setInfoOpen] = useState(false)
   const titleId = useId()
   const infoId = useId()
-  const text = TEXT[habitLevel(summary)]
   const items: [DayStatus, number][] = [
     ['done', done],
     ['partial', partial],
@@ -50,7 +43,7 @@ export function HabitSummary({ summary }: { summary: HistorySummary }) {
           {total} {total === 1 ? 'Tag' : 'Tage'} gesamt
         </span>
       </div>
-      <p className="mt-0.5 text-[13px] leading-[18px] text-muted">{text.message}</p>
+      <p className="mt-0.5 text-[13px] leading-[18px] text-muted">{MESSAGE[habitLevel(summary)]}</p>
 
       <div className="relative mt-3.5">
         <div
@@ -95,7 +88,7 @@ export function HabitSummary({ summary }: { summary: HistorySummary }) {
       >
         <div className="min-h-0 overflow-hidden">
           <p role="note" className="mt-2.5 rounded-xl bg-zinc-100 px-3 py-2.5 text-[13px] leading-[18px] text-zinc-700">
-            {text.info}
+            {TIPPING_POINT_INFO}
           </p>
         </div>
       </div>

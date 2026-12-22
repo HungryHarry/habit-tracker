@@ -95,18 +95,17 @@ describe('StatsPage', () => {
     }
 
     it.each([
-      ['perfect days above 80 % (12b)', [54, 4, 8], '82 % perfekte Tage', PERFECT, /80 % guten Tagen .* deinen guten Tagen/],
-      ['perfect and good days above 80 % (12c)', [2, 1, 0], '67 % perfekte Tage', GOOD, /80 % perfekten Tagen .* deinen guten Tagen/],
-      ['neither above 80 % (12d)', [3, 3, 4], '30 % perfekte Tage', BELOW, /80 % perfekten Tagen .* deinen perfekten Tagen/],
-      ['exactly 80 % perfect days, rest good', [4, 1, 0], '80 % perfekte Tage', GOOD, /deinen guten Tagen/],
-      ['exactly 80 % perfect and good days', [2, 2, 1], '40 % perfekte Tage', BELOW, /deinen perfekten Tagen/],
-    ] as const)('%s', async (_name, [done, partial, missed], title, message, info) => {
+      ['perfect days above 80 % (12b)', [54, 4, 8], '82 % perfekte Tage', PERFECT],
+      ['perfect and good days above 80 % (12c)', [2, 1, 0], '67 % perfekte Tage', GOOD],
+      ['neither above 80 % (12d)', [3, 3, 4], '30 % perfekte Tage', BELOW],
+      ['exactly 80 % perfect days, rest good', [4, 1, 0], '80 % perfekte Tage', GOOD],
+      ['exactly 80 % perfect and good days', [2, 2, 1], '40 % perfekte Tage', BELOW],
+    ] as const)('%s', async (_name, [done, partial, missed], title, message) => {
       const region = await renderSummary(done, partial, missed)
       const total = done + partial + missed
       expect(region.getByRole('heading', { name: title })).toBeInTheDocument()
       expect(region.getByText(`${total} Tage gesamt`)).toBeInTheDocument()
       expect(region.getByText(message)).toBeInTheDocument()
-      expect(region.getByRole('note')).toHaveTextContent(info)
 
       const bar = region.getByRole('img', { name: `${done} von ${total} Tagen alles geschafft, ${partial} teilweise, ${missed} nichts` })
       expect(bar.children).toHaveLength([done, partial, missed].filter((n) => n > 0).length)
@@ -126,18 +125,21 @@ describe('StatsPage', () => {
       expect(region.getByText('1 Tag gesamt')).toBeInTheDocument()
     })
 
-    it('hides and shows the explanation of the tipping point', async () => {
+    it('shows the explanation of the tipping point on demand', async () => {
       const region = await renderSummary(54, 4, 8)
       const user = userEvent.setup()
       const toggle = region.getByRole('button', { name: 'Was ist der Habit-Tipping Point?' })
-      expect(toggle).toHaveAttribute('aria-expanded', 'true')
-
-      await user.click(toggle)
       expect(toggle).toHaveAttribute('aria-expanded', 'false')
       expect(region.queryByRole('note')).not.toBeInTheDocument()
 
       await user.click(toggle)
-      expect(region.getByRole('note')).toBeInTheDocument()
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      expect(region.getByRole('note')).toHaveTextContent(
+        'Ab rund 80 % guten Tagen wird aus einer Routine eine echte Gewohnheit. Achte darauf, mit deinen guten Tagen nicht unter diese Grenze zu fallen.',
+      )
+
+      await user.click(toggle)
+      expect(region.queryByRole('note')).not.toBeInTheDocument()
     })
   })
 })
