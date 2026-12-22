@@ -19,6 +19,11 @@ export type DayView = {
   isToday: boolean
   completedCount: number
   done: boolean
+  /**
+   * Last weight tracked before today. Missing in data stored by an older
+   * version of the app and while an older backend is still running.
+   */
+  previousWeightKg?: number | null
   entry: EntryValues
 }
 

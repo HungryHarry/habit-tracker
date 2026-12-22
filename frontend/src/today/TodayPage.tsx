@@ -141,6 +141,7 @@ export function TodayPage() {
               key={openTask.key}
               task={openTask}
               entry={day.entry}
+              previousWeightKg={day.previousWeightKg ?? null}
               pending={save.isPending}
               error={save.isError ? saveErrorMessage(save.error) : null}
               onSave={(update) => save.mutate({ date: day.date, kind: 'values', update })}

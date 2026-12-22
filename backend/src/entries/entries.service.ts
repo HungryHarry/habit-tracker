@@ -26,6 +26,8 @@ export type DayView = {
   isToday: boolean;
   completedCount: number;
   done: boolean;
+  /** Last weight tracked before today, to start from when entering a new one; always null for past days */
+  previousWeightKg: number | null;
   entry: EntryValues & {
     /** Short-lived signed link to the daily photo; only ever sent to its owner. */
     photoUrl: string | null;
@@ -81,18 +83,30 @@ export class EntriesService {
   private async toDayView(userId: string, date: string, entry: DailyEntry | null): Promise<DayView> {
     const values = toEntryValues(entry);
     const completedCount = countCompleted(values);
-    const [firstDay, photoUrl] = await Promise.all([
+    const isToday = date === this.today();
+    const [firstDay, photoUrl, previousWeightKg] = await Promise.all([
       this.firstDay(userId),
       signedUrlOrNull(this.storage, entry?.photoKey ?? null),
+      isToday ? this.weightBefore(userId, date) : null,
     ]);
     return {
       date,
       dayNumber: dayNumber(firstDay, date),
-      isToday: date === this.today(),
+      isToday,
       completedCount,
       done: completedCount === TASK_COUNT,
+      previousWeightKg,
       entry: { ...values, photoUrl },
     };
+  }
+
+  private async weightBefore(userId: string, date: string): Promise<number | null> {
+    const entry = await this.prisma.dailyEntry.findFirst({
+      where: { userId, date: { lt: dayToDate(date) }, weightKg: { not: null } },
+      orderBy: { date: 'desc' },
+      select: { weightKg: true },
+    });
+    return entry?.weightKg ? Number(entry.weightKg) : null;
   }
 
   /** DAY 1 in Europe/Berlin: the day of the last tracker reset, else the day of registration. */

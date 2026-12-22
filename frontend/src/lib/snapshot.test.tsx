@@ -79,6 +79,15 @@ describe('start with data from the last visit', () => {
     expect(screen.getByText('0 von 5 erledigt')).toBeInTheDocument()
   })
 
+  it('starts with the weight of the stored day on a new day', async () => {
+    vi.setSystemTime(new Date('2026-12-22T12:00:00Z'))
+    store({ user: testUser, today: { ...storedDay, previousWeightKg: 79, entry: { ...storedDay.entry, weightKg: 78.4 } } })
+    const backend = sleepingBackend()
+    renderApp('/', (path) => backend.answer(path))
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Gewicht: offen' }))
+    expect(screen.getByLabelText('Gewicht heute')).toHaveValue('78,4')
+  })
+
   it('shows the calendar only on the day it was stored', () => {
     store({ user: testUser, history: storedHistory })
     const backend = sleepingBackend()

@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
-import { hashPassword } from '../src/auth/password.js';
+import { TokensService } from '../src/auth/tokens.service.js';
 import { CLOCK } from '../src/common/clock.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { setupApp } from '../src/setup-app.js';
@@ -40,13 +40,13 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
         data: {
           username: 'kai_90',
           email: 'kai@example.com',
-          passwordHash: await hashPassword('secret123'),
+          passwordHash: 'x',
           createdAt: new Date('2026-12-18T09:00:00Z'),
         },
       })
     ).id;
-    const res = await http().post('/api/auth/login').send({ email: 'kai@example.com', password: 'secret123' }).expect(200);
-    token = res.body.accessToken;
+    // Signed directly, so the login rate limit does not get in the way
+    token = await app.get(TokensService).signAccessToken({ sub: userId, username: 'kai_90', role: 'USER' });
   });
 
   afterAll(async () => {
@@ -68,6 +68,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       isToday: true,
       completedCount: 0,
       done: false,
+      previousWeightKg: null,
       entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null, photoUrl: null },
     });
   });
@@ -133,6 +134,23 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       expect(locked.body.code).toBe('DAY_LOCKED');
     });
 
+    it('offers the last weight of an earlier day for today', async () => {
+      await entry('2026-12-18', { weightKg: 79 });
+      await entry('2026-12-19', { weightKg: 78.4 });
+      await entry('2026-12-20', { pagesRead: 5 }); // no weight on this day
+      const other = await prisma.user.create({ data: { username: 'nico', email: 'nico@example.com', passwordHash: 'x' } });
+      await prisma.dailyEntry.create({ data: { userId: other.id, date: new Date('2026-12-20T00:00:00Z'), weightKg: 99 } });
+
+      const today = await http().get('/api/entries/today').set(auth()).expect(200);
+      expect(today.body).toMatchObject({ previousWeightKg: 78.4, entry: { weightKg: null } });
+
+      const saved = await http().patch('/api/entries/2026-12-21').set(auth()).send({ weightKg: 78.3 }).expect(200);
+      expect(saved.body).toMatchObject({ previousWeightKg: 78.4, entry: { weightKg: 78.3 } });
+
+      const past = await http().get('/api/entries/2026-12-19').set(auth()).expect(200);
+      expect(past.body.previousWeightKg).toBeNull();
+    });
+
     it('rejects days before registration and in the future', async () => {
       const before = await http().get('/api/entries/2026-12-17').set(auth()).expect(404);
       expect(before.body.code).toBe('DAY_NOT_AVAILABLE');
@@ -173,7 +191,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       await http().post('/api/entries/reset').set(auth()).expect(204);
 
       const today = await http().get('/api/entries/today').set(auth()).expect(200);
-      expect(today.body).toMatchObject({ date: '2026-12-21', dayNumber: 1, completedCount: 0 });
+      expect(today.body).toMatchObject({ date: '2026-12-21', dayNumber: 1, completedCount: 0, previousWeightKg: null });
       const history = await http().get('/api/entries/history').set(auth()).expect(200);
       expect(history.body).toMatchObject({ firstDay: '2026-12-21', days: [], weights: [], summary: { total: 0 } });
       const before = await http().get('/api/entries/2026-12-19').set(auth()).expect(404);

@@ -96,6 +96,7 @@ function moveToDate(day: DayView, date: string): DayView | undefined {
     isToday: true,
     completedCount: 0,
     done: false,
+    previousWeightKg: day.entry.weightKg ?? day.previousWeightKg ?? null,
     entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null, photoUrl: null },
   }
 }
