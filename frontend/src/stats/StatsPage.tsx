@@ -1,19 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { entriesApi, HISTORY_QUERY_KEY, type History } from '../today/entries-api'
 import { dayPath, formatDay } from '../today/format'
-import { buildMonth, formatMonth, monthOf, shiftMonth, type DayStatus, type Month } from './calendar'
+import { buildMonth, formatMonth, monthOf, shiftMonth, STATUS_LABEL, type DayStatus, type Month } from './calendar'
+import { HabitSummary } from './HabitSummary'
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
-const STATUS_LABEL: Record<DayStatus, string> = {
-  done: 'alle Aufgaben geschafft',
-  partial: 'teilweise geschafft',
-  missed: 'nichts geschafft',
-}
-
-/** Stats tab (wireframe 12): calendar since registration and counters. */
+/** Stats tab (wireframes 12 to 12d): calendar since registration and status bar. */
 export function StatsPage() {
   const history = useQuery({ queryKey: HISTORY_QUERY_KEY, queryFn: entriesApi.history })
   const [month, setMonth] = useState<Month | null>(null)
@@ -51,7 +46,7 @@ export function StatsPage() {
       {data && shown && (
         <>
           <Calendar data={data} month={shown} onMonth={setMonth} />
-          <Summary data={data} />
+          <HabitSummary summary={data.summary} />
         </>
       )}
     </main>
@@ -91,7 +86,7 @@ function Calendar({ data, month, onMonth }: { data: History; month: Month; onMon
           const content = (
             <>
               <span>{cell.label}</span>
-              {cell.status && <StatusIcon status={cell.status} size={16} />}
+              {cell.status && <StatusIcon status={cell.status} />}
             </>
           )
           if (!cell.inRange) {
@@ -119,57 +114,24 @@ function Calendar({ data, month, onMonth }: { data: History; month: Month; onMon
   )
 }
 
-function Summary({ data }: { data: History }) {
-  const { total, done, partial, missed } = data.summary
-  const items: [DayStatus, number][] = [
-    ['done', done],
-    ['partial', partial],
-    ['missed', missed],
-  ]
-  return (
-    <section aria-label="Zusammenfassung" className="mt-4 grid grid-cols-3 rounded-2xl border border-line bg-white p-4">
-      {items.map(([status, count], i) => (
-        <div key={status} className={`flex flex-col items-center gap-1.5 ${i > 0 ? 'border-l border-zinc-100' : ''}`}>
-          <StatusIcon status={status} size={32} />
-          <span className="text-xl font-bold" aria-label={`${count} von ${total} Tagen ${STATUS_LABEL[status]}`}>
-            {count}/{total}
-          </span>
-        </div>
-      ))}
-    </section>
-  )
-}
-
-function StatusIcon({ status, size }: { status: DayStatus; size: number }) {
-  const check = (stroke: string, width: number): ReactNode => (
-    <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  )
-  const box = { width: size, height: size }
-  if (status === 'done') {
+function StatusIcon({ status }: { status: DayStatus }) {
+  if (status === 'missed') {
     return (
-      <span role="img" aria-label={STATUS_LABEL.done} style={box} className="flex shrink-0 items-center justify-center rounded-full bg-accent">
-        {check('#fff', size > 20 ? 3.4 : 4)}
-      </span>
-    )
-  }
-  if (status === 'partial') {
-    return (
-      <span
-        role="img"
-        aria-label={STATUS_LABEL.partial}
-        style={box}
-        className={`flex shrink-0 items-center justify-center rounded-full border-accent ${size > 20 ? 'border-2' : 'border-[1.5px]'}`}
-      >
-        {check('#9400d3', size > 20 ? 3.4 : 4)}
+      <span role="img" aria-label={STATUS_LABEL.missed} className="flex size-4 shrink-0 items-center justify-center text-danger">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </span>
     )
   }
   return (
-    <span role="img" aria-label={STATUS_LABEL.missed} style={box} className="flex shrink-0 items-center justify-center">
-      <svg width={size > 20 ? 26 : 14} height={size > 20 ? 26 : 14} viewBox="0 0 24 24" fill="none" stroke="#b91c1c" strokeWidth={size > 20 ? 3 : 3.4} strokeLinecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18" />
+    <span
+      role="img"
+      aria-label={STATUS_LABEL[status]}
+      className={`flex size-4 shrink-0 items-center justify-center rounded-full ${status === 'done' ? 'bg-accent text-white' : 'border-[1.5px] border-accent text-accent'}`}
+    >
+      <svg width="9.6" height="9.6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
       </svg>
     </span>
   )

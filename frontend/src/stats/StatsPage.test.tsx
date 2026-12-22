@@ -27,15 +27,15 @@ const pastDay = {
   entry: { pagesRead: 10, hasPhoto: false, weightKg: 80, sport: null, mobilityMinutes: null, photoUrl: null },
 }
 
-function backend(path: string) {
-  if (path === '/api/entries/history') return { status: 200, body: history }
+function backend(path: string, summary = history.summary) {
+  if (path === '/api/entries/history') return { status: 200, body: { ...history, summary } }
   if (path === '/api/entries/2026-12-19') return { status: 200, body: pastDay }
   return signedIn(path)
 }
 
 describe('StatsPage', () => {
   it('is a tab in the navigation', async () => {
-    renderApp('/', backend)
+    renderApp('/', (path) => backend(path))
     const user = userEvent.setup()
     const nav = await screen.findByRole('navigation', { name: 'Hauptnavigation' })
     await user.click(within(nav).getByRole('link', { name: 'Stats' }))
@@ -43,7 +43,7 @@ describe('StatsPage', () => {
   })
 
   it('shows the current month with the status of each day and the counters', async () => {
-    renderApp('/stats', backend)
+    renderApp('/stats', (path) => backend(path))
 
     expect(await screen.findByRole('heading', { name: 'Dezember 2026' })).toBeInTheDocument()
     const calendar = screen.getByRole('region', { name: 'Kalender' })
@@ -55,14 +55,14 @@ describe('StatsPage', () => {
     expect(within(calendar).queryByRole('button', { name: /22\. Dezember/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nächster Monat' })).toBeDisabled()
 
-    const summary = screen.getByRole('region', { name: 'Zusammenfassung' })
+    const summary = screen.getByRole('region', { name: '9 % perfekte Tage' })
     expect(within(summary).getByText('2/22')).toBeInTheDocument()
     expect(within(summary).getByText('1/22')).toBeInTheDocument()
     expect(within(summary).getByText('19/22')).toBeInTheDocument()
   })
 
   it('goes back to the month of registration and stops there', async () => {
-    renderApp('/stats', backend)
+    renderApp('/stats', (path) => backend(path))
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Vorheriger Monat' }))
@@ -75,11 +75,69 @@ describe('StatsPage', () => {
   })
 
   it('opens a day from the calendar', async () => {
-    renderApp('/stats', backend)
+    renderApp('/stats', (path) => backend(path))
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Samstag, 19. Dezember, teilweise geschafft' }))
     expect(await screen.findByRole('heading', { name: 'DAY 21' })).toBeInTheDocument()
     expect(screen.getByText('2 von 5 erledigt')).toBeInTheDocument()
+  })
+
+  describe('status bar', () => {
+    const PERFECT = 'Du liegst über dem Tipping Point. Weiter so!'
+    const GOOD = 'Keep Pushing - Dein Körper wird dir danken!'
+    const BELOW = 'Stay Strong - neue Gewohnheiten entstehen nicht von alleine!'
+
+    async function renderSummary(done: number, partial: number, missed: number) {
+      const summary = { total: done + partial + missed, done, partial, missed }
+      renderApp('/stats', (path) => backend(path, summary))
+      return within(await screen.findByRole('region', { name: /perfekte Tage$/ }))
+    }
+
+    it.each([
+      ['perfect days above 80 % (12b)', [54, 4, 8], '82 % perfekte Tage', PERFECT, /80 % guten Tagen .* deinen guten Tagen/],
+      ['perfect and good days above 80 % (12c)', [2, 1, 0], '67 % perfekte Tage', GOOD, /80 % perfekten Tagen .* deinen guten Tagen/],
+      ['neither above 80 % (12d)', [3, 3, 4], '30 % perfekte Tage', BELOW, /80 % perfekten Tagen .* deinen perfekten Tagen/],
+      ['exactly 80 % perfect days, rest good', [4, 1, 0], '80 % perfekte Tage', GOOD, /deinen guten Tagen/],
+      ['exactly 80 % perfect and good days', [2, 2, 1], '40 % perfekte Tage', BELOW, /deinen perfekten Tagen/],
+    ] as const)('%s', async (_name, [done, partial, missed], title, message, info) => {
+      const region = await renderSummary(done, partial, missed)
+      const total = done + partial + missed
+      expect(region.getByRole('heading', { name: title })).toBeInTheDocument()
+      expect(region.getByText(`${total} Tage gesamt`)).toBeInTheDocument()
+      expect(region.getByText(message)).toBeInTheDocument()
+      expect(region.getByRole('note')).toHaveTextContent(info)
+
+      const bar = region.getByRole('img', { name: `${done} von ${total} Tagen alles geschafft, ${partial} teilweise, ${missed} nichts` })
+      expect(bar.children).toHaveLength([done, partial, missed].filter((n) => n > 0).length)
+    })
+
+    it('shows an empty bar on the first day', async () => {
+      const region = await renderSummary(0, 0, 0)
+      expect(region.getByRole('heading', { name: '0 % perfekte Tage' })).toBeInTheDocument()
+      expect(region.getByText('0 Tage gesamt')).toBeInTheDocument()
+      expect(region.getByText(BELOW)).toBeInTheDocument()
+      expect(region.getAllByText('0/0')).toHaveLength(3)
+      expect(region.getByRole('img', { name: '0 von 0 Tagen alles geschafft, 0 teilweise, 0 nichts' })).toBeEmptyDOMElement()
+    })
+
+    it('uses the singular for one day', async () => {
+      const region = await renderSummary(1, 0, 0)
+      expect(region.getByText('1 Tag gesamt')).toBeInTheDocument()
+    })
+
+    it('hides and shows the explanation of the tipping point', async () => {
+      const region = await renderSummary(54, 4, 8)
+      const user = userEvent.setup()
+      const toggle = region.getByRole('button', { name: 'Was ist der Habit-Tipping Point?' })
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+      await user.click(toggle)
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(region.queryByRole('note')).not.toBeInTheDocument()
+
+      await user.click(toggle)
+      expect(region.getByRole('note')).toBeInTheDocument()
+    })
   })
 })
