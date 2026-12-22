@@ -29,6 +29,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #16 | Untere Navigation: Inhalt verschwindet nicht mehr dahinter; auf dem iPhone sitzt die Leiste tiefer (weniger Leerraum unter den Tabs) |
 | #17 | Tagesfoto mit Rahmen und „DAY n“-Label, im Backend ins Bild gezeichnet; Fotos werden immer vollständig angezeigt (Wireframes 9/9b, ADR-12) |
 | #18 | Tagesfoto-Sheet: Buttons werden nicht mehr gestaucht (Sheet scrollt stattdessen), Vorschau höchstens 40 % der Bildschirmhöhe |
+| #19 | Sofortstart: Die App zeigt beim Öffnen sofort die zuletzt geladenen Daten, während das Backend aufwacht (ADR-13); Anleitung für einen zuverlässigen Weckruf |
 
 ## Ideen für später
 

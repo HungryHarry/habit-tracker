@@ -48,7 +48,8 @@ Die Datenbank-Migrationen laufen bei jedem Deploy am Ende des Builds (`npm run d
 GitHub → Repo → **Settings → Secrets and variables → Actions → Variables** → neue Variable `BACKEND_URL` mit der Render-Adresse (ohne `/` am Ende). Ab dann ruft der Job alle 10 Minuten `/health` auf.
 
 Hinweise:
-- GitHub führt geplante Jobs nicht minutengenau aus; Verzögerungen von einigen Minuten sind normal.
+- GitHub führt geplante Jobs unzuverlässig aus: In der Nacht vom 21. auf den 22.12.2026 lief der Job nur 3-mal in rund 11 Stunden statt alle 10 Minuten, das Backend schlief also meistens. Der Job allein hält Render nicht wach.
+- Zuverlässiger und ebenfalls kostenlos ist ein externer Cron-Dienst, z. B. [cron-job.org](https://cron-job.org): neuer Cronjob auf `https://<render-adresse>/health`, alle 10 Minuten, Benachrichtigung bei Fehlern an. Ein einzelner Fehlschlag beim ersten Aufruf ist normal, weil der Dienst nach 30 Sekunden abbricht und Render zum Aufwachen länger brauchen kann.
 - In Repos ohne Aktivität deaktiviert GitHub geplante Jobs nach 60 Tagen. Dann im Reiter **Actions** wieder aktivieren.
 - Render Free hat 750 Stunden pro Monat; ein dauerhaft wacher Dienst braucht höchstens 744.
 

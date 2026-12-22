@@ -46,6 +46,26 @@ export function setAccessToken(token: string | null): void {
   accessToken = token
 }
 
+/**
+ * While the session is being restored behind data from the last visit
+ * (ADR-13), requests wait here instead of failing without an access token.
+ */
+let sessionGate: { promise: Promise<void>; open: () => void } | null = null
+
+export function holdRequests(): void {
+  if (sessionGate) return
+  let open = () => {}
+  const promise = new Promise<void>((resolve) => {
+    open = resolve
+  })
+  sessionGate = { promise, open }
+}
+
+export function releaseRequests(): void {
+  sessionGate?.open()
+  sessionGate = null
+}
+
 async function toApiError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => ({}))) as { code?: string; message?: unknown }
   const message = typeof body.message === 'string' ? body.message : `Request failed (${response.status})`
@@ -87,8 +107,12 @@ export function refreshSession(): Promise<Session | null> {
   return refreshInFlight
 }
 
-/** JSON request to the API. Retries once with a fresh access token after a 401. */
+/**
+ * JSON request to the API. Waits for a session that is being restored and
+ * retries once with a fresh access token after a 401.
+ */
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  await sessionGate?.promise
   let response = await send(path, init)
   if (response.status === 401 && accessToken) {
     const session = await refreshSession()

@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Sheet } from '../components/Sheet'
 import { TextField } from '../components/TextField'
 import { AdminBadge } from '../invites/InvitePage'
+import { clearSnapshotEntries } from '../lib/snapshot'
 import { checkImageFile, prepareImage } from '../photos/prepare-image'
 import { PhotoPicker } from '../photos/PhotoPicker'
 import { ENTRIES_QUERY_KEY, entriesApi } from '../today/entries-api'
@@ -232,6 +233,7 @@ function ResetTrackerDialog({ onCancel }: { onCancel: () => void }) {
       await entriesApi.reset()
       // Every cached day, the calendar and the DAY numbers are outdated now
       queryClient.removeQueries({ queryKey: ENTRIES_QUERY_KEY })
+      clearSnapshotEntries()
       await navigate('/')
     } catch (err) {
       setError(authErrorMessage(err))
