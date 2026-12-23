@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
+import { useModal } from './use-modal'
 
 type SheetProps = {
   title: string
@@ -11,18 +12,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null
-    panelRef.current?.querySelector<HTMLElement>('input, button:not([aria-label="Schließen"])')?.focus()
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      previous?.focus()
-    }
-  }, [onClose])
+  useModal(panelRef, 'input, button:not([aria-label="Schließen"])', onClose)
 
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center">
