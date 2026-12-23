@@ -152,6 +152,23 @@ export class FriendsService {
     }
   }
 
+  /** Ends a friendship for both sides. Afterwards either person can send a new request. */
+  async remove(meId: string, username: string): Promise<void> {
+    const other = await this.prisma.user.findUnique({ where: { username: username.toLowerCase() }, select: { id: true } });
+    const pair = other && {
+      OR: [
+        { requesterId: meId, addresseeId: other.id },
+        { requesterId: other.id, addresseeId: meId },
+      ],
+    };
+    // Open or declined requests are not friendships and must not be removable (or detectable) here
+    if (!pair || !(await this.prisma.friendship.findFirst({ where: { ...pair, status: 'ACCEPTED' }, select: { id: true } }))) {
+      throw new NotFoundException({ code: 'NOT_FRIENDS', message: 'You are not friends' });
+    }
+    // Both directions, so no leftover request survives when both people asked at the same time
+    await this.prisma.friendship.deleteMany({ where: pair });
+  }
+
   /** Friends with today's count only (no values, no photos) and open requests to me. */
   async overview(meId: string): Promise<FriendsOverview> {
     const rows = await this.prisma.friendship.findMany({
