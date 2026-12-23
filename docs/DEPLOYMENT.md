@@ -76,6 +76,27 @@ Die App bringt ein Web-App-Manifest und ein Homescreen-Icon mit. In Safari die P
 
 Ändert sich das App-Icon, übernimmt iOS es nicht von selbst: Icon vom Home-Bildschirm löschen, die Seite in Safari neu laden und wieder hinzufügen. Die Daten liegen auf dem Server und bleiben erhalten.
 
+### 6. Push-Nachrichten
+
+1. Schlüssel erzeugen und in `backend/.env` eintragen (Vorlage in `.env.example`):
+
+   ```bash
+   cd backend
+   npm run push:keys        # VAPID_PUBLIC_KEY und VAPID_PRIVATE_KEY
+   openssl rand -hex 32     # CRON_SECRET
+   ```
+
+2. Render → Dienst → **Environment**: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (Adresse der App) und `CRON_SECRET` eintragen. Bei einem schon bestehenden Dienst fragt Render neue geheime Werte nicht von selbst ab.
+3. Bei cron-job.org einen zweiten Cronjob anlegen:
+   - **URL:** `https://<render-adresse>/api/push/reminders`
+   - **Zeitplan:** Minute 0 der Stunden 5–11 und 17–23, Zeitzone **Europe/Berlin** (als Crontab: `0 5-11,17-23 * * *`)
+   - **Methode:** `POST`, **Header:** `Authorization` = `Bearer <CRON_SECRET>`
+   - Benachrichtigung bei Fehlern einschalten.
+4. Prüfen: Ein Testlauf antwortet mit `200` und z. B. `{"sent":0,"failed":0}`. `401` heißt: Das Geheimnis stimmt nicht überein.
+5. In der App unter **Account → Benachrichtigungen** einschalten (pro Gerät).
+
+Das VAPID-Schlüsselpaar danach nicht mehr ändern: Bestehende Anmeldungen gelten nur für das alte, und jedes Gerät müsste sich einmal ab- und wieder anmelden.
+
 ## Laufender Betrieb
 
 - **Deploy:** Jeder Merge nach `main` deployt Backend (Render) und Frontend (Vercel) automatisch.
