@@ -172,7 +172,7 @@ function ProblemHint({ problem }: { problem: Exclude<PushSupport, 'ready'> | 'se
     denied: {
       title: 'Mitteilungen sind ausgeschaltet',
       text: isIos()
-        ? 'Erlaube sie unter Einstellungen → Mitteilungen → Habimons und komm dann hierher zurück.'
+        ? 'Erlaube sie unter Einstellungen → Mitteilungen → Vanarun und komm dann hierher zurück.'
         : 'Erlaube sie für diese Seite in den Einstellungen deines Browsers und komm dann hierher zurück.',
     },
   }[problem]

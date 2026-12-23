@@ -16,7 +16,7 @@ export function AuthLayout({ align = 'top', title, intro, children, footer, top 
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-7 pt-16 pb-10">
       {align === 'bottom' && <div className="grow" />}
       {top ?? (
-        <img src="/logo.png" alt="Habimons" width="1152" height="196" className="h-auto w-72" />
+        <img src="/logo.svg" alt="Vanarun" width="592" height="124" className="h-auto w-72" />
       )}
       <h1 className="mt-7 text-3xl font-bold tracking-tight">{title}</h1>
       <p className="mt-3 text-base text-muted">{intro}</p>
