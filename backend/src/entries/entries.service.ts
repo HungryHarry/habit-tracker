@@ -50,6 +50,11 @@ export type DayView = {
   };
 };
 
+export type PhotosView = {
+  /** Short-lived signed links; only ever sent to their owner */
+  photos: { dayNumber: number; url: string }[];
+};
+
 export type HistoryView = {
   /** First tracked day (DAY 1) and today, both `YYYY-MM-DD` in Europe/Berlin */
   firstDay: string;
@@ -58,6 +63,8 @@ export type HistoryView = {
   days: { date: string; completedCount: number }[];
   /** Days with a weight entry since DAY 1, oldest first */
   weights: { dayNumber: number; weightKg: number }[];
+  /** Daily photos since DAY 1, also from days when the habit was selected and is not any more */
+  photoCount: number;
   summary: HistorySummary;
 };
 
@@ -275,7 +282,24 @@ export class EntriesService {
     await this.storage.deletePrefix(dailyPhotoPrefix(userId));
   }
 
-  /** Calendar, counters and weights for the stats tab. */
+  /** All daily photos since DAY 1, oldest first, for the slideshow (F16). Also when the habit is deselected by now. */
+  async photos(userId: string): Promise<PhotosView> {
+    const firstDay = await this.firstDay(userId);
+    const entries = await this.prisma.dailyEntry.findMany({
+      where: { userId, date: { gte: dayToDate(firstDay), lte: dayToDate(this.today()) }, photoKey: { not: null } },
+      select: { date: true, photoKey: true },
+      orderBy: { date: 'asc' },
+    });
+    const photos = await Promise.all(
+      entries.map(async ({ date, photoKey }) => ({
+        dayNumber: dayNumber(firstDay, date.toISOString().slice(0, 10)),
+        url: await signedUrlOrNull(this.storage, photoKey),
+      })),
+    );
+    return { photos: photos.flatMap(({ dayNumber, url }) => (url ? [{ dayNumber, url }] : [])) };
+  }
+
+  /** Calendar, counters, weights and number of photos for the stats tab. */
   async history(userId: string): Promise<HistoryView> {
     const [firstDay, selections, entries] = await Promise.all([
       this.firstDay(userId),
@@ -293,7 +317,8 @@ export class EntriesService {
       entry.weightKg === null ? [] : [{ dayNumber: dayNumber(firstDay, date), weightKg: Number(entry.weightKg) }],
     );
     const counts = new Map(days.map((day) => [day.date, day.completedCount]));
-    return { firstDay, today, days, weights, summary: summarize(firstDay, today, counts) };
+    const photoCount = tracked.filter(({ entry }) => entry.photoKey !== null).length;
+    return { firstDay, today, days, weights, photoCount, summary: summarize(firstDay, today, counts) };
   }
 }
 

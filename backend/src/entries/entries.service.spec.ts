@@ -193,6 +193,16 @@ describe('EntriesService.reset', () => {
       ]);
     });
 
+    it('counts the daily photos since DAY 1', async () => {
+      const history = await historyOf([
+        row('2026-12-17', { photoKey: 'too-early' }),
+        row('2026-12-19', { photoKey: 'a' }),
+        row('2026-12-20', { pagesRead: 5 }),
+        row('2026-12-21', { photoKey: 'b' }),
+      ]);
+      expect(history.photoCount).toBe(2);
+    });
+
     it('leaves out weights from before DAY 1', async () => {
       const history = await historyOf([row('2026-12-17', { weightKg: '90' }), row('2026-12-20', { weightKg: '84' })]);
       expect(history.weights).toEqual([{ dayNumber: 3, weightKg: 84 }]);

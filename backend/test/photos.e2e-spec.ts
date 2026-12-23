@@ -114,6 +114,23 @@ describe.skipIf(!testDatabaseUrl)('Photos (e2e)', () => {
       expect(res.body.code).toBe('MISSING_FILE');
     });
 
+    it('lists all own photos since DAY 1 for the slideshow, oldest first', async () => {
+      await prisma.user.update({ where: { id: kaiId }, data: { createdAt: new Date('2026-12-20T10:00:00Z') } });
+      await uploadDaily().expect(200);
+      now = new Date('2026-12-23T12:00:00Z');
+      await uploadDaily('2026-12-23').expect(200);
+
+      const res = await http().get('/api/entries/photos').set(as(kaiToken)).expect(200);
+      expect(res.body.photos).toEqual([
+        { dayNumber: 2, url: expect.stringContaining(`users/${kaiId}/daily/2026-12-21-`) },
+        { dayNumber: 4, url: expect.stringContaining(`users/${kaiId}/daily/2026-12-23-`) },
+      ]);
+      expect((await http().get('/api/entries/history').set(as(kaiToken)).expect(200)).body.photoCount).toBe(2);
+
+      expect((await http().get('/api/entries/photos').set(as(nicoToken)).expect(200)).body).toEqual({ photos: [] });
+      await http().get('/api/entries/photos').expect(401);
+    });
+
     it('never shows the daily photo to friends', async () => {
       await uploadDaily().expect(200);
       const res = await http().get('/api/friends').set(as(nicoToken)).expect(200);
