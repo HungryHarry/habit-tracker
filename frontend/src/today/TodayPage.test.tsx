@@ -124,6 +124,49 @@ describe('TodayPage', () => {
     })
   })
 
+  describe('whole number fields', () => {
+    it.each([
+      { task: 'Lesen', label: 'Gelesene Seiten', error: 'Seitenzahl zwischen 1 und 2000', body: { pagesRead: 45 } },
+      { task: 'Sport', label: 'Dauer', error: 'Dauer zwischen 1 und 1440 Minuten', body: { sport: { type: 'Laufen', minutes: 45 } } },
+      { task: 'Stretching', label: 'Dauer', error: 'Dauer zwischen 1 und 1440 Minuten', body: { mobilityMinutes: 45 } },
+    ])('$task can be cleared, but not saved empty or as 0', async ({ task, label, error, body }) => {
+      const { fetchMock } = renderApp('/', (path) =>
+        path === '/api/entries/2026-12-21' ? { status: 200, body: partialDay } : signedIn(path, emptyDay),
+      )
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: new RegExp(`^${task}`) }))
+      const input = screen.getByLabelText(label)
+      const save = screen.getByRole('button', { name: 'Speichern' })
+
+      await user.clear(input)
+      expect(input).toHaveValue('')
+      await user.click(save)
+      expect(screen.getByRole('alert')).toHaveTextContent(error)
+
+      await user.type(input, '0')
+      await user.click(save)
+      expect(screen.getByRole('alert')).toHaveTextContent(error)
+      expect(patchCalls(fetchMock)).toHaveLength(0)
+
+      await user.clear(input)
+      await user.type(input, '45')
+      await user.click(save)
+      expect(await screen.findByText('2 von 5 erledigt')).toBeInTheDocument()
+      expect(patchCalls(fetchMock).map((call) => call.body)).toEqual([body])
+    })
+
+    it('steps up from an empty field', async () => {
+      renderApp('/', (path) => signedIn(path))
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('button', { name: /^Stretching/ }))
+      const input = screen.getByLabelText('Dauer')
+      await user.clear(input)
+      expect(screen.getByRole('button', { name: '5 Minuten weniger' })).toBeDisabled()
+      await user.click(screen.getByRole('button', { name: '5 Minuten mehr' }))
+      expect(input).toHaveValue('5')
+    })
+  })
+
   it('removes an entry', async () => {
     const { fetchMock } = renderApp('/', (path) =>
       path === '/api/entries/2026-12-21' ? { status: 200, body: emptyDay } : signedIn(path, partialDay),

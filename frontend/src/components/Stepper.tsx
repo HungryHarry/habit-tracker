@@ -1,7 +1,8 @@
 type StepperProps = {
   id: string
-  value: number
-  onChange: (value: number) => void
+  /** `null` while the field is empty */
+  value: number | null
+  onChange: (value: number | null) => void
   step: number
   min: number
   max: number
@@ -10,23 +11,27 @@ type StepperProps = {
   unitLabel: string
 }
 
-/** Input for whole numbers with − and + buttons (wireframe 4). */
+/**
+ * Input for whole numbers with − and + buttons (wireframe 4). The text can be
+ * cleared and may be below `min` while typing, so check the value before saving.
+ */
 export function Stepper({ id, value, onChange, step, min, max, unit, unitLabel }: StepperProps) {
   const clamp = (next: number) => Math.min(max, Math.max(min, next))
+  const current = value ?? 0
 
   return (
     <StepperField
       id={id}
-      text={String(value)}
+      text={value === null ? '' : String(value)}
       inputMode="numeric"
       onText={(text) => {
         const digits = text.replace(/\D/g, '')
-        onChange(digits === '' ? min : clamp(Number(digits)))
+        onChange(digits === '' ? null : Math.min(max, Number(digits)))
       }}
       unit={unit}
       stepLabel={`${step} ${unitLabel}`}
-      onLess={value > min ? () => onChange(clamp(value - step)) : null}
-      onMore={value < max ? () => onChange(clamp(value + step)) : null}
+      onLess={current > min ? () => onChange(clamp(current - step)) : null}
+      onMore={current < max ? () => onChange(clamp(current + step)) : null}
     />
   )
 }
