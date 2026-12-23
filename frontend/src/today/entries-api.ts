@@ -61,6 +61,7 @@ export const TASK_COUNT = 5
 export const ENTRIES_QUERY_KEY = ['entries']
 export const TODAY_QUERY_KEY = ['entries', 'today']
 export const HISTORY_QUERY_KEY = ['entries', 'history']
+export const PHOTOS_QUERY_KEY = ['entries', 'photos']
 export const dayQueryKey = (date: string) => ['entries', 'day', date]
 
 export type HistorySummary = { total: number; done: number; partial: number; missed: number }
@@ -78,14 +79,20 @@ export type History = {
    * by an older version of the app and while an older backend is still running.
    */
   weights?: WeightEntry[]
+  /** Number of daily photos since DAY 1. Missing in the same cases. */
+  photoCount?: number
   summary: HistorySummary
 }
+
+/** A daily photo for the slideshow; `url` is a short-lived signed link */
+export type DayPhoto = { dayNumber: number; url: string }
 
 export const SPORT_TYPES = ['Laufen', 'Radfahren', 'Krafttraining', 'Schwimmen'] as const
 
 export const entriesApi = {
   today: () => apiRequest<DayView>('/api/entries/today'),
   day: (date: string) => apiRequest<DayView>(`/api/entries/${date}`),
+  photos: () => apiRequest<{ photos: DayPhoto[] }>('/api/entries/photos'),
   history: () => apiRequest<History>('/api/entries/history'),
   update: (date: string, update: EntryUpdate) =>
     apiRequest<DayView>(`/api/entries/${date}`, { method: 'PATCH', body: JSON.stringify(update) }),
