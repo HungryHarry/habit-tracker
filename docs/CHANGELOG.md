@@ -40,6 +40,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #27 | Five Habits: unter Account genau 5 Habits auswählen und bis zu 5 eigene mit Einheit anlegen (F14, F15, ADR-15, Wireframes 13–13g) |
 | #28 | Tagesfoto-Slideshow in den Stats, auch als Video im Hochformat zum Sichern oder Teilen (F16, ADR-16, Wireframes 10d/10e) |
 | #29 | Stats je Kategorie mit aufklappbarem Diagramm, auch für eigene Habits; Gewicht im gleichen Aufbau, neues Waage-Icon, Zielscheibe für eigene Habits (F17, Wireframes 10d/10f) |
+| #30 | Neues Logo „Five Habits“ (D4: kursive 5, Blitz als I) als Favicon, Homescreen-Icon und im Login; eigenes Icon mit mehr Rand für Android |
 
 ## Ideen für später
 
