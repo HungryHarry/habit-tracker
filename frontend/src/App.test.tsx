@@ -13,7 +13,7 @@ describe('routing', () => {
   it('sends signed-out users to the login page', async () => {
     renderApp('/', (path) => anonymous(path))
     expect(await screen.findByRole('heading', { name: 'Willkommen' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Five Habits' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Habimons' })).toBeInTheDocument()
   })
 
   it('restores the session from the refresh cookie', async () => {

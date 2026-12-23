@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
     // Every push must show something, otherwise iOS withdraws the permission
   }
   event.waitUntil(
-    self.registration.showNotification(message.title ?? 'Five Habits', {
+    self.registration.showNotification(message.title ?? 'Habimons', {
       body: message.body ?? '',
       icon: '/icon-192.png',
       data: { url: message.url ?? '/' },
