@@ -156,7 +156,7 @@ describe('EntriesService.reset', () => {
       ...values,
     });
 
-    function historyOf(rows: unknown[], selections: unknown[] = []) {
+    function historyOf(rows: unknown[], selections: unknown[] = [], habits: unknown[] = []) {
       const user = {
         findUniqueOrThrow: vi.fn().mockResolvedValue({ createdAt: new Date('2026-12-18T10:00:00Z'), trackerResetAt: null }),
       };
@@ -164,6 +164,7 @@ describe('EntriesService.reset', () => {
         user,
         dailyEntry: { findMany: vi.fn().mockResolvedValue(rows) },
         habitSelection: { findMany: vi.fn().mockResolvedValue(selections) },
+        habit: { findMany: vi.fn().mockResolvedValue(habits) },
       } as unknown as PrismaService;
       return entriesService(prisma, new Date('2026-12-21T12:00:00Z')).history('u1');
     }
@@ -201,6 +202,28 @@ describe('EntriesService.reset', () => {
         row('2026-12-21', { photoKey: 'b' }),
       ]);
       expect(history.photoCount).toBe(2);
+    });
+
+    it('returns the values per habit, without weight, photo and habits that have none', async () => {
+      const history = await historyOf([
+        row('2026-12-17', { pagesRead: 99 }), // before DAY 1
+        row('2026-12-18', { pagesRead: 10, weightKg: '80', photoKey: 'a' }),
+        row('2026-12-20', { sportType: 'Laufen', sportMinutes: 30 }),
+        row('2026-12-21', { pagesRead: 5 }),
+      ]);
+      expect(history.categories).toEqual([
+        { key: 'reading', name: 'Lesen', unit: 'Seiten', own: false, values: [{ dayNumber: 1, value: 10 }, { dayNumber: 4, value: 5 }] },
+        { key: 'sport', name: 'Sport', unit: 'Minuten', own: false, values: [{ dayNumber: 3, value: 30 }] },
+      ]);
+    });
+
+    it('returns the values of own habits as numbers', async () => {
+      const history = await historyOf(
+        [row('2026-12-21', { habitValues: [{ habitId: RUN_ID, value: '5.25' }] })],
+        [{ fromDate: new Date('2026-12-21T00:00:00Z'), habits: ['reading', 'photo', 'weight', 'sport', RUN_ID] }],
+        [{ id: RUN_ID, name: 'Laufen', unit: 'km' }],
+      );
+      expect(history.categories).toEqual([{ key: RUN_ID, name: 'Laufen', unit: 'km', own: true, values: [{ dayNumber: 4, value: 5.25 }] }]);
     });
 
     it('leaves out weights from before DAY 1', async () => {

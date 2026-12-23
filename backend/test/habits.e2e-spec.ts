@@ -102,6 +102,7 @@ describe.skipIf(!testDatabaseUrl)('Five Habits (e2e)', () => {
 
     const history = await get('/api/entries/history');
     expect(history).toMatchObject({ weights: [], summary: { total: 4, done: 2, missed: 2 } });
+    expect(history.categories).toContainEqual(expect.objectContaining({ key: run, own: true, values: [{ dayNumber: 4, value: 5.25 }] }));
   });
 
   it('keeps the name and the done state of a deleted own habit in past days', async () => {

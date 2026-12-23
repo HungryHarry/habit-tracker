@@ -55,6 +55,16 @@ export type PhotosView = {
   photos: { dayNumber: number; url: string }[];
 };
 
+export type CategoryView = {
+  /** Key of a built-in habit or id of an own one */
+  key: string;
+  name: string;
+  unit: string;
+  own: boolean;
+  /** Oldest first */
+  values: { dayNumber: number; value: number }[];
+};
+
 export type HistoryView = {
   /** First tracked day (DAY 1) and today, both `YYYY-MM-DD` in Europe/Berlin */
   firstDay: string;
@@ -65,6 +75,8 @@ export type HistoryView = {
   weights: { dayNumber: number; weightKg: number }[];
   /** Daily photos since DAY 1, also from days when the habit was selected and is not any more */
   photoCount: number;
+  /** Values of the current habits with at least one entry since DAY 1, without weight and photo */
+  categories: CategoryView[];
   summary: HistorySummary;
 };
 
@@ -299,7 +311,23 @@ export class EntriesService {
     return { photos: photos.flatMap(({ dayNumber, url }) => (url ? [{ dayNumber, url }] : [])) };
   }
 
-  /** Calendar, counters, weights and number of photos for the stats tab. */
+  /** What the stats tab adds up per habit (F17). Values of deselected habits are already deleted (ADR-15). */
+  private async categories(userId: string, selection: string[], entries: { day: number; entry: EntryRow }[]): Promise<CategoryView[]> {
+    const ownKeys = selection.filter((key) => !builtInHabit(key));
+    const own = ownKeys.length === 0 ? [] : await this.prisma.habit.findMany({ where: { userId, id: { in: ownKeys } } });
+    return selection.flatMap((key): CategoryView[] => {
+      if (key === 'weight' || key === 'photo') return [];
+      const habit = builtInHabit(key) ?? own.find(({ id }) => id === key);
+      const values = entries.flatMap(({ day, entry }) => {
+        const value = habitNumber(entry, key);
+        return value === null ? [] : [{ dayNumber: day, value }];
+      });
+      if (!habit || values.length === 0) return [];
+      return [{ key, name: habit.name, unit: habit.unit, own: !builtInHabit(key), values }];
+    });
+  }
+
+  /** Calendar, counters and the values per habit for the stats tab. */
   async history(userId: string): Promise<HistoryView> {
     const [firstDay, selections, entries] = await Promise.all([
       this.firstDay(userId),
@@ -318,7 +346,28 @@ export class EntriesService {
     );
     const counts = new Map(days.map((day) => [day.date, day.completedCount]));
     const photoCount = tracked.filter(({ entry }) => entry.photoKey !== null).length;
-    return { firstDay, today, days, weights, photoCount, summary: summarize(firstDay, today, counts) };
+    const categories = await this.categories(
+      userId,
+      selectionOn(selections, today),
+      tracked.map(({ date, entry }) => ({ day: dayNumber(firstDay, date), entry })),
+    );
+    return { firstDay, today, days, weights, photoCount, categories, summary: summarize(firstDay, today, counts) };
+  }
+}
+
+/** Value of a habit that can be added up over the days. */
+function habitNumber(entry: EntryRow, key: string): number | null {
+  switch (key) {
+    case 'reading':
+      return entry.pagesRead;
+    case 'sport':
+      return entry.sportMinutes;
+    case 'mobility':
+      return entry.mobilityMinutes;
+    default: {
+      const value = entry.habitValues.find(({ habitId }) => habitId === key)?.value;
+      return value === undefined ? null : Number(value);
+    }
   }
 }
 
