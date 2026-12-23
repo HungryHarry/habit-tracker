@@ -1,4 +1,4 @@
-# Habimons
+# Vanarun
 
 A full-stack web app to build and track daily habits with friends: five fixed daily tasks (reading, photo, weight, sport, mobility), a day that locks at midnight, and a friends view with daily progress.
 

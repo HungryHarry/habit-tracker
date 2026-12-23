@@ -1,4 +1,4 @@
-# Projektbeschreibung: Habimons
+# Projektbeschreibung: Vanarun
 
 > Status: **v1.2**: MVP-Umfang abgestimmt, Freunde-Sicht und Suche nach Wireframe-Review präzisiert, Akzentfarbe Violett (2026-12-21).
 
