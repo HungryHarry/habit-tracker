@@ -64,7 +64,7 @@ export function OwnHabitSheet({ habit, pending, error, onSave, onClose }: OwnHab
           {pending ? 'Speichern …' : 'Speichern'}
         </button>
         {habit.done && (
-          <button type="button" disabled={pending} onClick={() => onSave({ habitValues: { [habit.key]: null } })} className="mt-3 h-12 rounded-[14px] text-base font-semibold text-danger disabled:opacity-60">
+          <button type="button" disabled={pending} onClick={() => onSave({ habitValues: { [habit.key]: null } })} className="mt-3 h-12 rounded-[14px] text-base font-semibold text-danger-ink disabled:opacity-60">
             Eintrag entfernen
           </button>
         )}

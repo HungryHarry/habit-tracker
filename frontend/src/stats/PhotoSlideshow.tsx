@@ -26,7 +26,7 @@ export function PhotoSlideshow({ onClose }: { onClose: () => void }) {
       {!photos && query.isError && (
         <div role="alert" className="mt-4 flex flex-col items-start gap-3">
           <p>Deine Fotos konnten nicht geladen werden.</p>
-          <button type="button" onClick={() => void query.refetch()} className="font-semibold text-accent">
+          <button type="button" onClick={() => void query.refetch()} className="font-semibold text-accent-ink">
             Erneut versuchen
           </button>
         </div>
@@ -37,7 +37,7 @@ export function PhotoSlideshow({ onClose }: { onClose: () => void }) {
   )
 }
 
-const stepButton = 'flex size-12 shrink-0 items-center justify-center rounded-xl border border-zinc-300 bg-white text-ink'
+const stepButton = 'flex size-12 shrink-0 items-center justify-center rounded-xl border border-field bg-card text-ink'
 
 function Player({ photos }: { photos: DayPhoto[] }) {
   const [index, setIndex] = useState(0)
@@ -81,7 +81,7 @@ function Player({ photos }: { photos: DayPhoto[] }) {
   return (
     <>
       {/* Fixed height, so nothing jumps between photos; everything fits on an iPhone */}
-      <div className="mt-4 flex h-[clamp(200px,calc(90dvh-360px),470px)] items-center justify-center rounded-2xl bg-zinc-100 p-3">
+      <div className="mt-4 flex h-[clamp(200px,calc(90dvh-360px),470px)] items-center justify-center rounded-2xl bg-hair p-3">
         {link ? (
           // Stored photos already carry frame and label
           <img src={link} alt={`Tagesfoto von Day ${photos[index].dayNumber}`} className="block max-h-full max-w-full" />
@@ -89,7 +89,7 @@ function Player({ photos }: { photos: DayPhoto[] }) {
           <p className="text-sm text-muted">{link === null ? 'Dieses Foto konnte nicht geladen werden.' : 'Foto wird geladen …'}</p>
         )}
       </div>
-      <div aria-hidden="true" className="mt-4 h-1.5 overflow-hidden rounded-full bg-line">
+      <div aria-hidden="true" className="mt-4 h-1.5 overflow-hidden rounded-full bg-fill">
         <div
           data-testid="slide-progress"
           className="h-1.5 rounded-full bg-accent motion-reduce:transition-none!"
@@ -178,7 +178,7 @@ function VideoButton({ photos }: { photos: DayPhoto[] }) {
         type="button"
         disabled={creating}
         onClick={() => void (video.step === 'ready' ? save(video.file) : create())}
-        className="mt-3 flex h-12 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold text-ink tabular-nums disabled:text-muted"
+        className="mt-3 flex h-12 items-center justify-center gap-2 rounded-xl border border-field bg-card text-[15px] font-semibold text-ink tabular-nums disabled:text-muted"
       >
         <Icon size={18} path={downloaded ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 4v11M7 10.5l5 5 5-5M5 20h14'} />
         {creating

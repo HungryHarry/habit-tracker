@@ -16,6 +16,8 @@ export type AuthContextValue = AuthState & {
   deleteAccount: (password: string) => Promise<void>
   /** Uploads (file) or removes (null) the profile picture. */
   setAvatar: (file: Blob | null) => Promise<void>
+  /** Shows the look at once and saves it for the account; goes back when that fails. */
+  setDarkMode: (darkMode: boolean) => Promise<void>
   /** Tries to restore the session again (after 'offline'). */
   retry: () => void
 }

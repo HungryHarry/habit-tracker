@@ -64,7 +64,7 @@ export function HabitsPage() {
 
   return (
     <main className="px-5 pt-4 pb-28">
-      <Link to="/account" className="-ml-2 inline-flex h-11 items-center gap-1 px-2 text-[15px] font-semibold text-accent">
+      <Link to="/account" className="-ml-2 inline-flex h-11 items-center gap-1 px-2 text-[15px] font-semibold text-accent-ink">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" />
         </svg>
@@ -79,9 +79,9 @@ export function HabitsPage() {
         </p>
       )}
       {query.isError && !query.data && (
-        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-white p-4">
+        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-card p-4">
           <p>Deine Habits konnten nicht geladen werden.</p>
-          <button type="button" onClick={() => void query.refetch()} className="font-semibold text-accent">
+          <button type="button" onClick={() => void query.refetch()} className="font-semibold text-accent-ink">
             Erneut versuchen
           </button>
         </div>
@@ -91,11 +91,11 @@ export function HabitsPage() {
         <>
           <div className="mx-1 mt-5 mb-2.5 flex items-baseline justify-between">
             <h2 className="text-sm font-semibold text-muted">Deine Habits</h2>
-            <span className={`text-[13px] font-semibold ${ticked.length === TASK_COUNT ? 'text-accent' : 'text-muted'}`}>
+            <span className={`text-[13px] font-semibold ${ticked.length === TASK_COUNT ? 'text-accent-ink' : 'text-muted'}`}>
               {ticked.length} von {TASK_COUNT} ausgewählt
             </span>
           </div>
-          <div className="flex flex-col rounded-2xl border border-line bg-white px-4">
+          <div className="flex flex-col rounded-2xl border border-line bg-card px-4">
             <ul>
               {habits.map((habit) => (
                 <HabitRow
@@ -111,7 +111,7 @@ export function HabitsPage() {
               type="button"
               disabled={ownFull}
               onClick={() => open({ kind: 'add' })}
-              className="flex h-14 items-center gap-3.5 text-left text-[15px] font-semibold text-accent disabled:text-zinc-400"
+              className="flex h-14 items-center gap-3.5 text-left text-[15px] font-semibold text-accent-ink disabled:text-zinc-400"
             >
               <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-[7px] border-2 border-dashed border-current">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
@@ -175,7 +175,7 @@ export function HabitsPage() {
 
 function HabitRow({ habit, ticked, onToggle, onMenu }: { habit: Habit; ticked: boolean; onToggle: () => void; onMenu: () => void }) {
   return (
-    <li className="flex items-center border-b border-zinc-100">
+    <li className="flex items-center border-b border-hair">
       <button
         type="button"
         role="checkbox"
@@ -186,7 +186,7 @@ function HabitRow({ habit, ticked, onToggle, onMenu }: { habit: Habit; ticked: b
       >
         <span
           aria-hidden="true"
-          className={`flex size-6 shrink-0 items-center justify-center rounded-[7px] ${ticked ? 'bg-accent' : 'border-2 border-zinc-400 bg-white'}`}
+          className={`flex size-6 shrink-0 items-center justify-center rounded-[7px] ${ticked ? 'bg-accent' : 'border-2 border-zinc-400 bg-card'}`}
         >
           {ticked && (
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
@@ -222,7 +222,7 @@ function ApplyBar({ count, changed, onApply }: { count: number; changed: boolean
   return (
     <div className="fixed inset-x-0 bottom-[calc(68px+max(8px,env(safe-area-inset-bottom)-12px))] border-t border-line bg-ground">
       <div className="mx-auto flex max-w-md flex-col gap-2 px-5 pt-2.5 pb-3">
-        <p id="apply-hint" role="status" className={`flex items-center gap-1.5 text-[13px] leading-[18px] font-medium ${hint ? '' : 'hidden'} ${wrongCount ? 'text-danger' : 'text-muted'}`}>
+        <p id="apply-hint" role="status" className={`flex items-center gap-1.5 text-[13px] leading-[18px] font-medium ${hint ? '' : 'hidden'} ${wrongCount ? 'text-danger-ink' : 'text-muted'}`}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7.5v5.5" />
@@ -235,7 +235,7 @@ function ApplyBar({ count, changed, onApply }: { count: number; changed: boolean
           disabled={hint !== null}
           aria-describedby="apply-hint"
           onClick={onApply}
-          className="h-13 rounded-[14px] bg-accent text-base font-semibold text-white hover:bg-accent-hover disabled:bg-line disabled:text-zinc-500"
+          className="h-13 rounded-[14px] bg-accent text-base font-semibold text-white hover:bg-accent-hover disabled:bg-fill disabled:text-subtle"
         >
           Auswahl übernehmen
         </button>
@@ -261,7 +261,7 @@ function ChangeWarning({ removed, pending, error, onConfirm, onCancel }: ChangeW
       title="Habits wirklich ändern?"
       icon={
         lost.length > 0 && (
-          <div aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-red-100 text-danger">
+          <div aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-danger-soft text-danger-ink">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 4l9 16H3z" />
               <path d="M12 10v4" />
@@ -297,7 +297,7 @@ function ChangeWarning({ removed, pending, error, onConfirm, onCancel }: ChangeW
       >
         {pending ? 'Wird geändert …' : lost.length > 0 ? 'Ändern und Statistiken löschen' : 'Habits ändern'}
       </button>
-      <button type="button" data-cancel onClick={onCancel} className="h-12 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold">
+      <button type="button" data-cancel onClick={onCancel} className="h-12 rounded-xl border border-field bg-card text-[15px] font-semibold">
         Abbrechen
       </button>
     </ConfirmDialog>

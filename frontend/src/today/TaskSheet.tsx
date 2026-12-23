@@ -89,7 +89,7 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
   }
 
   const chipClass = (active: boolean) =>
-    `h-10 rounded-full border px-4 text-[15px] font-medium ${active ? 'border-ink bg-ink text-white' : 'border-zinc-300 bg-white text-ink'}`
+    `h-10 rounded-full border px-4 text-[15px] font-medium ${active ? 'border-ink bg-ink text-ground' : 'border-field bg-card text-ink'}`
 
   return (
     <Sheet title={task.title} onClose={onClose}>
@@ -126,7 +126,7 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
               value={weight}
               onChange={(event) => setWeight(event.target.value)}
               placeholder="z. B. 78,4"
-              className="h-12 rounded-xl border border-zinc-300 px-3.5 text-xl font-semibold outline-none focus:outline-2 focus:outline-accent"
+              className="h-12 rounded-xl border border-field px-3.5 text-xl font-semibold outline-none focus:outline-2 focus:outline-accent-ink"
             />
           </label>
         )}
@@ -150,7 +150,7 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
                   maxLength={50}
                   onChange={(event) => setOtherSport(event.target.value)}
                   placeholder="z. B. Yoga"
-                  className="h-12 rounded-xl border border-zinc-300 px-3.5 text-base font-normal outline-none focus:outline-2 focus:outline-accent"
+                  className="h-12 rounded-xl border border-field px-3.5 text-base font-normal outline-none focus:outline-2 focus:outline-accent-ink"
                 />
               </label>
             )}
@@ -175,7 +175,7 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
           {pending ? 'Speichern …' : 'Speichern'}
         </button>
         {hasValue && (
-          <button type="button" disabled={pending} onClick={() => onSave(clearUpdate())} className="mt-3 h-12 rounded-[14px] text-base font-semibold text-danger disabled:opacity-60">
+          <button type="button" disabled={pending} onClick={() => onSave(clearUpdate())} className="mt-3 h-12 rounded-[14px] text-base font-semibold text-danger-ink disabled:opacity-60">
             Eintrag entfernen
           </button>
         )}

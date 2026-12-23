@@ -4,15 +4,61 @@
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --color-ground: #fafaf9;
+  --color-card: #ffffff;
   --color-ink: #18181b;
+  --color-ink-soft: #3f3f46;
   --color-muted: #52525b;
+  --color-subtle: #71717a;
   --color-line: #e4e4e7;
+  --color-hair: #f4f4f5;
+  --color-field: #d4d4d8;
+  --color-fill: #e4e4e7;
+  /* Accent and danger are surfaces with white text; the "-ink" colors are for text, icons and outlines */
   --color-accent: #9400d3;
   --color-accent-hover: #7600a8;
+  --color-accent-ink: #9400d3;
+  --color-accent-ink-hover: #7600a8;
   --color-accent-dark: #6b0099;
   --color-accent-soft: #f5eafc;
   --color-accent-light: #d8b4f0;
   --color-danger: #b91c1c;
+  --color-danger-ink: #b91c1c;
+  --color-danger-line: #fca5a5;
+  --color-danger-soft: #fef2f2;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Dark mode (wireframe 11b); set by src/theme/theme.ts */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ground: #121214;
+  --color-card: #1d1d20;
+  --color-ink: #fafaf9;
+  --color-ink-soft: #d4d4d8;
+  --color-muted: #b4b4bd;
+  --color-subtle: #a1a1aa;
+  --color-line: #323237;
+  --color-hair: #2a2a2e;
+  --color-field: #4a4a52;
+  --color-fill: #3a3a40;
+  --color-accent-ink: #d08cf2;
+  --color-accent-ink-hover: #e3b5fa;
+  --color-accent-dark: #e3b5fa;
+  --color-accent-soft: #3b1c4d;
+  --color-accent-light: #5b2c78;
+  --color-danger-ink: #fca5a5;
+  --color-danger-line: #8f3a3a;
+  --color-danger-soft: #3a1a1c;
+}
+
+/* The ink blot (src/theme/ink-wipe.ts) replaces the browser's cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 body {

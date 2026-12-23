@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { authErrorMessage } from '../auth/error-messages'
 import { FormError } from '../components/AuthLayout'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { SwitchTrack } from '../components/SwitchTrack'
 import { pushApi, type DeviceView, type HourRange, type PushSettings } from './push-api'
 import { askPermission, currentSubscription, isIos, pushSupport, subscribe, type PushSupport } from './push-device'
 
@@ -75,9 +76,9 @@ export function NotificationsPage() {
         </p>
       )}
       {query.isError && !view && (
-        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-white p-4">
+        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-card p-4">
           <p>Deine Einstellungen konnten nicht geladen werden.</p>
-          <button type="button" onClick={() => void query.refetch()} className="font-semibold text-accent">
+          <button type="button" onClick={() => void query.refetch()} className="font-semibold text-accent-ink">
             Erneut versuchen
           </button>
         </div>
@@ -88,7 +89,7 @@ export function NotificationsPage() {
           {problem && <ProblemHint problem={problem} />}
           {save.isError && !editing && <FormError message={authErrorMessage(save.error)} />}
           {ITEMS.map(({ key, label, hint, hourKey }) => (
-            <div key={key} className="rounded-2xl border border-line bg-white px-4">
+            <div key={key} className="rounded-2xl border border-line bg-card px-4">
               <button
                 type="button"
                 role="switch"
@@ -105,10 +106,10 @@ export function NotificationsPage() {
                     {hint}
                   </span>
                 </span>
-                <Track on={settings[key]} locked={!!problem && !settings[key]} />
+                <SwitchTrack on={settings[key]} locked={!!problem && !settings[key]} />
               </button>
               {hourKey && settings[key] && (
-                <div className="flex items-center gap-2 border-t border-zinc-100 py-3">
+                <div className="flex items-center gap-2 border-t border-hair py-3">
                   <span className="grow text-[15px] font-medium">Uhrzeit</span>
                   <span className="text-lg font-semibold tabular-nums">{formatHour(settings[hourKey])}</span>
                   <button
@@ -119,7 +120,7 @@ export function NotificationsPage() {
                       save.reset()
                       setEditing(key)
                     }}
-                    className="-mr-3 flex size-11 items-center justify-center rounded-xl text-accent disabled:opacity-40"
+                    className="-mr-3 flex size-11 items-center justify-center rounded-xl text-accent-ink disabled:opacity-40"
                   >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z" />
@@ -145,17 +146,6 @@ export function NotificationsPage() {
         />
       )}
     </main>
-  )
-}
-
-function Track({ on, locked }: { on: boolean; locked: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex h-7 w-12 shrink-0 rounded-full p-[3px] transition-colors ${on ? 'bg-accent' : locked ? 'bg-zinc-300' : 'bg-zinc-500'}`}
-    >
-      <span className={`size-[22px] rounded-full bg-white transition-transform motion-reduce:transition-none ${on ? 'translate-x-5' : ''}`} />
-    </span>
   )
 }
 
@@ -196,7 +186,7 @@ type TimeDialogProps = {
 
 function TimeDialog({ title, hour, range, pending, error, onSave, onCancel }: TimeDialogProps) {
   const [draft, setDraft] = useState(hour)
-  const step = 'size-12 shrink-0 rounded-xl border border-zinc-300 bg-white text-[22px] disabled:opacity-40'
+  const step = 'size-12 shrink-0 rounded-xl border border-field bg-card text-[22px] disabled:opacity-40'
   return (
     <ConfirmDialog title={title} description="Wann möchtest du erinnert werden?" onCancel={onCancel}>
       <FormError message={error} />
@@ -219,7 +209,7 @@ function TimeDialog({ title, hour, range, pending, error, onSave, onCancel }: Ti
       >
         {pending ? 'Wird gespeichert …' : 'Uhrzeit übernehmen'}
       </button>
-      <button type="button" onClick={onCancel} className="h-12 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold">
+      <button type="button" onClick={onCancel} className="h-12 rounded-xl border border-field bg-card text-[15px] font-semibold">
         Abbrechen
       </button>
     </ConfirmDialog>

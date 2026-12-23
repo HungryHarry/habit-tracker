@@ -80,9 +80,9 @@ export function TodayPage() {
       )}
 
       {today.isError && (
-        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-white p-4">
+        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-card p-4">
           <p>Deine Aufgaben konnten nicht geladen werden.</p>
-          <button type="button" onClick={() => void today.refetch()} className="font-semibold text-accent">
+          <button type="button" onClick={() => void today.refetch()} className="font-semibold text-accent-ink">
             Erneut versuchen
           </button>
         </div>
@@ -101,10 +101,10 @@ export function TodayPage() {
                     type="button"
                     onClick={() => open(task)}
                     aria-label={`${task.title}: ${done ? `${value}, erledigt` : 'offen'}`}
-                    className="flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border border-line bg-white px-3.5 py-3 text-left"
+                    className="flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border border-line bg-card px-3.5 py-3 text-left"
                   >
                     <span
-                      className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${done ? 'bg-accent-soft text-accent' : 'bg-zinc-100 text-zinc-700'}`}
+                      className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${done ? 'bg-accent-soft text-accent-ink' : 'bg-hair text-ink-soft'}`}
                     >
                       {task.icon}
                     </span>
@@ -170,7 +170,7 @@ export function TodayPage() {
 
 export function Progress({ completed, editable = true }: { completed: number; editable?: boolean }) {
   return (
-    <section aria-label="Fortschritt" className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+    <section aria-label="Fortschritt" className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-card p-4">
       <div className="flex items-baseline justify-between">
         <span className="text-[15px] font-semibold">
           {completed} von {TASK_COUNT} erledigt
@@ -179,7 +179,7 @@ export function Progress({ completed, editable = true }: { completed: number; ed
       </div>
       <div aria-hidden="true" className="grid grid-cols-5 gap-1.5">
         {Array.from({ length: TASK_COUNT }, (_, i) => (
-          <div key={i} className={`h-1.5 rounded-full ${i < completed ? 'bg-accent' : 'bg-line'}`} />
+          <div key={i} className={`h-1.5 rounded-full ${i < completed ? 'bg-accent' : 'bg-fill'}`} />
         ))}
       </div>
     </section>

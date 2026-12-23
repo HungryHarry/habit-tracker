@@ -35,7 +35,7 @@ export function LoginPage() {
       footer={
         <>
           Neu hier?{' '}
-          <Link to="/register" className="font-semibold text-accent hover:text-accent-hover">
+          <Link to="/register" className="font-semibold text-accent-ink hover:text-accent-ink-hover">
             Mit Einladungscode registrieren
           </Link>
         </>

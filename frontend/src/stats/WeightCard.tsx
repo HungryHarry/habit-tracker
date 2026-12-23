@@ -57,9 +57,9 @@ export function WeightCard({ weights, own }: Props) {
             : `${own?.name ?? 'Gewicht'} ${formatKg(current.weightKg)} an Day ${current.dayNumber}`
         }
       />
-      <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-zinc-100 pt-3">
+      <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-hair pt-3">
         {hasChange && <Value label={`Day ${first.dayNumber}`} weight={first} />}
-        <Value label={`Aktuell · Day ${current.dayNumber}`} weight={current} className={hasChange ? 'border-l border-zinc-100 pl-3' : ''} />
+        <Value label={`Aktuell · Day ${current.dayNumber}`} weight={current} className={hasChange ? 'border-l border-hair pl-3' : ''} />
       </div>
     </CategoryCard>
   )

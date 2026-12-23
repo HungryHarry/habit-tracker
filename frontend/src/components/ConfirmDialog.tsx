@@ -26,7 +26,7 @@ export function ConfirmDialog({ title, description, icon, onCancel, children }: 
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? textId : undefined}
-        className="flex w-full max-w-sm flex-col gap-3 rounded-[20px] bg-white p-6"
+        className="flex w-full max-w-sm flex-col gap-3 rounded-[20px] bg-card p-6"
       >
         {icon}
         <h2 id={titleId} className="text-xl font-bold">
