@@ -68,6 +68,15 @@ export type HistorySummary = { total: number; done: number; partial: number; mis
 
 export type WeightEntry = { dayNumber: number; weightKg: number }
 
+/** Values of one habit since DAY 1, oldest first */
+export type Category = {
+  key: string
+  name: string
+  unit: string
+  own: boolean
+  values: { dayNumber: number; value: number }[]
+}
+
 export type History = {
   /** DAY 1 and today, both YYYY-MM-DD */
   firstDay: string
@@ -81,6 +90,8 @@ export type History = {
   weights?: WeightEntry[]
   /** Number of daily photos since DAY 1. Missing in the same cases. */
   photoCount?: number
+  /** Current habits with at least one value, without weight and photo. Missing in the same cases. */
+  categories?: Category[]
   summary: HistorySummary
 }
 
