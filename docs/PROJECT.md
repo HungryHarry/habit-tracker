@@ -48,6 +48,7 @@ Diese 5 sind für alle voreingestellt. Seit F14/F15 lassen sie sich gegen eigene
 | F13 | Freund entfernen | Symbol neben jeder Person in der Freundesliste; nach Bestätigung endet die Freundschaft für beide Seiten, und beide verschwinden aus der Liste der anderen Person. Wer wieder befreundet sein will, fragt neu an |
 | F14 | Five Habits auswählen | Account → „Five Habits“: genau 5 Habits auswählen, aus den 5 eingebauten und den eigenen. Die neue Auswahl gilt sofort ab heute. Eine Warnung nennt vorher die abgewählten Habits, denn deren Werte werden endgültig gelöscht, auch der Eintrag von heute. Vergangene Tage bleiben im Kalender so geschafft, wie sie waren, und zeigen dort „erledigt“ ohne Wert. Tagesfotos bleiben erhalten |
 | F15 | Eigene Habits | Bis zu 5 eigene Habits mit Name und Einheit (Minuten, kg, Stück, km, Schritte oder benutzerdefiniert). Löschen geht nur, solange das Habit nicht ausgewählt ist. Eigene Habits zählen im Kalender und für Freund:innen wie alle anderen; eine eigene Auswertung in den Stats gibt es noch nicht |
+| F16 | Tagesfoto-Slideshow | Stats → Karte „Tagesfoto“ mit der Anzahl der Fotos seit DAY 1; ohne Foto keine Karte. Antippen spielt alle Fotos nacheinander ab, 0,5 Sekunden pro Bild, mit Pause, Vor und Zurück. „Video herunterladen“ erstellt daraus ein MP4 im Hochformat 9:16, auf dem Handy zum Sichern oder Teilen. Fotos werden nie zugeschnitten. Fotos bleiben auch dabei, wenn das Habit „Tagesfoto“ inzwischen abgewählt ist |
 
 ## Später (nach dem MVP)
 Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Tracker: Ideen und offene User Stories](https://claude.ai/artifact/MCmi4f2ncXJMECK74PQb3N) (nicht öffentlich). Beschlossene Features kommen von dort in dieses Dokument, gebaute ins [Changelog](CHANGELOG.md).
@@ -76,6 +77,7 @@ Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Track
 - **US21:** Als Nutzer:in möchte ich Freund:innen wieder entfernen, damit wir unseren Fortschritt gegenseitig nicht mehr sehen.
 - **US22:** Als Nutzer:in möchte ich aus mehreren Habits meine 5 auswählen, die ich jeden Tag absolvieren möchte.
 - **US23:** Als Nutzer:in möchte ich eigene Habits mit passender Einheit anlegen und wieder löschen.
+- **US24:** Als Nutzer:in möchte ich meine Tagesfotos nacheinander ansehen und als Video sichern oder teilen, um meinen Fortschritt zu sehen.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
@@ -89,7 +91,7 @@ Stand der Wireframes: helle Flächen, dunkle Schrift, eine Akzentfarbe **Violett
 4. ~~Registrierung~~ → entschieden: nur mit Einladungscode.
 5. ~~Nachtragen und Korrigieren~~ → entschieden: nur am selben Tag; ab Mitternacht gesperrt.
 6. ~~Streak und Verlauf~~ → entschieden: Streak nicht im MVP; Verlauf (vergangene Tage, Kalender) kam nach dem MVP als F10/F11.
-7. ~~Foto-Sichtbarkeit~~ → entschieden: Fotos sieht nur die Person selbst (Slideshow kommt später).
+7. ~~Foto-Sichtbarkeit~~ → entschieden: Fotos sieht nur die Person selbst (auch in der Slideshow, F16).
 8. ~~Einladungscodes~~ → entschieden: erzeugt nur der Admin. Annahme: jeder Code gilt einmal.
 9. ~~Was sehen Freund:innen?~~ → entschieden: nur die Anzahl erledigter Aufgaben; keine Kategorien, keine Werte, keine Fotos. Detailansicht per Klick kommt später.
 10. ~~Verbinden~~ → entschieden: über einen eindeutigen Nutzernamen, der bei der Registrierung gewählt wird.
