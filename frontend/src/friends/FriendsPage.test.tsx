@@ -55,6 +55,72 @@ describe('FriendsPage', () => {
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/api/friends/requests/req-1/accept'))).toBe(true)
   })
 
+  it('asks first and then removes a friend', async () => {
+    let removed = false
+    const { fetchMock } = renderApp('/friends', (path, init) => {
+      if (path === '/api/friends/tom' && init.method === 'DELETE') {
+        removed = true
+        return { status: 204 }
+      }
+      if (path === '/api/friends') {
+        return { status: 200, body: removed ? { ...overview, friends: overview.friends.slice(0, 1) } : overview }
+      }
+      return signedIn(path)
+    })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: '@tom als Freund entfernen' }))
+    const dialog = screen.getByRole('alertdialog', { name: '@tom entfernen?' })
+    expect(dialog).toHaveAccessibleDescription(/verschwindest auch aus der Freundesliste von @tom/)
+    expect(within(dialog).getByRole('button', { name: 'Abbrechen' })).toHaveFocus()
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
+
+    await user.click(within(dialog).getByRole('button', { name: 'Freund entfernen' }))
+    expect(await screen.findByText('@tom wurde entfernt')).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.queryByText('@tom')).not.toBeInTheDocument()
+    expect(screen.getByText('@lena')).toBeInTheDocument()
+  })
+
+  it('keeps the friend when cancelled', async () => {
+    const { fetchMock } = renderApp('/friends', (path) => (path === '/api/friends' ? { status: 200, body: overview } : signedIn(path)))
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: '@tom als Freund entfernen' }))
+    await user.click(screen.getByRole('button', { name: 'Abbrechen' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByText('@tom')).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
+  })
+
+  it('stays open with a message when removing fails', async () => {
+    renderApp('/friends', (path) => {
+      if (path === '/api/friends/tom') return { status: 500 }
+      return path === '/api/friends' ? { status: 200, body: overview } : signedIn(path)
+    })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: '@tom als Freund entfernen' }))
+    await user.click(screen.getByRole('button', { name: 'Freund entfernen' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Das hat nicht geklappt')
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+  })
+
+  it('treats a friendship the other person already ended as removed', async () => {
+    renderApp('/friends', (path) => {
+      if (path === '/api/friends/tom') return { status: 404, body: { code: 'NOT_FRIENDS' } }
+      return path === '/api/friends' ? { status: 200, body: overview } : signedIn(path)
+    })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: '@tom als Freund entfernen' }))
+    await user.click(screen.getByRole('button', { name: 'Freund entfernen' }))
+
+    expect(await screen.findByText('@tom wurde entfernt')).toBeInTheDocument()
+  })
+
   it('needs at least 3 characters before searching', async () => {
     const { fetchMock } = renderApp('/friends', (path) => (path === '/api/friends' ? { status: 200, body: overview } : signedIn(path)))
     const user = userEvent.setup()

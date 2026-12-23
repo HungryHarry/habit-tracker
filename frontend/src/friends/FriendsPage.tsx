@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useCallback, useState, type FormEvent } from 'react'
 import { Avatar } from '../components/Avatar'
 import { FormError } from '../components/AuthLayout'
-import { FRIENDS_QUERY_KEY, friendsApi, MIN_SEARCH_LENGTH, type Relation, type SearchResult } from './friends-api'
+import { Toast } from '../components/Toast'
+import { FRIENDS_QUERY_KEY, friendsApi, MIN_SEARCH_LENGTH, type Friend, type Relation, type SearchResult } from './friends-api'
+import { RemoveFriendSheet } from './RemoveFriendSheet'
 
-/** Friends tab (wireframes 6 and 7): search, requests and today's progress. */
+/** Friends tab (wireframes 8, 8b and 9): search, requests, today's progress and removing friends. */
 export function FriendsPage() {
   const [term, setTerm] = useState('')
   const [query, setQuery] = useState('')
@@ -149,6 +151,10 @@ function RequestButton({ result, pending, onRequest }: { result: SearchResult; p
 
 function FriendsOverviewSection() {
   const queryClient = useQueryClient()
+  const [removing, setRemoving] = useState<Friend | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const hideToast = useCallback(() => setToast(null), [])
+  const cancelRemove = useCallback(() => setRemoving(null), [])
   const overview = useQuery({ queryKey: FRIENDS_QUERY_KEY, queryFn: friendsApi.overview })
 
   const respond = useMutation({
@@ -225,6 +231,21 @@ function FriendsOverviewSection() {
                 <span className={`text-[15px] font-semibold ${friend.done ? 'text-accent' : 'text-muted'}`}>
                   {friend.done ? 'geschafft' : `${friend.completedCount}/5`}
                 </span>
+                <button
+                  type="button"
+                  aria-label={`@${friend.username} als Freund entfernen`}
+                  onClick={() => {
+                    setToast(null)
+                    setRemoving(friend)
+                  }}
+                  className="-my-2 -mr-2.5 -ml-1 flex size-11 shrink-0 items-center justify-center text-zinc-500"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="8" r="3.2" />
+                    <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+                    <path d="M16 11h5" />
+                  </svg>
+                </button>
               </li>
             ))}
           </ul>
@@ -233,6 +254,18 @@ function FriendsOverviewSection() {
           Freunde sehen nur, wie viele Aufgaben du erledigt hast. Werte und Fotos bleiben privat.
         </p>
       </section>
+
+      <Toast message={toast} onHide={hideToast} />
+      {removing && (
+        <RemoveFriendSheet
+          friend={removing}
+          onCancel={cancelRemove}
+          onRemoved={(username) => {
+            setRemoving(null)
+            setToast(`@${username} wurde entfernt`)
+          }}
+        />
+      )}
     </>
   )
 }

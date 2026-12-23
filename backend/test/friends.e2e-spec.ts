@@ -120,6 +120,51 @@ describe.skipIf(!testDatabaseUrl)('Friends (e2e)', () => {
     });
   });
 
+  describe('remove', () => {
+    it('ends the friendship for both sides, whoever sent the request', async () => {
+      await befriend('kai', 'nico');
+      await befriend('lena', 'kai');
+      await http().delete('/api/friends/nico').set(as('kai')).expect(204);
+      await http().delete('/api/friends/lena').set(as('kai')).expect(204);
+
+      for (const name of ['kai', 'nico', 'lena']) {
+        const res = await http().get('/api/friends').set(as(name)).expect(200);
+        expect(res.body).toEqual({ friends: [], incoming: [] });
+      }
+      const search = await http().get('/api/users/search').query({ q: 'kai' }).set(as('nico')).expect(200);
+      expect(search.body.exact.relation).toBe('none');
+    });
+
+    it('leaves other friendships alone and allows a new request', async () => {
+      await befriend('kai', 'nico');
+      await befriend('kai', 'lena');
+      await befriend('nico', 'lena');
+      await http().delete('/api/friends/nico').set(as('kai')).expect(204);
+
+      const kaiView = await http().get('/api/friends').set(as('kai')).expect(200);
+      expect(kaiView.body.friends.map((f: { username: string }) => f.username)).toEqual(['lena']);
+      const nicoView = await http().get('/api/friends').set(as('nico')).expect(200);
+      expect(nicoView.body.friends.map((f: { username: string }) => f.username)).toEqual(['lena']);
+
+      const again = await http().post('/api/friends/requests').set(as('nico')).send({ username: 'kai' }).expect(201);
+      expect(again.body).toEqual({ relation: 'requested' });
+    });
+
+    it('rejects strangers and does not touch open requests', async () => {
+      await http().post('/api/friends/requests').set(as('nico')).send({ username: 'kai' }).expect(201);
+      const res = await http().delete('/api/friends/nico').set(as('kai')).expect(404);
+      expect(res.body.code).toBe('NOT_FRIENDS');
+      await http().delete('/api/friends/nobody').set(as('kai')).expect(404);
+
+      const kaiView = await http().get('/api/friends').set(as('kai')).expect(200);
+      expect(kaiView.body.incoming).toHaveLength(1);
+    });
+
+    it('requires sign-in', async () => {
+      await http().delete('/api/friends/nico').expect(401);
+    });
+  });
+
   describe('overview', () => {
     it('shows only how many tasks friends finished today', async () => {
       await befriend('kai', 'nico');

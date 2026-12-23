@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
+import { useModal } from './use-modal'
 
 type ConfirmDialogProps = {
   title: string
@@ -13,18 +14,7 @@ export function ConfirmDialog({ title, description, onCancel, children }: Confir
   const textId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null
-    panelRef.current?.querySelector<HTMLElement>('input, button')?.focus()
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      previous?.focus()
-    }
-  }, [onCancel])
+  useModal(panelRef, 'input, button', onCancel)
 
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-zinc-900/45 p-6">

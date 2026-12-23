@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -20,6 +20,13 @@ export class FriendsController {
   @Get('friends')
   overview(@CurrentUser() user: AuthUser): Promise<FriendsOverview> {
     return this.friends.overview(user.id);
+  }
+
+  /** Ends a friendship for both sides. */
+  @Delete('friends/:username')
+  @HttpCode(204)
+  remove(@CurrentUser() user: AuthUser, @Param('username') username: string): Promise<void> {
+    return this.friends.remove(user.id, username);
   }
 
   @Post('friends/requests')
