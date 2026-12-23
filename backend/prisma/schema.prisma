@@ -33,14 +33,15 @@ model User {
   /// Last tracker reset (F12); DAY 1 is this day, or the day of registration when null
   trackerResetAt DateTime? @map("tracker_reset_at")
 
-  entries          DailyEntry[]
-  habits           Habit[]
-  habitSelections  HabitSelection[]
-  createdInvites   InviteCode[]   @relation("CreatedInvites")
-  usedInvite       InviteCode?    @relation("UsedInvite")
-  sentRequests     Friendship[]   @relation("Requester")
-  receivedRequests Friendship[]   @relation("Addressee")
-  refreshTokens    RefreshToken[]
+  entries           DailyEntry[]
+  habits            Habit[]
+  habitSelections   HabitSelection[]
+  createdInvites    InviteCode[]       @relation("CreatedInvites")
+  usedInvite        InviteCode?        @relation("UsedInvite")
+  sentRequests      Friendship[]       @relation("Requester")
+  receivedRequests  Friendship[]       @relation("Addressee")
+  refreshTokens     RefreshToken[]
+  pushSubscriptions PushSubscription[]
 
   @@map("users")
 }
@@ -158,4 +159,30 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+/// One row per device that receives push messages, with the settings of that device (ADR-17)
+model PushSubscription {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  /// Address of this device at the push service of its browser
+  endpoint       String    @unique
+  /// Keys the messages are encrypted with, so only the device can read them
+  p256dh         String
+  auth           String
+  wakeup         Boolean   @default(false)
+  /// Full hour in Europe/Berlin
+  wakeupHour     Int       @map("wakeup_hour")
+  evening        Boolean   @default(false)
+  eveningHour    Int       @map("evening_hour")
+  friendRequests Boolean   @default(false) @map("friend_requests")
+  /// Last day a reminder was sent, so nobody gets it twice
+  wakeupSentOn   DateTime? @map("wakeup_sent_on") @db.Date
+  eveningSentOn  DateTime? @map("evening_sent_on") @db.Date
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }

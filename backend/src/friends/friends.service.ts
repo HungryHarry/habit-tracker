@@ -5,6 +5,7 @@ import { TASK_COUNT } from '../entries/history.js';
 import type { Friendship } from '../generated/prisma/client.js';
 import { countCompleted, selectionOn } from '../habits/catalog.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PushService } from '../push/push.service.js';
 import { signedUrlOrNull } from '../storage/photo-keys.js';
 import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
 
@@ -67,6 +68,7 @@ export class FriendsService {
     private readonly prisma: PrismaService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
+    private readonly push: PushService,
   ) {}
 
   private avatarUrl(key: string | null): Promise<string | null> {
@@ -131,6 +133,7 @@ export class FriendsService {
       // Pending stays pending; a declined request is quietly sent again
       if (mine.status === 'DECLINED') {
         await this.prisma.friendship.update({ where: { id: mine.id }, data: { status: 'PENDING' } });
+        void this.push.friendRequest(other.id, meId);
       }
       return { relation: 'requested' };
     }
@@ -140,6 +143,8 @@ export class FriendsService {
       this.prisma.friendship.deleteMany({ where: { requesterId: other.id, addresseeId: meId } }),
       this.prisma.friendship.create({ data: { requesterId: meId, addresseeId: other.id } }),
     ]);
+    // Not awaited: the answer does not depend on the push service
+    void this.push.friendRequest(other.id, meId);
     return { relation: 'requested' };
   }
 

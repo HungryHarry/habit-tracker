@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { PushService } from '../push/push.service.js';
 import type { PhotoStorage } from '../storage/photo-storage.js';
 import { FriendsService, rankUsernames, relationFrom } from './friends.service.js';
 import { searchQuerySchema } from './friends.schemas.js';
@@ -37,7 +38,7 @@ describe('FriendsService.remove', () => {
       user: { findUnique: vi.fn().mockResolvedValue({ id: 'other' }) },
       friendship: { findFirst: vi.fn().mockResolvedValue(friendship), deleteMany },
     } as unknown as PrismaService;
-    return { deleteMany, service: new FriendsService(prisma, () => new Date(), {} as PhotoStorage) };
+    return { deleteMany, service: new FriendsService(prisma, () => new Date(), {} as PhotoStorage, {} as PushService) };
   }
 
   it('deletes the rows in both directions', async () => {

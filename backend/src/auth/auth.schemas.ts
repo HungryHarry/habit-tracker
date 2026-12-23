@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isPushEndpoint } from '../push/push.schemas.js';
 
 export const USERNAME_PATTERN = /^[a-z0-9._]{4,20}$/;
 
@@ -32,6 +33,8 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(128),
   newPassword: newPasswordSchema,
+  /** Push address of this device, which stays registered; all others are signed out */
+  pushEndpoint: z.string().max(1000).refine(isPushEndpoint).optional(),
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 

@@ -112,6 +112,7 @@ export class AuthService {
       if (Date.now() - stored.revokedAt.getTime() <= REFRESH_REUSE_GRACE_MS) return this.issueTokens(stored.user);
       // Older reuse: the token was probably stolen, so end every session.
       await this.tokens.deleteAllForUser(stored.userId);
+      await this.prisma.pushSubscription.deleteMany({ where: { userId: stored.userId } });
       throw this.sessionExpired();
     }
 
@@ -137,7 +138,8 @@ export class AuthService {
 
   /**
    * Changes the password and ends every other session: all refresh tokens are
-   * revoked, and this device gets a new one.
+   * revoked, and this device gets a new one. Signed-out devices must not get
+   * push messages any more.
    */
   async changePassword(userId: string, input: ChangePasswordInput): Promise<AuthResult> {
     const user = await this.requirePassword(userId, input.currentPassword);
@@ -146,6 +148,9 @@ export class AuthService {
       data: { passwordHash: await hashPassword(input.newPassword) },
     });
     await this.tokens.deleteAllForUser(user.id);
+    await this.prisma.pushSubscription.deleteMany({
+      where: { userId, ...(input.pushEndpoint && { endpoint: { not: input.pushEndpoint } }) },
+    });
     return this.issueTokens(updated);
   }
 

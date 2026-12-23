@@ -40,3 +40,11 @@ services:
         sync: false
       - key: STORAGE_URL_TTL_SECONDS
         value: "3600"
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: https://habit-tracker-seven-alpha-11.vercel.app
+      - key: CRON_SECRET
+        sync: false
