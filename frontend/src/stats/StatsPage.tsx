@@ -4,13 +4,12 @@ import { useNavigate } from 'react-router'
 import { entriesApi, HISTORY_QUERY_KEY, type History } from '../today/entries-api'
 import { dayPath, formatDay } from '../today/format'
 import { buildMonth, formatMonth, monthOf, shiftMonth, STATUS_LABEL, type DayStatus, type Month } from './calendar'
+import { Categories } from './Categories'
 import { HabitSummary } from './HabitSummary'
-import { PhotosCard } from './PhotosCard'
-import { WeightCard } from './WeightCard'
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
-/** Stats tab (wireframes 12 to 12d): calendar since registration, status bar, weight and photos. */
+/** Stats tab (wireframes 10 to 10e): calendar since registration, status bar and one card per habit. */
 export function StatsPage() {
   const history = useQuery({ queryKey: HISTORY_QUERY_KEY, queryFn: entriesApi.history })
   const [month, setMonth] = useState<Month | null>(null)
@@ -49,8 +48,7 @@ export function StatsPage() {
         <>
           <Calendar data={data} month={shown} onMonth={setMonth} />
           <HabitSummary summary={data.summary} />
-          <WeightCard weights={data.weights ?? []} />
-          <PhotosCard count={data.photoCount ?? 0} />
+          <Categories history={data} />
         </>
       )}
     </main>

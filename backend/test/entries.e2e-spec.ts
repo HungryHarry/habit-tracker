@@ -179,6 +179,11 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
           { dayNumber: 4, weightKg: 79.25 },
         ],
         photoCount: 1,
+        categories: [
+          { key: 'reading', name: 'Lesen', unit: 'Seiten', own: false, values: [{ dayNumber: 1, value: 10 }, { dayNumber: 2, value: 5 }, { dayNumber: 4, value: 3 }] },
+          { key: 'sport', name: 'Sport', unit: 'Minuten', own: false, values: [{ dayNumber: 1, value: 20 }] },
+          { key: 'mobility', name: 'Stretching / Mobility', unit: 'Minuten', own: false, values: [{ dayNumber: 1, value: 10 }] },
+        ],
         summary: { total: 3, done: 1, partial: 1, missed: 1 },
       });
     });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { WeightEntry } from '../today/entries-api'
-import { buildWeightChart, formatKg, weightChange } from './weight-chart'
+import { buildTotalChart, buildWeightChart, formatKg, totalOf, weightChange } from './chart'
 
 const entries = (...list: [number, number][]): WeightEntry[] => list.map(([dayNumber, weightKg]) => ({ dayNumber, weightKg }))
 const labels = (list: { label: string }[]) => list.map((item) => item.label)
@@ -35,7 +35,7 @@ describe('buildWeightChart', () => {
     expect(labels(chart.grid)).toEqual(['79', '80', '81', '82', '83'])
   })
 
-  it.each([13, 30, 60, 120, 380])('keeps the grid labels apart (range of %i kg)', (range) => {
+  it.each([13, 30, 60, 120, 380, 900_000])('keeps the grid labels apart (range of %i kg)', (range) => {
     const chart = buildWeightChart(entries([1, 20 + range], [2, 20]))
     expect(chart.grid.length).toBeGreaterThan(2)
     expect(chart.grid.length).toBeLessThanOrEqual(8)
@@ -45,6 +45,45 @@ describe('buildWeightChart', () => {
     const daily = entries(...Array.from({ length: 66 }, (_, i): [number, number] => [i + 1, 84 - i / 20]))
     expect(buildWeightChart(daily).dots).toEqual([])
     expect(buildWeightChart(daily.slice(0, 10)).dots).toHaveLength(9)
+  })
+})
+
+describe('buildTotalChart', () => {
+  const values = (...list: [number, number][]) => list.map(([dayNumber, value]) => ({ dayNumber, value }))
+
+  it('adds up the pages of wireframe 10d', () => {
+    const chart = buildTotalChart(values([1, 18], [2, 15], [4, 10], [6, 22], [10, 12]), 10)
+    expect(labels(chart.grid)).toEqual(['0', '20', '40', '60', '80'])
+    expect(labels(chart.days)).toEqual(['Day 1', 'Day 10', 'Day 20'])
+    expect(chart.line.startsWith('M30 97.9 L44.7 76.2 L59.5 76.2 L')).toBe(true)
+    expect(chart.dots).toHaveLength(4)
+    expect(chart.current).toEqual({ x: 162.6, y: 12.3 })
+  })
+
+  it('stays level up to today after the last entry', () => {
+    const chart = buildTotalChart(values([1, 10]), 5)
+    expect(chart.current.y).toBe(chart.dots[0].y)
+    expect(chart.current.x).toBeGreaterThan(chart.dots[0].x)
+  })
+
+  it.each([
+    [0.5, ['0', '1']],
+    [7000, ['0', '2.000', '4.000', '6.000', '8.000']],
+    [70_000, ['0', '20k', '40k', '60k', '80k']],
+    [1_400_000, ['0', '0,5M', '1M', '1,5M']],
+  ])('has short labels for a total of %d', (total, expected) => {
+    expect(labels(buildTotalChart(values([1, total]), 1).grid)).toEqual(expected)
+  })
+
+  it('leaves out the dots when there are too many', () => {
+    const daily = values(...Array.from({ length: 66 }, (_, i): [number, number] => [i + 1, 10]))
+    expect(buildTotalChart(daily, 66).dots).toEqual([])
+  })
+})
+
+describe('totalOf', () => {
+  it('has no rounding errors', () => {
+    expect(totalOf([{ dayNumber: 1, value: 0.1 }, { dayNumber: 2, value: 0.2 }])).toBe(0.3)
   })
 })
 
