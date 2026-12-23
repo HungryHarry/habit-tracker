@@ -32,6 +32,8 @@ model User {
   createdAt      DateTime  @default(now()) @map("created_at")
   /// Last tracker reset (F12); DAY 1 is this day, or the day of registration when null
   trackerResetAt DateTime? @map("tracker_reset_at")
+  /// Look of the app on every device of this user (F19)
+  darkMode       Boolean   @default(false) @map("dark_mode")
 
   entries           DailyEntry[]
   habits            Habit[]

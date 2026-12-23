@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Patch, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
@@ -7,10 +7,12 @@ import {
   deleteAccountSchema,
   loginSchema,
   registerSchema,
+  updateMeSchema,
   type ChangePasswordInput,
   type DeleteAccountInput,
   type LoginInput,
   type RegisterInput,
+  type UpdateMeInput,
 } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 import type { AuthResult, AuthUser, PublicUser } from './auth.types.js';
@@ -75,6 +77,13 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: AuthUser): Promise<PublicUser> {
     return this.auth.me(user.id);
+  }
+
+  /** Dark mode on or off, for all devices of the user (F19). */
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  updateMe(@CurrentUser() user: AuthUser, @Body({ schema: updateMeSchema }) body: UpdateMeInput): Promise<UpdateMeInput> {
+    return this.auth.updateMe(user.id, body);
   }
 
   /** Password change (F9). Other devices are signed out. */

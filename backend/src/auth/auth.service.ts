@@ -11,7 +11,7 @@ import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { signedUrlOrNull, userPrefix } from '../storage/photo-keys.js';
 import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
-import type { ChangePasswordInput, LoginInput, RegisterInput } from './auth.schemas.js';
+import type { ChangePasswordInput, LoginInput, RegisterInput, UpdateMeInput } from './auth.schemas.js';
 import type { AuthResult, PublicUser } from './auth.types.js';
 import { getDummyHash, hashPassword, verifyPassword } from './password.js';
 import { hashToken, TokensService } from './tokens.service.js';
@@ -23,6 +23,7 @@ export async function toPublicUser(user: User, storage: PhotoStorage): Promise<P
     email: user.email,
     role: user.role,
     avatarUrl: await signedUrlOrNull(storage, user.avatarKey),
+    darkMode: user.darkMode,
   };
 }
 
@@ -134,6 +135,14 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw this.sessionExpired();
     return toPublicUser(user, this.storage);
+  }
+
+  /** Saves the display settings of the account (F19). */
+  async updateMe(userId: string, { darkMode }: UpdateMeInput): Promise<UpdateMeInput> {
+    // updateMany: a valid token of a deleted account ends the session instead of failing with a 500
+    const { count } = await this.prisma.user.updateMany({ where: { id: userId }, data: { darkMode } });
+    if (count === 0) throw this.sessionExpired();
+    return { darkMode };
   }
 
   /**
