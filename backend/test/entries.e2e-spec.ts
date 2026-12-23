@@ -62,7 +62,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
 
   it('returns an empty day before anything is entered', async () => {
     const res = await http().get('/api/entries/today').set(auth()).expect(200);
-    expect(res.body).toEqual({
+    expect(res.body).toMatchObject({
       date: '2026-12-21',
       dayNumber: 4,
       isToday: true,
@@ -71,6 +71,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
       previousWeightKg: null,
       entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null, photoUrl: null },
     });
+    expect(res.body.habits.map((habit: { key: string }) => habit.key)).toEqual(['reading', 'photo', 'weight', 'sport', 'mobility']);
   });
 
   it('saves, corrects and clears tasks for today', async () => {

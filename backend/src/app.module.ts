@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { EntriesModule } from './entries/entries.module.js';
 import { FriendsModule } from './friends/friends.module.js';
+import { HabitsModule } from './habits/habits.module.js';
 import { HealthController } from './health/health.controller.js';
 import { InvitesModule } from './invites/invites.module.js';
 import { PhotosModule } from './photos/photos.module.js';
@@ -20,6 +21,7 @@ import { StorageModule } from './storage/storage.module.js';
     InvitesModule,
     EntriesModule,
     FriendsModule,
+    HabitsModule,
     PhotosModule,
   ],
   controllers: [HealthController],
