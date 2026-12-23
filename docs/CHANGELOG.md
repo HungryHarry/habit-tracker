@@ -37,6 +37,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #24 | Weckruf läuft jetzt über cron-job.org; der unzuverlässige GitHub-Actions-Job ist entfernt (ADR-14) |
 | #25 | Freunde entfernen: Symbol in der Freundesliste, Bestätigung und Hinweis; die Freundschaft endet für beide Seiten (F13, Wireframes 8/8b) |
 | #26 | Zahlenfelder (Seiten, Dauer) lassen sich beim Eintragen ganz leeren; leere Werte und 0 werden beim Speichern mit einer Meldung abgelehnt |
+| #27 | Five Habits: unter Account genau 5 Habits auswählen und bis zu 5 eigene mit Einheit anlegen (F14, F15, ADR-15, Wireframes 13–13g) |
 
 ## Ideen für später
 
