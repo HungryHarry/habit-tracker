@@ -8,6 +8,9 @@ import type { Task } from './tasks'
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, stepWeight, weightText } from './weight-input'
 
 const OTHER = 'Andere'
+const MAX_PAGES = 2000
+const MAX_MINUTES = 1440
+const MINUTES_ERROR = `Bitte eine Dauer zwischen 1 und ${MAX_MINUTES} Minuten eingeben.`
 
 type TaskSheetProps = {
   task: Task
@@ -22,7 +25,7 @@ type TaskSheetProps = {
 
 /** Edit sheet for one task. Saving sends only that task's field. */
 export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSave, onClose }: TaskSheetProps) {
-  const [pages, setPages] = useState(entry.pagesRead ?? 10)
+  const [pages, setPages] = useState<number | null>(entry.pagesRead ?? 10)
   // Fixed while the sheet is open, so an update in the background does not swap the input
   const [startWeight] = useState(entry.weightKg ?? previousWeightKg)
   const [weight, setWeight] = useState(startWeight === null ? '' : weightText(startWeight))
@@ -30,8 +33,8 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
   const isKnownType = (SPORT_TYPES as readonly string[]).includes(initialType)
   const [sportChoice, setSportChoice] = useState<string>(isKnownType ? initialType : OTHER)
   const [otherSport, setOtherSport] = useState(isKnownType ? '' : initialType)
-  const [sportMinutes, setSportMinutes] = useState(entry.sport?.minutes ?? 30)
-  const [mobilityMinutes, setMobilityMinutes] = useState(entry.mobilityMinutes ?? 15)
+  const [sportMinutes, setSportMinutes] = useState<number | null>(entry.sport?.minutes ?? 30)
+  const [mobilityMinutes, setMobilityMinutes] = useState<number | null>(entry.mobilityMinutes ?? 15)
   const [validation, setValidation] = useState<string | null>(null)
 
   const hasValue = task.value(entry) !== null
@@ -39,6 +42,7 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
   function buildUpdate(): EntryUpdate | string {
     switch (task.key) {
       case 'reading':
+        if (!pages) return `Bitte eine Seitenzahl zwischen 1 und ${MAX_PAGES} eingeben.`
         return { pagesRead: pages }
       case 'weight': {
         const kg = parseDecimal(weight)
@@ -49,9 +53,11 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
       case 'sport': {
         const type = sportChoice === OTHER ? otherSport.trim() : sportChoice
         if (!type) return 'Bitte gib eine Sportart ein.'
+        if (!sportMinutes) return MINUTES_ERROR
         return { sport: { type, minutes: sportMinutes } }
       }
       case 'mobility':
+        if (!mobilityMinutes) return MINUTES_ERROR
         return { mobilityMinutes }
       case 'photo':
         return 'Das Tagesfoto hat einen eigenen Dialog.'
@@ -91,7 +97,7 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
         {task.key === 'reading' && (
           <>
             <label htmlFor="pages" className="mt-5 text-sm font-medium">Gelesene Seiten</label>
-            <Stepper id="pages" value={pages} onChange={setPages} step={1} min={1} max={2000} unit="Seiten" unitLabel="Seiten" />
+            <Stepper id="pages" value={pages} onChange={setPages} step={1} min={1} max={MAX_PAGES} unit="Seiten" unitLabel="Seiten" />
           </>
         )}
 
@@ -149,14 +155,14 @@ export function TaskSheet({ task, entry, previousWeightKg, pending, error, onSav
               </label>
             )}
             <label htmlFor="sport-minutes" className="mt-5 text-sm font-medium">Dauer</label>
-            <Stepper id="sport-minutes" value={sportMinutes} onChange={setSportMinutes} step={5} min={1} max={1440} unit="Min." unitLabel="Minuten" />
+            <Stepper id="sport-minutes" value={sportMinutes} onChange={setSportMinutes} step={5} min={1} max={MAX_MINUTES} unit="Min." unitLabel="Minuten" />
           </>
         )}
 
         {task.key === 'mobility' && (
           <>
             <label htmlFor="mobility-minutes" className="mt-5 text-sm font-medium">Dauer</label>
-            <Stepper id="mobility-minutes" value={mobilityMinutes} onChange={setMobilityMinutes} step={5} min={1} max={1440} unit="Min." unitLabel="Minuten" />
+            <Stepper id="mobility-minutes" value={mobilityMinutes} onChange={setMobilityMinutes} step={5} min={1} max={MAX_MINUTES} unit="Min." unitLabel="Minuten" />
           </>
         )}
 
