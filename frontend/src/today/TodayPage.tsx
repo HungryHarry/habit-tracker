@@ -4,7 +4,7 @@ import { authErrorMessage } from '../auth/error-messages'
 import { prepareImage } from '../photos/prepare-image'
 import { ApiError } from '../lib/api'
 import { DayHeader } from './DayHeader'
-import { entriesApi, HISTORY_QUERY_KEY, TASK_COUNT, TODAY_QUERY_KEY, type DayView, type EntryUpdate } from './entries-api'
+import { entriesApi, HISTORY_QUERY_KEY, PHOTOS_QUERY_KEY, TASK_COUNT, TODAY_QUERY_KEY, type DayView, type EntryUpdate } from './entries-api'
 import { PhotoSheet } from './PhotoSheet'
 import { TaskSheet } from './TaskSheet'
 import { OwnHabitSheet } from './OwnHabitSheet'
@@ -52,6 +52,7 @@ export function TodayPage() {
       await queryClient.cancelQueries({ queryKey: TODAY_QUERY_KEY })
       queryClient.setQueryData<DayView>(TODAY_QUERY_KEY, day)
       void queryClient.invalidateQueries({ queryKey: HISTORY_QUERY_KEY })
+      void queryClient.invalidateQueries({ queryKey: PHOTOS_QUERY_KEY })
       setOpenTask(null)
     },
     onError: (error) => {

@@ -5,11 +5,12 @@ import { entriesApi, HISTORY_QUERY_KEY, type History } from '../today/entries-ap
 import { dayPath, formatDay } from '../today/format'
 import { buildMonth, formatMonth, monthOf, shiftMonth, STATUS_LABEL, type DayStatus, type Month } from './calendar'
 import { HabitSummary } from './HabitSummary'
+import { PhotosCard } from './PhotosCard'
 import { WeightCard } from './WeightCard'
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
-/** Stats tab (wireframes 12 to 12d): calendar since registration, status bar and weight. */
+/** Stats tab (wireframes 12 to 12d): calendar since registration, status bar, weight and photos. */
 export function StatsPage() {
   const history = useQuery({ queryKey: HISTORY_QUERY_KEY, queryFn: entriesApi.history })
   const [month, setMonth] = useState<Month | null>(null)
@@ -49,6 +50,7 @@ export function StatsPage() {
           <Calendar data={data} month={shown} onMonth={setMonth} />
           <HabitSummary summary={data.summary} />
           <WeightCard weights={data.weights ?? []} />
+          <PhotosCard count={data.photoCount ?? 0} />
         </>
       )}
     </main>

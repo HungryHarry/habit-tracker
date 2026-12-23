@@ -20,7 +20,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { photoUpload, requireFile } from '../photos/upload.js';
 import { isValidDay } from './berlin-day.js';
 import { updateEntrySchema, type UpdateEntryInput } from './entries.schemas.js';
-import { EntriesService, type DayView, type HistoryView } from './entries.service.js';
+import { EntriesService, type DayView, type HistoryView, type PhotosView } from './entries.service.js';
 
 @Controller('entries')
 @UseGuards(JwtAuthGuard)
@@ -37,6 +37,12 @@ export class EntriesController {
   @Get('history')
   history(@CurrentUser() user: AuthUser): Promise<HistoryView> {
     return this.entries.history(user.id);
+  }
+
+  /** Links to all daily photos for the slideshow (F16). Declared before `:date`. */
+  @Get('photos')
+  photos(@CurrentUser() user: AuthUser): Promise<PhotosView> {
+    return this.entries.photos(user.id);
   }
 
   /** Deletes all entries and photos and makes today DAY 1 (F12). Declared before `:date`. */

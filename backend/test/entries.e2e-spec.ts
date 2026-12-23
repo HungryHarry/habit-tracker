@@ -178,6 +178,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
           { dayNumber: 1, weightKg: 80 },
           { dayNumber: 4, weightKg: 79.25 },
         ],
+        photoCount: 1,
         summary: { total: 3, done: 1, partial: 1, missed: 1 },
       });
     });
