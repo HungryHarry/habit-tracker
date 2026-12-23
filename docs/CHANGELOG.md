@@ -42,6 +42,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #29 | Stats je Kategorie mit aufklappbarem Diagramm, auch für eigene Habits; Gewicht im gleichen Aufbau, neues Waage-Icon, Zielscheibe für eigene Habits (F17, Wireframes 10d/10f) |
 | #30 | Neues Logo „Five Habits“ (D4: kursive 5, Blitz als I) als Favicon, Homescreen-Icon und im Login; eigenes Icon mit mehr Rand für Android |
 | #31 | Push-Benachrichtigungen: Wakeup Call, Abendreminder und Freundesanfragen, pro Gerät schaltbar mit eigener Uhrzeit (F18, ADR-17); Account-Liste in der Reihenfolge der Wireframes |
+| #32 | App heißt jetzt „Habimons“; neues Logo H8 (Flammen-Monster) als Favicon, Homescreen-Icon und Schriftzug im Login. „Five Habits“ bleibt der Name der Habit-Auswahl |
 
 ## Ideen für später
 
