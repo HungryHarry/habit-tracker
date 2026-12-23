@@ -25,6 +25,11 @@ export function dayTitle(dayNumber: number, isToday: boolean): string {
   return isToday ? `Heute – DAY ${dayNumber}` : `DAY ${dayNumber}`
 }
 
+/** 5.25 → "5,25", without a thousands separator so it can be edited */
+export function formatNumber(value: number): string {
+  return String(value).replace('.', ',')
+}
+
 export function formatWeight(kg: number): string {
   return `${weightFormatter.format(kg)} kg`
 }

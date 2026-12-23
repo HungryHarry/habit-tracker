@@ -12,6 +12,23 @@ export type EntryValues = {
   photoUrl: string | null
 }
 
+/** Which values an own habit accepts (always above 0) */
+export type ValueRule = { wholeNumber: boolean; max: number }
+
+/** One of the 5 habits that applied on a day */
+export type DayHabit = {
+  /** Key of a built-in habit or id of an own one */
+  key: string
+  name: string
+  unit: string
+  own: boolean
+  /** Also true without a value, when the values were deleted because the habit was deselected later */
+  done: boolean
+  /** Only for own habits; built-in ones have their values in `entry` */
+  value: number | null
+  rule: ValueRule | null
+}
+
 export type DayView = {
   date: string
   /** DAY 1 = day of registration or of the last tracker reset */
@@ -24,6 +41,8 @@ export type DayView = {
    * version of the app and while an older backend is still running.
    */
   previousWeightKg?: number | null
+  /** Missing in the same cases; then the 5 built-in habits apply */
+  habits?: DayHabit[]
   entry: EntryValues
 }
 
@@ -32,6 +51,8 @@ export type EntryUpdate = Partial<{
   weightKg: number | null
   sport: Sport | null
   mobilityMinutes: number | null
+  /** Own habits by id */
+  habitValues: Record<string, number | null>
 }>
 
 export const TASK_COUNT = 5

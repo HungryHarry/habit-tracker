@@ -38,6 +38,14 @@ export function AccountPage() {
 
       <h2 className="mx-1 mt-6 mb-2.5 text-sm font-semibold text-muted">Einstellungen</h2>
       <div className="flex flex-col rounded-2xl border border-line bg-white px-4">
+        <Link to="/account/habits" className={ROW}>
+          <RowIcon>
+            <rect x="4" y="4" width="16" height="16" rx="4" />
+            <path d="M8.5 12l2.5 2.5 4.5-5" />
+          </RowIcon>
+          <span className="grow">Five Habits</span>
+          <Chevron />
+        </Link>
         <button
           type="button"
           onClick={() => {

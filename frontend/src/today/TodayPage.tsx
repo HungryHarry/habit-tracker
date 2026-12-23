@@ -7,11 +7,15 @@ import { DayHeader } from './DayHeader'
 import { entriesApi, HISTORY_QUERY_KEY, TASK_COUNT, TODAY_QUERY_KEY, type DayView, type EntryUpdate } from './entries-api'
 import { PhotoSheet } from './PhotoSheet'
 import { TaskSheet } from './TaskSheet'
-import { TASKS, type Task } from './tasks'
+import { OwnHabitSheet } from './OwnHabitSheet'
+import { dayTasks, type DayTask } from './tasks'
 
 function saveErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.code === 'DAY_LOCKED') {
     return 'Dieser Tag ist schon abgeschlossen. Die Liste zeigt jetzt den neuen Tag.'
+  }
+  if (error instanceof ApiError && error.code === 'HABIT_NOT_SELECTED') {
+    return 'Dieses Habit gehört nicht mehr zu deinen Five Habits. Die Liste ist jetzt aktualisiert.'
   }
   if (error instanceof ApiError && (error.code === 'UNSUPPORTED_IMAGE' || error.code === 'STORAGE_DISABLED')) {
     return authErrorMessage(error)
@@ -29,7 +33,7 @@ type Change =
 /** Today's list with the 5 tasks (wireframes 3–5, "Current Day"). */
 export function TodayPage() {
   const queryClient = useQueryClient()
-  const [openTask, setOpenTask] = useState<Task | null>(null)
+  const [openTask, setOpenTask] = useState<DayTask | null>(null)
   const today = useQuery({ queryKey: TODAY_QUERY_KEY, queryFn: entriesApi.today })
 
   const save = useMutation({
@@ -51,13 +55,13 @@ export function TodayPage() {
       setOpenTask(null)
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.code === 'DAY_LOCKED') {
+      if (error instanceof ApiError && (error.code === 'DAY_LOCKED' || error.code === 'HABIT_NOT_SELECTED')) {
         void queryClient.invalidateQueries({ queryKey: TODAY_QUERY_KEY })
       }
     },
   })
 
-  function open(task: Task) {
+  function open(task: DayTask) {
     save.reset()
     setOpenTask(task)
   }
@@ -88,9 +92,8 @@ export function TodayPage() {
           {day.done ? <DoneBanner /> : <Progress completed={day.completedCount} />}
 
           <ul className="mt-6 flex flex-col gap-2.5">
-            {TASKS.map((task) => {
-              const value = task.value(day.entry)
-              const done = value !== null
+            {dayTasks(day).map((task) => {
+              const { done, value } = task
               return (
                 <li key={task.key}>
                   <button
@@ -104,7 +107,7 @@ export function TodayPage() {
                     >
                       {task.icon}
                     </span>
-                    <span className="flex grow flex-col gap-0.5">
+                    <span className="flex min-w-0 grow flex-col gap-0.5 break-words">
                       <span className="text-base font-semibold">{task.title}</span>
                       <span className="text-sm text-muted">{value ?? task.prompt}</span>
                     </span>
@@ -136,10 +139,20 @@ export function TodayPage() {
               onClose={() => setOpenTask(null)}
             />
           )}
-          {openTask && openTask.key !== 'photo' && (
+          {openTask?.own?.rule && (
+            <OwnHabitSheet
+              key={openTask.key}
+              habit={{ ...openTask.own, rule: openTask.own.rule }}
+              pending={save.isPending}
+              error={save.isError ? saveErrorMessage(save.error) : null}
+              onSave={(update) => save.mutate({ date: day.date, kind: 'values', update })}
+              onClose={() => setOpenTask(null)}
+            />
+          )}
+          {openTask?.builtIn && openTask.key !== 'photo' && (
             <TaskSheet
               key={openTask.key}
-              task={openTask}
+              task={openTask.builtIn}
               entry={day.entry}
               previousWeightKg={day.previousWeightKg ?? null}
               pending={save.isPending}

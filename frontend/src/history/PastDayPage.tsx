@@ -4,7 +4,7 @@ import { Navigate, useParams } from 'react-router'
 import { DayHeader } from '../today/DayHeader'
 import { dayQueryKey, entriesApi, type DayView } from '../today/entries-api'
 import { DoneBanner, Progress } from '../today/TodayPage'
-import { TASKS } from '../today/tasks'
+import { dayTasks } from '../today/tasks'
 import { ApiError } from '../lib/api'
 import { PhotoViewer } from './PhotoViewer'
 
@@ -51,15 +51,15 @@ function DoneDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
       <DoneBanner text="Diesen Tag hast du gerockt!" />
       <h2 className="mx-1 mt-7 mb-2.5 text-sm font-semibold text-muted">Deine Einträge</h2>
       <ul className="flex flex-col rounded-2xl border border-line bg-white px-4 py-1">
-        {TASKS.map((task) => (
-          <li key={task.key} className="flex h-12 items-center justify-between border-b border-zinc-100 text-[15px] last:border-b-0">
-            <span>{task.title}</span>
+        {dayTasks(day).map((task) => (
+          <li key={task.key} className="flex min-h-12 items-center justify-between gap-3 border-b border-zinc-100 text-[15px] last:border-b-0">
+            <span className="min-w-0 break-words">{task.title}</span>
             {task.key === 'photo' ? (
               <button type="button" onClick={onPhoto} className="flex h-11 items-center font-semibold text-accent">
                 ansehen
               </button>
             ) : (
-              <span className="font-semibold">{task.value(day.entry)}</span>
+              <span className="shrink-0 font-semibold">{task.value}</span>
             )}
           </li>
         ))}
@@ -74,9 +74,8 @@ function OpenDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
     <>
       <Progress completed={day.completedCount} editable={false} />
       <ul className="mt-6 flex flex-col gap-2.5">
-        {TASKS.map((task) => {
-          const value = task.value(day.entry)
-          const done = value !== null
+        {dayTasks(day).map((task) => {
+          const { done, value } = task
           const content = (
             <>
               <span
@@ -84,7 +83,7 @@ function OpenDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
               >
                 {task.icon}
               </span>
-              <span className="flex grow flex-col gap-0.5">
+              <span className="flex min-w-0 grow flex-col gap-0.5 break-words">
                 <span className="text-base font-semibold">{task.title}</span>
                 <span className="text-sm text-muted">{value ?? 'nicht erledigt'}</span>
               </span>

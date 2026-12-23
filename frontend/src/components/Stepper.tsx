@@ -58,7 +58,7 @@ export function StepperField({ id, text, inputMode, onText, unit, stepLabel, onL
       <button type="button" className={buttonClass} aria-label={`${stepLabel} weniger`} disabled={!onLess} onClick={() => onLess?.()}>
         −
       </button>
-      <div className="flex h-12 grow items-center justify-center gap-1.5 rounded-xl border border-zinc-300 focus-within:outline-2 focus-within:outline-accent">
+      <div className="flex h-12 min-w-0 grow items-center justify-center gap-1.5 rounded-xl border border-zinc-300 focus-within:outline-2 focus-within:outline-accent">
         <input
           id={id}
           type="text"
@@ -67,7 +67,7 @@ export function StepperField({ id, text, inputMode, onText, unit, stepLabel, onL
           onChange={(event) => onText(event.target.value)}
           className="w-16 bg-transparent text-right text-xl font-semibold outline-none"
         />
-        <span className="text-base text-muted">{unit}</span>
+        <span className="min-w-0 truncate text-base text-muted">{unit}</span>
       </div>
       <button type="button" className={buttonClass} aria-label={`${stepLabel} mehr`} disabled={!onMore} onClick={() => onMore?.()}>
         +

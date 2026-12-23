@@ -97,6 +97,7 @@ function moveToDate(day: DayView, date: string): DayView | undefined {
     completedCount: 0,
     done: false,
     previousWeightKg: day.entry.weightKg ?? day.previousWeightKg ?? null,
+    habits: day.habits?.map((habit) => ({ ...habit, done: false, value: null })),
     entry: { pagesRead: null, hasPhoto: false, weightKg: null, sport: null, mobilityMinutes: null, photoUrl: null },
   }
 }

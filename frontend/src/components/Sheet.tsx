@@ -12,7 +12,8 @@ export function Sheet({ title, onClose, children }: SheetProps) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
 
-  useModal(panelRef, 'input, button:not([aria-label="Schließen"])', onClose)
+  // With a `data-cancel` button the focus starts there, so Enter does not delete by accident
+  useModal(panelRef, 'input, button:enabled:not([aria-label="Schließen"]):not(:has(~ [data-cancel]))', onClose)
 
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center">
