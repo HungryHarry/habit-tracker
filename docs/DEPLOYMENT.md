@@ -74,7 +74,7 @@ Lokale Entwicklung und Produktion nutzen dieselbe Neon-Datenbank (Branch `produc
 
 Die App bringt ein Web-App-Manifest und ein Homescreen-Icon mit. In Safari die Produktionsadresse öffnen (ohne Hash, z. B. `habit-tracker-seven-alpha-11.vercel.app`), dann **Teilen → Zum Home-Bildschirm**. Vom Icon gestartet läuft sie im Vollbild ohne Browserleisten. Die Anmeldung muss dort einmal neu erfolgen, weil iOS Homescreen-Apps eigene Cookies gibt.
 
-Ändert sich das App-Icon, übernimmt iOS es nicht von selbst: Icon vom Home-Bildschirm löschen, die Seite in Safari neu laden und wieder hinzufügen. Die Daten liegen auf dem Server und bleiben erhalten.
+Ändert sich das App-Icon oder der App-Name, übernimmt iOS das nicht von selbst: Icon vom Home-Bildschirm löschen, die Seite in Safari neu laden und wieder hinzufügen. Die Daten liegen auf dem Server und bleiben erhalten. Danach neu anmelden und die Push-Nachrichten unter Account → Benachrichtigungen wieder einschalten, denn sie gelten pro Installation.
 
 ### 6. Push-Nachrichten
 

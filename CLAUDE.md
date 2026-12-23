@@ -1,6 +1,7 @@
 # CLAUDE.md – Arbeitsregeln für dieses Projekt
 
 ## Kontext
+- Die App heißt **Vanarun** (früher „Habit Tracker“). Repo, Pakete, URLs und Speicher-Schlüssel behalten `habit-tracker`; „Five Habits“ ist nur noch der Name der Habit-Auswahl.
 - Projektziel und Features: [docs/PROJECT.md](docs/PROJECT.md)
 - Architektur und Tech-Stack: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Deployment und Betrieb: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
