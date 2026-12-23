@@ -45,6 +45,7 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 | F10 | Vergangene Tage | Jeder Tag seit der Registrierung trägt ein Label „DAY 1“, „DAY 2“ …; der heutige zusätzlich „Heute“. Mit Pfeilen in der Tagesansicht oder über den Kalender lassen sich vergangene Tage ansehen, nur lesend (Tagesfoto antippen zeigt es) |
 | F11 | Stats | Eigener Tab mit Monatskalender seit der Registrierung: geschafft (alle 5), teilweise (1–4), nichts. Darunter eine Statusleiste mit den Anteilen perfekter (alle 5), guter (1–4) und verpasster Tage und der Marke „Habit-Tipping Point“ bei 80 %. Der Text hängt davon ab, ob perfekte Tage allein über 80 % liegen, nur perfekte und gute zusammen oder keins von beidem (genau 80 % zählt nicht als darüber). Gezählt werden abgeschlossene Tage, heute erst, sobald alles geschafft ist. Darunter die Karte „Gewicht“ mit dem Verlauf aus der Tagesaufgabe T3: Linie, Startwert, aktueller Wert und Veränderung seit dem ersten Eintrag (mit dessen Tag, falls es an DAY 1 keinen gibt). Bei nur einem Eintrag erscheint ein Punkt ohne Veränderung, ohne Eintrag keine Karte |
 | F12 | Tracker zurücksetzen | Account → Gefahrenzone → „Habit-Tracker zurücksetzen“ startet nach Bestätigung eine neue Serie: Alle Einträge (auch heute) und Tagesfotos werden endgültig gelöscht, heute wird DAY 1 und der Stats-Kalender beginnt neu. Profilbild, Freundschaften und Account bleiben |
+| F13 | Freund entfernen | Symbol neben jeder Person in der Freundesliste; nach Bestätigung endet die Freundschaft für beide Seiten, und beide verschwinden aus der Liste der anderen Person. Wer wieder befreundet sein will, fragt neu an |
 
 ## Später (nach dem MVP)
 Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Tracker: Ideen und offene User Stories](https://claude.ai/artifact/MCmi4f2ncXJMECK74PQb3N) (nicht öffentlich). Beschlossene Features kommen von dort in dieses Dokument, gebaute ins [Changelog](CHANGELOG.md).
@@ -70,6 +71,7 @@ Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Track
 - **US18:** Als Nutzer:in möchte ich vergangene Tage seit meiner Registrierung ansehen, um zu sehen, was ich an DAY 1, DAY 2 … geschafft habe.
 - **US19:** Als Nutzer:in möchte ich in einem Kalender sehen, an welchen Tagen ich alle Aufgaben geschafft habe.
 - **US20:** Als Nutzer:in möchte ich meinen Tracker zurücksetzen, um nach einer Pause mit einer neuen Serie bei DAY 1 neu anzufangen.
+- **US21:** Als Nutzer:in möchte ich Freund:innen wieder entfernen, damit wir unseren Fortschritt gegenseitig nicht mehr sehen.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).

@@ -35,6 +35,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #22 | Gewicht eintragen: Das Feld startet mit dem zuletzt eingetragenen Gewicht, + und − ändern es um 0,1 kg (Wireframe 4b) |
 | #23 | Doku: Ideenlisten durch einen Link auf die bearbeitbare Übersicht mit offenen User Stories ersetzt |
 | #24 | Weckruf läuft jetzt über cron-job.org; der unzuverlässige GitHub-Actions-Job ist entfernt (ADR-14) |
+| #25 | Freunde entfernen: Symbol in der Freundesliste, Bestätigung und Hinweis; die Freundschaft endet für beide Seiten (F13, Wireframes 8/8b) |
 
 ## Ideen für später
 
