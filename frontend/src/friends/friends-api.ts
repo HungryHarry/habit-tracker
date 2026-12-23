@@ -17,6 +17,7 @@ export const friendsApi = {
   search: (term: string) => apiRequest<SearchResponse>(`/api/users/search?q=${encodeURIComponent(term)}`),
   request: (username: string) =>
     apiRequest<{ relation: Relation }>('/api/friends/requests', { method: 'POST', body: JSON.stringify({ username }) }),
+  remove: (username: string) => apiRequest<void>(`/api/friends/${encodeURIComponent(username)}`, { method: 'DELETE' }),
   accept: (id: string) => apiRequest<void>(`/api/friends/requests/${id}/accept`, { method: 'POST' }),
   decline: (id: string) => apiRequest<void>(`/api/friends/requests/${id}/decline`, { method: 'POST' }),
 }
