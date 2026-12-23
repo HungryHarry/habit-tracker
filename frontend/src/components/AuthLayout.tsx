@@ -16,11 +16,7 @@ export function AuthLayout({ align = 'top', title, intro, children, footer, top 
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-7 pt-16 pb-10">
       {align === 'bottom' && <div className="grow" />}
       {top ?? (
-        <div aria-hidden="true" className="flex size-12 items-center justify-center rounded-[14px] bg-ink">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-        </div>
+        <img src="/favicon.svg" alt="Five Habits" width="64" height="64" className="size-16" />
       )}
       <h1 className="mt-7 text-3xl font-bold tracking-tight">{title}</h1>
       <p className="mt-3 text-base text-muted">{intro}</p>
