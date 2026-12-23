@@ -8,6 +8,8 @@ import { LoginPage } from './pages/LoginPage'
 import { AccountPage } from './account/AccountPage'
 import { HabitsPage } from './habits/HabitsPage'
 import { InvitePage } from './invites/InvitePage'
+import { NotificationsPage } from './notifications/NotificationsPage'
+import { usePushNavigation } from './notifications/use-push-navigation'
 import { PastDayPage } from './history/PastDayPage'
 import { StatsPage } from './stats/StatsPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -16,6 +18,7 @@ import { TodayPage } from './today/TodayPage'
 function App() {
   // Wakes the free-tier backend as early as possible (ADR-5)
   useQuery({ queryKey: ['health'], queryFn: getHealth, retry: 2, staleTime: Infinity })
+  usePushNavigation()
 
   return (
     <Routes>
@@ -28,6 +31,7 @@ function App() {
         <Route path="/stats" element={<StatsPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/account/habits" element={<HabitsPage />} />
+        <Route path="/account/notifications" element={<NotificationsPage />} />
         <Route path="/account/invite" element={<InvitePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

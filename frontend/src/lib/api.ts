@@ -155,8 +155,9 @@ export const authApi = {
   register: (input: RegisterInput) =>
     apiRequest<Session>('/api/auth/register', { method: 'POST', body: JSON.stringify(input) }),
   logout: () => apiRequest<void>('/api/auth/logout', { method: 'POST' }),
-  changePassword: (currentPassword: string, newPassword: string) =>
-    apiRequest<Session>('/api/auth/password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword }) }),
+  /** `pushEndpoint`: push address of this device; all other devices are signed out and get no more messages */
+  changePassword: (currentPassword: string, newPassword: string, pushEndpoint?: string) =>
+    apiRequest<Session>('/api/auth/password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword, pushEndpoint }) }),
   deleteAccount: (password: string) =>
     apiRequest<void>('/api/auth/account', { method: 'DELETE', body: JSON.stringify({ password }) }),
   setAvatar: (file: Blob) =>

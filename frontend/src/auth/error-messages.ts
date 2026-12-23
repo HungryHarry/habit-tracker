@@ -10,6 +10,7 @@ const MESSAGES: Record<string, string> = {
   HABIT_EXISTS: 'Ein Habit mit diesem Namen gibt es schon.',
   HABIT_LIMIT: 'Du hast schon 5 eigene Habits. Lösche eins, um ein neues anzulegen.',
   HABIT_IN_USE: 'Dieses Habit ist gerade in deinen Five Habits und kann nicht gelöscht werden.',
+  PUSH_DISABLED: 'Push-Nachrichten sind gerade nicht verfügbar.',
   STORAGE_DISABLED: 'Der Foto-Upload ist gerade nicht verfügbar.',
 }
 

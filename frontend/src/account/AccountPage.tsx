@@ -38,14 +38,6 @@ export function AccountPage() {
 
       <h2 className="mx-1 mt-6 mb-2.5 text-sm font-semibold text-muted">Einstellungen</h2>
       <div className="flex flex-col rounded-2xl border border-line bg-white px-4">
-        <Link to="/account/habits" className={ROW}>
-          <RowIcon>
-            <rect x="4" y="4" width="16" height="16" rx="4" />
-            <path d="M8.5 12l2.5 2.5 4.5-5" />
-          </RowIcon>
-          <span className="grow">Five Habits</span>
-          <Chevron />
-        </Link>
         <button
           type="button"
           onClick={() => {
@@ -61,6 +53,24 @@ export function AccountPage() {
           <span className="grow">Passwort ändern</span>
           <Chevron />
         </button>
+        <Link to="/account/habits" className={ROW}>
+          <RowIcon>
+            <path d="M9 6h11M9 12h11M9 18h11" />
+            <path d="M3.5 6l1.2 1.2L7 5" />
+            <path d="M3.5 12l1.2 1.2L7 11" />
+            <path d="M3.5 18l1.2 1.2L7 17" />
+          </RowIcon>
+          <span className="grow">Five Habits</span>
+          <Chevron />
+        </Link>
+        <Link to="/account/notifications" className={ROW}>
+          <RowIcon>
+            <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z" />
+            <path d="M10 20.5a2.3 2.3 0 0 0 4 0" />
+          </RowIcon>
+          <span className="grow">Benachrichtigungen</span>
+          <Chevron />
+        </Link>
         {user.role === 'ADMIN' && (
           <Link to="/account/invite" className={ROW}>
             <RowIcon>

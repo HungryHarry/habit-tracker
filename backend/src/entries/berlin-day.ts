@@ -13,6 +13,14 @@ export function berlinDay(now: Date): string {
   return formatter.format(now);
 }
 
+const timeFormatter = new Intl.DateTimeFormat('en-GB', { timeZone: DAY_TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+/** The time of `now` in Europe/Berlin. */
+export function berlinTime(now: Date): { hour: number; minute: number } {
+  const [hour, minute] = timeFormatter.format(now).split(':').map(Number);
+  return { hour, minute };
+}
+
 /** `YYYY-MM-DD` as a Date at 00:00 UTC, the form Prisma uses for `@db.Date`. */
 export function dayToDate(day: string): Date {
   return new Date(`${day}T00:00:00.000Z`);

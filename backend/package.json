@@ -24,7 +24,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "admin:create": "nest build && node dist/scripts/create-admin.js",
-    "invite:create": "nest build && node dist/scripts/create-invite.js"
+    "invite:create": "nest build && node dist/scripts/create-invite.js",
+    "push:keys": "web-push generate-vapid-keys"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",
@@ -44,6 +45,7 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "sharp": "^0.35.6",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -56,6 +58,7 @@
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",
+    "@types/web-push": "^3.6.4",
     "@vitest/coverage-v8": "^4.1.2",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",

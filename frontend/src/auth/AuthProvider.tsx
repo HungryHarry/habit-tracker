@@ -2,6 +2,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authApi, holdRequests, refreshSession, releaseRequests, setAccessToken, type RegisterInput, type Session } from '../lib/api'
 import { clearSnapshot, restoreSnapshot, saveUser, snapshotUserId, watchQueries } from '../lib/snapshot'
+import { currentSubscription, unsubscribe } from '../notifications/push-device'
 import { AuthContext, type AuthState } from './auth-context'
 
 /**
@@ -40,6 +41,8 @@ export function AuthProvider({
   const endSession = useCallback(() => {
     setAccessToken(null)
     clearSnapshot()
+    // Push messages name habits and friends, so they end with the session
+    void unsubscribe()
     // Never show cached data of this user to the next one
     queryClient.clear()
     setState({ status: 'anonymous', user: null })
@@ -118,7 +121,7 @@ export function AuthProvider({
 
   const changePassword = useCallback(
     async (currentPassword: string, newPassword: string) =>
-      startSession(await authApi.changePassword(currentPassword, newPassword)),
+      startSession(await authApi.changePassword(currentPassword, newPassword, (await currentSubscription().catch(() => null))?.endpoint)),
     [startSession],
   )
 

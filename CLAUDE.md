@@ -41,7 +41,7 @@
 - App: https://habit-tracker-seven-alpha-11.vercel.app (Vercel, Root `frontend`). Adressen mit Hash (`…-<hash>-hurimons.vercel.app`) sind durch Vercel Authentication gesperrt und taugen nicht zum Testen.
 - API: https://habit-tracker-api-g4hb.onrender.com (Render Free, Frankfurt). Vercel leitet `/api/*` und `/health` dorthin weiter (ADR-10).
 - Datenbank und Fotos: Neon (Postgres + Object Storage, Branch `production`). Lokal und live nutzen dieselbe Datenbank.
-- Jeder Merge nach `main` deployt beides automatisch. Render schläft im Free-Plan ein; ein externer Cronjob bei cron-job.org (Konto des Inhabers) ruft alle 10 Minuten `/health` auf (ADR-14).
+- Jeder Merge nach `main` deployt beides automatisch. Render schläft im Free-Plan ein; ein externer Cronjob bei cron-job.org (Konto des Inhabers) ruft alle 10 Minuten `/health` auf (ADR-14). Ein zweiter löst zur vollen Stunde (5–11 und 17–23 Uhr) die Push-Erinnerungen aus (ADR-17).
 - Die App ist als Homescreen-App (PWA) auf dem iPhone installiert; nach einem Deploy die App einmal ganz schließen.
 
 ## Zusammenarbeit mit Claude
