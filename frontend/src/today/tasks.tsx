@@ -51,9 +51,9 @@ export const TASKS: Task[] = [
     prompt: 'Gewicht eintragen',
     icon: icon(
       <>
-        <rect x="4" y="4" width="16" height="16" rx="3" />
-        <path d="M8.5 9.5a5 5 0 0 1 7 0" />
-        <path d="M12 9.5l1.2-1.6" />
+        <rect x="3" y="3" width="18" height="18" rx="4" />
+        <path d="M6.5 9.2a8 8 0 0 1 11 0L14.8 13H9.2z" />
+        <path d="M12 13l1.2-2.8" />
       </>,
     ),
     value: (e) => (e.weightKg === null ? null : formatWeight(e.weightKg)),
@@ -81,12 +81,20 @@ export const TASKS: Task[] = [
   },
 ]
 
+/** Target: the same icon for every own habit for now (wireframe 10f) */
 const OWN_ICON = icon(
   <>
-    <circle cx="12" cy="12" r="8" />
-    <path d="M8.5 12l2.5 2.5 4.5-5" />
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
   </>,
 )
+
+/** Icon of a built-in habit, or the target for own ones */
+export const habitIcon = (key: string): ReactNode => TASKS.find((task) => task.key === key)?.icon ?? OWN_ICON
+
+/** "Minuten" is shortened wherever it follows a number */
+export const shortUnit = (unit: string) => (unit === 'Minuten' ? 'Min.' : unit)
 
 export type DayTask = {
   key: string
@@ -117,7 +125,7 @@ export function dayTasks(day: DayView): DayTask[] {
         prompt: `${habit.unit} eintragen`,
         icon: OWN_ICON,
         done: habit.done,
-        value: habit.value !== null ? `${habit.value.toLocaleString('de-DE')} ${habit.unit === 'Minuten' ? 'Min.' : habit.unit}` : habit.done ? 'erledigt' : null,
+        value: habit.value !== null ? `${habit.value.toLocaleString('de-DE')} ${shortUnit(habit.unit)}` : habit.done ? 'erledigt' : null,
         builtIn: null,
         own: habit,
       },
