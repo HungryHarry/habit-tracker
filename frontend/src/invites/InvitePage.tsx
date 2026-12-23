@@ -67,7 +67,7 @@ export function InvitePage() {
         Erstelle einen Code und schick ihn einem Freund, damit er sich registrieren kann.
       </p>
 
-      <section aria-label="Einladungscode erstellen" className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+      <section aria-label="Einladungscode erstellen" className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-card p-4">
         {code ? (
           <>
             <label htmlFor="invite-code" className="text-sm font-medium">
@@ -81,7 +81,7 @@ export function InvitePage() {
                 readOnly
                 value={code}
                 onFocus={(event) => event.target.select()}
-                className="h-12 min-w-0 grow rounded-xl border border-zinc-300 bg-ground px-3.5 text-base font-semibold tracking-wider"
+                className="h-12 min-w-0 grow rounded-xl border border-field bg-ground px-3.5 text-base font-semibold tracking-wider"
               />
               <button
                 type="button"
@@ -100,7 +100,7 @@ export function InvitePage() {
               type="button"
               disabled={pending}
               onClick={() => void generate()}
-              className="h-11 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold disabled:opacity-60"
+              className="h-11 rounded-xl border border-field bg-card text-[15px] font-semibold disabled:opacity-60"
             >
               Neuen Code generieren
             </button>
@@ -126,7 +126,7 @@ export function InvitePage() {
 
 export function AdminBadge() {
   return (
-    <span className="shrink-0 rounded-[10px] bg-accent-soft px-2 text-xs leading-5 font-semibold text-accent-hover">Nur Admin</span>
+    <span className="shrink-0 rounded-[10px] bg-accent-soft px-2 text-xs leading-5 font-semibold text-accent-ink-hover">Nur Admin</span>
   )
 }
 

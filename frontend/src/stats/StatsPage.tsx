@@ -24,7 +24,7 @@ export function StatsPage() {
         <button
           type="button"
           onClick={() => setMonth(null)}
-          className="h-11 rounded-full border border-zinc-300 bg-white px-4 text-sm font-semibold"
+          className="h-11 rounded-full border border-field bg-card px-4 text-sm font-semibold"
         >
           Heute
         </button>
@@ -36,9 +36,9 @@ export function StatsPage() {
         </p>
       )}
       {history.isError && (
-        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-white p-4">
+        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-card p-4">
           <p>Deine Stats konnten nicht geladen werden.</p>
-          <button type="button" onClick={() => void history.refetch()} className="font-semibold text-accent">
+          <button type="button" onClick={() => void history.refetch()} className="font-semibold text-accent-ink">
             Erneut versuchen
           </button>
         </div>
@@ -63,7 +63,7 @@ function Calendar({ data, month, onMonth }: { data: History; month: Month; onMon
   const atEnd = month >= monthOf(data.today)
 
   return (
-    <section aria-label="Kalender" className="mt-5 flex flex-col gap-2.5 rounded-2xl border border-line bg-white px-4 pt-3 pb-4">
+    <section aria-label="Kalender" className="mt-5 flex flex-col gap-2.5 rounded-2xl border border-line bg-card px-4 pt-3 pb-4">
       <div className="flex items-center justify-between">
         <MonthButton label="Vorheriger Monat" disabled={atStart} onClick={() => onMonth(shiftMonth(month, -1))} path="M15 18l-6-6 6-6" className="-ml-2.5" />
         <h2 className="text-base font-semibold">{formatMonth(month)}</h2>
@@ -79,7 +79,7 @@ function Calendar({ data, month, onMonth }: { data: History; month: Month; onMon
           if (cell.kind === 'blank') return <div key={`b${i}`} />
           const base = 'flex h-11 min-w-0 flex-col items-center justify-start gap-0.5 rounded-xl pt-1 text-sm leading-[18px]'
           const tone = cell.isToday
-            ? 'border-2 border-accent pt-0.5 font-bold text-ink'
+            ? 'border-2 border-accent-ink pt-0.5 font-bold text-ink'
             : cell.status === 'done' || cell.status === 'partial'
               ? 'font-semibold text-ink'
               : cell.inRange
@@ -119,7 +119,7 @@ function Calendar({ data, month, onMonth }: { data: History; month: Month; onMon
 function StatusIcon({ status }: { status: DayStatus }) {
   if (status === 'missed') {
     return (
-      <span role="img" aria-label={STATUS_LABEL.missed} className="flex size-4 shrink-0 items-center justify-center text-danger">
+      <span role="img" aria-label={STATUS_LABEL.missed} className="flex size-4 shrink-0 items-center justify-center text-danger-ink">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
@@ -130,7 +130,7 @@ function StatusIcon({ status }: { status: DayStatus }) {
     <span
       role="img"
       aria-label={STATUS_LABEL[status]}
-      className={`flex size-4 shrink-0 items-center justify-center rounded-full ${status === 'done' ? 'bg-accent text-white' : 'border-[1.5px] border-accent text-accent'}`}
+      className={`flex size-4 shrink-0 items-center justify-center rounded-full ${status === 'done' ? 'bg-accent text-white' : 'border-[1.5px] border-accent-ink text-accent-ink'}`}
     >
       <svg width="9.6" height="9.6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -146,7 +146,7 @@ function MonthButton({ label, disabled, onClick, path, className }: { label: str
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`flex size-11 items-center justify-center text-ink disabled:text-zinc-300 ${className}`}
+      className={`flex size-11 items-center justify-center text-ink disabled:text-field ${className}`}
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={path} />

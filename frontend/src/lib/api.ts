@@ -15,6 +15,7 @@ export type User = {
   role: 'USER' | 'ADMIN'
   /** Short-lived signed link to the profile picture */
   avatarUrl: string | null
+  darkMode: boolean
 }
 
 export type Session = {
@@ -160,6 +161,8 @@ export const authApi = {
     apiRequest<Session>('/api/auth/password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword, pushEndpoint }) }),
   deleteAccount: (password: string) =>
     apiRequest<void>('/api/auth/account', { method: 'DELETE', body: JSON.stringify({ password }) }),
+  setDarkMode: (darkMode: boolean) =>
+    apiRequest<{ darkMode: boolean }>('/api/auth/me', { method: 'PATCH', body: JSON.stringify({ darkMode }) }),
   setAvatar: (file: Blob) =>
     apiRequest<{ avatarUrl: string | null }>('/api/account/avatar', { method: 'PUT', body: photoForm(file) }),
   removeAvatar: () => apiRequest<{ avatarUrl: null }>('/api/account/avatar', { method: 'DELETE' }),

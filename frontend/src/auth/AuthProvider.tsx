@@ -1,8 +1,9 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { authApi, holdRequests, refreshSession, releaseRequests, setAccessToken, type RegisterInput, type Session } from '../lib/api'
 import { clearSnapshot, restoreSnapshot, saveUser, snapshotUserId, watchQueries } from '../lib/snapshot'
 import { currentSubscription, unsubscribe } from '../notifications/push-device'
+import { applyTheme } from '../theme/theme'
 import { AuthContext, type AuthState } from './auth-context'
 
 /**
@@ -53,6 +54,12 @@ export function AuthProvider({
   useEffect(() => {
     if (state.user) saveUser(state.user)
   }, [state.user])
+
+  // Unknown without a user, and in a snapshot from before dark mode existed: keep what the device remembers
+  const darkMode = state.user?.darkMode
+  useLayoutEffect(() => {
+    if (darkMode !== undefined) applyTheme(darkMode)
+  }, [darkMode])
 
   useEffect(() => {
     let cancelled = false
@@ -138,9 +145,26 @@ export function AuthProvider({
     setState((current) => (current.user ? { ...current, user: { ...current.user, avatarUrl } } : current))
   }, [])
 
+  const lastDarkModeChange = useRef(0)
+  const setDarkMode = useCallback(async (darkMode: boolean) => {
+    const show = (value: boolean) =>
+      setState((current) => (current.user ? { ...current, user: { ...current.user, darkMode: value } } : current))
+    const change = ++lastDarkModeChange.current
+    show(darkMode)
+    try {
+      await authApi.setDarkMode(darkMode)
+      // Again, because a session restored in the meantime still had the old value
+      if (change === lastDarkModeChange.current) show(darkMode)
+    } catch (error) {
+      if (change !== lastDarkModeChange.current) return
+      show(!darkMode)
+      throw error
+    }
+  }, [])
+
   const value = useMemo(
-    () => ({ ...state, login, register, logout, changePassword, deleteAccount, setAvatar, retry }),
-    [state, login, register, logout, changePassword, deleteAccount, setAvatar, retry],
+    () => ({ ...state, login, register, logout, changePassword, deleteAccount, setAvatar, setDarkMode, retry }),
+    [state, login, register, logout, changePassword, deleteAccount, setAvatar, setDarkMode, retry],
   )
   return <AuthContext value={value}>{children}</AuthContext>
 }

@@ -49,6 +49,28 @@ describe.skipIf(!testDatabaseUrl)('Account (e2e)', () => {
   const http = () => request(app.getHttpServer());
   const auth = () => ({ Authorization: `Bearer ${accessToken}` });
 
+  describe('dark mode', () => {
+    it('is off at first and is saved for the account', async () => {
+      const before = await http().get('/api/auth/me').set(auth()).expect(200);
+      expect(before.body.darkMode).toBe(false);
+
+      const res = await http().patch('/api/auth/me').set(auth()).send({ darkMode: true }).expect(200);
+      expect(res.body).toEqual({ darkMode: true });
+
+      // Another device gets it with its next session, other users keep theirs
+      const session = await http().post('/api/auth/refresh').set('Cookie', otherDeviceCookie).expect(200);
+      expect(session.body.user.darkMode).toBe(true);
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: nicoId } })).darkMode).toBe(false);
+    });
+
+    it('needs a sign-in and accepts nothing but the setting', async () => {
+      await http().patch('/api/auth/me').send({ darkMode: true }).expect(401);
+      await http().patch('/api/auth/me').set(auth()).send({ darkMode: 'yes' }).expect(400);
+      await http().patch('/api/auth/me').set(auth()).send({ darkMode: true, role: 'ADMIN' }).expect(400);
+      expect(await prisma.user.findUniqueOrThrow({ where: { id: kaiId } })).toMatchObject({ role: 'USER', darkMode: false });
+    });
+  });
+
   describe('change password', () => {
     it('needs the current password', async () => {
       const res = await http()

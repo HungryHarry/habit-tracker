@@ -6,7 +6,7 @@ export function PhotoViewer({ url, onClose }: { url: string | null; onClose: () 
     <Sheet title="Tagesfoto" onClose={onClose}>
       {url ? (
         // Always the whole photo, never cropped
-        <div className="mt-4 flex justify-center rounded-2xl bg-zinc-100 p-3">
+        <div className="mt-4 flex justify-center rounded-2xl bg-hair p-3">
           <img src={url} alt="Tagesfoto" className="block max-h-[70dvh] w-auto max-w-full" />
         </div>
       ) : (

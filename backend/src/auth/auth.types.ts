@@ -21,6 +21,7 @@ export type PublicUser = {
   role: Role;
   /** Short-lived signed link to the profile picture */
   avatarUrl: string | null;
+  darkMode: boolean;
 };
 
 export type AuthResult = {

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { isDark } from '../theme/theme'
 
 type AuthLayoutProps = {
   /** "bottom" places the content low on the screen, close to the thumb (login). */
@@ -16,7 +17,7 @@ export function AuthLayout({ align = 'top', title, intro, children, footer, top 
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-7 pt-16 pb-10">
       {align === 'bottom' && <div className="grow" />}
       {top ?? (
-        <img src="/logo.svg" alt="Vanarun" width="592" height="124" className="h-auto w-72" />
+        <img src={isDark() ? '/logo-dark.svg' : '/logo.svg'} alt="Vanarun" width="592" height="124" className="h-auto w-72" />
       )}
       <h1 className="mt-7 text-3xl font-bold tracking-tight">{title}</h1>
       <p className="mt-3 text-base text-muted">{intro}</p>
@@ -30,7 +31,7 @@ export function AuthLayout({ align = 'top', title, intro, children, footer, top 
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-danger">
+    <p role="alert" className="rounded-xl border border-danger-line bg-danger-soft px-3.5 py-3 text-sm text-danger-ink">
       {message}
     </p>
   )

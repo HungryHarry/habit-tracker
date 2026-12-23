@@ -14,7 +14,7 @@ export function TextField({ label, hint, ...inputProps }: TextFieldProps) {
         <input
         {...inputProps}
         aria-describedby={hint ? hintId : undefined}
-        className="h-12 rounded-xl border border-zinc-300 bg-white px-3.5 text-base font-normal text-ink outline-none focus:outline-2 focus:outline-offset-1 focus:outline-accent"
+        className="h-12 rounded-xl border border-field bg-card px-3.5 text-base font-normal text-ink outline-none focus:outline-2 focus:outline-offset-1 focus:outline-accent-ink"
         />
       </label>
       {hint && (

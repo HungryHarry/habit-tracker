@@ -1,13 +1,13 @@
 import { useId, useState, type ReactNode } from 'react'
 
-export const CATEGORY_CARD = 'rounded-2xl border border-line bg-white'
+export const CATEGORY_CARD = 'rounded-2xl border border-line bg-card'
 export const CATEGORY_BUTTON = 'flex min-h-[70px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-3 text-left'
 
 /** Icon, name and result of a category, the same for all cards. */
 export function CategoryHeader({ icon, name, result, since }: { icon: ReactNode; name: string; result: string; since: string }) {
   return (
     <>
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">{icon}</span>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">{icon}</span>
       <span className="flex min-w-0 grow flex-col gap-0.5 break-words">
         <span className="text-base leading-[22px] font-semibold">{name}</span>
         <span className="text-sm text-muted">

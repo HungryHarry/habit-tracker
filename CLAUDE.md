@@ -35,6 +35,7 @@
 ## Design
 - Quelle der Wahrheit sind die Wireframes im claude.ai-Artifact „Habit Tracker – Wireframes“: https://claude.ai/artifact/HhT4xSzc6z4u4cLV4jYwbJ (Slug `873808d2-93c2-4c27-9916-e4c6db9d1d35`). Vor jeder UI-Arbeit `project/canvas.json` und die betroffenen Boards neu lesen – der Inhaber ergänzt und ändert dort laufend Screens.
 - Look: minimalistisch, Inter, viel Weißraum, ein Akzent Violett `#9400D3` (Tokens in `frontend/src/index.css`). UI-Texte auf Deutsch.
+- Hell und dunkel (ADR-18): Farben nur über die Tokens (`bg-card`, `text-ink`, `border-field` …), nicht `bg-white` oder `zinc-*`. Text, Symbole und Linien in Violett nutzen `accent-ink`, Flächen mit weißer Schrift `accent`. Neue Screens in beiden Ansichten prüfen.
 - Weicht die Umsetzung bewusst vom Wireframe ab (z. B. weil es bei 390 px nicht passt), im PR und in der Antwort nennen.
 - Bei unklaren Abläufen, die das Wireframe nicht zeigt: nachfragen statt raten.
 

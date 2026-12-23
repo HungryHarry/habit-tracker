@@ -24,13 +24,13 @@ export function Avatar({ username, url, size, muted = false }: AvatarProps) {
 
   if (url && url !== failedUrl) {
     return (
-      <span aria-hidden="true" className={`${base} bg-line`}>
+      <span aria-hidden="true" className={`${base} bg-fill`}>
         <img src={url} alt="" className="size-full object-cover" onError={() => setFailedUrl(url)} />
       </span>
     )
   }
   return (
-    <span aria-hidden="true" className={`${base} font-semibold text-zinc-700 ${muted ? 'bg-zinc-100' : 'bg-line'}`}>
+    <span aria-hidden="true" className={`${base} font-semibold text-ink-soft ${muted ? 'bg-hair' : 'bg-fill'}`}>
       {username.charAt(0).toUpperCase()}
     </span>
   )

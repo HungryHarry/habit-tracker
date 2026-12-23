@@ -35,7 +35,7 @@ export function RegisterPage() {
       title="Account erstellen"
       intro="Die Registrierung ist nur mit Einladungscode möglich."
       top={
-        <Link to="/login" aria-label="Zurück zum Login" className="-ml-2 flex size-10 items-center justify-center rounded-full hover:bg-zinc-100">
+        <Link to="/login" aria-label="Zurück zum Login" className="-ml-2 flex size-10 items-center justify-center rounded-full hover:bg-hair">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" />
           </svg>
@@ -44,7 +44,7 @@ export function RegisterPage() {
       footer={
         <>
           Schon einen Account?{' '}
-          <Link to="/login" className="font-semibold text-accent hover:text-accent-hover">
+          <Link to="/login" className="font-semibold text-accent-ink hover:text-accent-ink-hover">
             Anmelden
           </Link>
         </>

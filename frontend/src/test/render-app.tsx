@@ -9,7 +9,7 @@ import { releaseRequests, setAccessToken } from '../lib/api'
 type Answer = { status: number; body?: unknown } | undefined
 type Handler = (path: string, init: RequestInit) => Answer | Promise<Answer>
 
-export const testUser = { id: 'u1', username: 'kai_90', email: 'kai@example.com', role: 'USER', avatarUrl: null }
+export const testUser = { id: 'u1', username: 'kai_90', email: 'kai@example.com', role: 'USER', avatarUrl: null, darkMode: false }
 
 /**
  * Renders the app at a path with a fake backend. Health and refresh have

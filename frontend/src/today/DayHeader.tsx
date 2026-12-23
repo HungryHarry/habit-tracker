@@ -17,7 +17,7 @@ export function DayHeader({ day }: { day: DayView | undefined }) {
           <h1 aria-label={dayTitle(day.dayNumber, day.isToday)} className="flex items-center gap-2 text-3xl font-bold tracking-tight whitespace-nowrap">
             DAY {day.dayNumber}
             {day.isToday && (
-              <span className="rounded-full bg-accent-soft px-2.5 text-sm leading-7 font-semibold tracking-normal text-accent-hover">Heute</span>
+              <span className="rounded-full bg-accent-soft px-2.5 text-sm leading-7 font-semibold tracking-normal text-accent-ink-hover">Heute</span>
             )}
           </h1>
         ) : (
@@ -57,7 +57,7 @@ function ArrowButton({ label, disabled, onClick, path }: { label: string; disabl
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-11 items-center justify-center rounded-full text-ink disabled:text-zinc-300"
+      className="flex size-11 items-center justify-center rounded-full text-ink disabled:text-field"
     >
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={path} />

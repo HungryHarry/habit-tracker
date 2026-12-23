@@ -30,9 +30,9 @@ export function PastDayPage() {
         </p>
       )}
       {query.isError && (
-        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-white p-4">
+        <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-card p-4">
           <p>Dieser Tag konnte nicht geladen werden.</p>
-          <button type="button" onClick={() => void query.refetch()} className="font-semibold text-accent">
+          <button type="button" onClick={() => void query.refetch()} className="font-semibold text-accent-ink">
             Erneut versuchen
           </button>
         </div>
@@ -50,12 +50,12 @@ function DoneDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
     <>
       <DoneBanner text="Diesen Tag hast du gerockt!" />
       <h2 className="mx-1 mt-7 mb-2.5 text-sm font-semibold text-muted">Deine Einträge</h2>
-      <ul className="flex flex-col rounded-2xl border border-line bg-white px-4 py-1">
+      <ul className="flex flex-col rounded-2xl border border-line bg-card px-4 py-1">
         {dayTasks(day).map((task) => (
-          <li key={task.key} className="flex min-h-12 items-center justify-between gap-3 border-b border-zinc-100 text-[15px] last:border-b-0">
+          <li key={task.key} className="flex min-h-12 items-center justify-between gap-3 border-b border-hair text-[15px] last:border-b-0">
             <span className="min-w-0 break-words">{task.title}</span>
             {task.key === 'photo' ? (
-              <button type="button" onClick={onPhoto} className="flex h-11 items-center font-semibold text-accent">
+              <button type="button" onClick={onPhoto} className="flex h-11 items-center font-semibold text-accent-ink">
                 ansehen
               </button>
             ) : (
@@ -79,7 +79,7 @@ function OpenDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
           const content = (
             <>
               <span
-                className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${done ? 'bg-accent-soft text-accent' : 'bg-zinc-100 text-zinc-700'}`}
+                className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${done ? 'bg-accent-soft text-accent-ink' : 'bg-hair text-ink-soft'}`}
               >
                 {task.icon}
               </span>
@@ -94,11 +94,11 @@ function OpenDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
                   </svg>
                 </span>
               ) : (
-                <span role="img" aria-label="offen, nicht mehr änderbar" className="size-9 shrink-0 rounded-full border-2 border-dashed border-zinc-300 bg-zinc-100" />
+                <span role="img" aria-label="offen, nicht mehr änderbar" className="size-9 shrink-0 rounded-full border-2 border-dashed border-field bg-hair" />
               )}
             </>
           )
-          const row = 'flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border border-line bg-white px-3.5 py-3 text-left'
+          const row = 'flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border border-line bg-card px-3.5 py-3 text-left'
           return (
             <li key={task.key}>
               {task.key === 'photo' && done ? (

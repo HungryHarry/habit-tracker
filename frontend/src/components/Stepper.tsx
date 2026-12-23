@@ -51,14 +51,14 @@ type StepperFieldProps = {
 
 /** Look of every stepper; what the text means is up to the caller. */
 export function StepperField({ id, text, inputMode, onText, unit, stepLabel, onLess, onMore }: StepperFieldProps) {
-  const buttonClass = 'size-12 shrink-0 rounded-xl border border-zinc-300 bg-white text-[22px] disabled:opacity-40'
+  const buttonClass = 'size-12 shrink-0 rounded-xl border border-field bg-card text-[22px] disabled:opacity-40'
 
   return (
     <div className="mt-2 flex items-center gap-3">
       <button type="button" className={buttonClass} aria-label={`${stepLabel} weniger`} disabled={!onLess} onClick={() => onLess?.()}>
         −
       </button>
-      <div className="flex h-12 min-w-0 grow items-center justify-center gap-1.5 rounded-xl border border-zinc-300 focus-within:outline-2 focus-within:outline-accent">
+      <div className="flex h-12 min-w-0 grow items-center justify-center gap-1.5 rounded-xl border border-field focus-within:outline-2 focus-within:outline-accent-ink">
         <input
           id={id}
           type="text"

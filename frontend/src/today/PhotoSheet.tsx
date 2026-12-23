@@ -18,7 +18,7 @@ type PhotoSheetProps = {
 }
 
 const outline =
-  'flex h-12 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold text-ink disabled:opacity-60'
+  'flex h-12 items-center justify-center gap-2 rounded-xl border border-field bg-card text-[15px] font-semibold text-ink disabled:opacity-60'
 
 /**
  * Daily photo upload (wireframes 9 and 9b). The preview is at most 392 px high like the
@@ -47,7 +47,7 @@ export function PhotoSheet({ photoUrl, hasPhoto, dayNumber, pending, error, onSa
     <Sheet title="Tagesfoto" onClose={onClose}>
       {shown ? (
         <>
-          <div className="mt-5 flex flex-col items-center gap-2 rounded-2xl bg-zinc-100 p-3">
+          <div className="mt-5 flex flex-col items-center gap-2 rounded-2xl bg-hair p-3">
             {picked ? (
               <>
                 {/* Preview of what the server stores: the whole photo with frame and label */}
@@ -74,8 +74,8 @@ export function PhotoSheet({ photoUrl, hasPhoto, dayNumber, pending, error, onSa
         </>
       ) : (
         <>
-          <div className="mt-5 flex h-[calc(min(392px,40dvh)+54px)] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-zinc-300 bg-ground px-6 text-center">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+          <div className="mt-5 flex h-[calc(min(392px,40dvh)+54px)] w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-field bg-ground px-6 text-center">
+            <span className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
               <CameraIcon size={28} />
             </span>
             <span className="text-base font-semibold">{hasPhoto ? 'Dein Foto wird geladen …' : 'Noch kein Foto für heute'}</span>
@@ -107,12 +107,12 @@ export function PhotoSheet({ photoUrl, hasPhoto, dayNumber, pending, error, onSa
         type="button"
         disabled={!file || pending}
         onClick={() => file && onSave(file)}
-        className="mt-6 h-13 rounded-[14px] bg-accent text-base font-semibold text-white hover:bg-accent-hover disabled:bg-zinc-100 disabled:text-muted"
+        className="mt-6 h-13 rounded-[14px] bg-accent text-base font-semibold text-white hover:bg-accent-hover disabled:bg-hair disabled:text-muted"
       >
         {pending ? 'Wird hochgeladen …' : 'Speichern'}
       </button>
       {photoUrl && !file && (
-        <button type="button" disabled={pending} onClick={onRemove} className="mt-3 h-12 rounded-[14px] text-base font-semibold text-danger disabled:opacity-60">
+        <button type="button" disabled={pending} onClick={onRemove} className="mt-3 h-12 rounded-[14px] text-base font-semibold text-danger-ink disabled:opacity-60">
           Foto entfernen
         </button>
       )}

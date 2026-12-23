@@ -66,7 +66,7 @@ export function AppShell() {
   return (
     <div className="mx-auto min-h-dvh w-full max-w-md pb-[calc(68px+max(8px,env(safe-area-inset-bottom)-12px)+24px)]">
       <Outlet />
-      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[max(8px,env(safe-area-inset-bottom)-12px)]">
+      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 border-t border-line bg-card pb-[max(8px,env(safe-area-inset-bottom)-12px)]">
         <div className="mx-auto grid h-[68px] max-w-md grid-cols-4">
           {TABS.map((tab) => {
             // Past days belong to "Heute", sub pages of the account to "Account"

@@ -50,13 +50,13 @@ export function FriendsPage() {
             placeholder={`Nutzername, mind. ${MIN_SEARCH_LENGTH} Zeichen`}
             autoCapitalize="none"
             autoComplete="off"
-            className="h-12 min-w-0 grow rounded-xl border border-zinc-300 bg-white px-3.5 text-base outline-none focus:outline-2 focus:outline-accent"
+            className="h-12 min-w-0 grow rounded-xl border border-field bg-card px-3.5 text-base outline-none focus:outline-2 focus:outline-accent-ink"
           />
           <button type="submit" className="h-12 rounded-xl bg-accent px-[18px] text-[15px] font-semibold text-white hover:bg-accent-hover">
             Suchen
           </button>
         </div>
-        {hint && <p className="mx-1 mt-2 text-sm text-danger">{hint}</p>}
+        {hint && <p className="mx-1 mt-2 text-sm text-danger-ink">{hint}</p>}
       </form>
 
       {query ? <SearchResults query={query} onClear={clearSearch} /> : <FriendsOverviewSection />}
@@ -83,7 +83,7 @@ function SearchResults({ query, onClear }: { query: string; onClear: () => void 
     <section aria-label="Suchergebnisse">
       <div className="mx-1 mt-5 mb-2.5 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-muted">Ergebnisse für „{query}“</h2>
-        <button type="button" onClick={onClear} className="-mr-2 h-11 px-2 text-sm font-semibold text-accent">
+        <button type="button" onClick={onClear} className="-mr-2 h-11 px-2 text-sm font-semibold text-accent-ink">
           Abbrechen
         </button>
       </div>
@@ -95,7 +95,7 @@ function SearchResults({ query, onClear }: { query: string; onClear: () => void 
       {results?.exact && (
         <>
           <span className="mx-1 mb-2 block text-[13px] font-medium text-muted">Genauer Treffer</span>
-          <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-3.5">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-card p-3.5">
             <Avatar username={results.exact.username} url={results.exact.avatarUrl} size={64} />
             <span className="grow text-[17px] font-semibold">@{results.exact.username}</span>
             <RequestButton result={results.exact} pending={request.isPending} onRequest={(name) => request.mutate(name)} />
@@ -106,9 +106,9 @@ function SearchResults({ query, onClear }: { query: string; onClear: () => void 
       {results && results.similar.length > 0 && (
         <>
           <span className="mx-1 mt-[18px] mb-2 block text-[13px] font-medium text-muted">Ähnliche Treffer</span>
-          <ul className="flex flex-col rounded-2xl border border-line bg-white px-3.5 py-1">
+          <ul className="flex flex-col rounded-2xl border border-line bg-card px-3.5 py-1">
             {results.similar.map((result, index) => (
-              <li key={result.username} className={`flex h-[60px] items-center gap-3 ${index > 0 ? 'border-t border-zinc-100' : ''}`}>
+              <li key={result.username} className={`flex h-[60px] items-center gap-3 ${index > 0 ? 'border-t border-hair' : ''}`}>
                 <Avatar username={result.username} url={result.avatarUrl} size={36} muted />
                 <span className="grow text-[15px] font-medium">@{result.username}</span>
                 <RequestButton result={result} pending={request.isPending} onRequest={(name) => request.mutate(name)} />
@@ -141,7 +141,7 @@ function RequestButton({ result, pending, onRequest }: { result: SearchResult; p
       onClick={() => onRequest(result.username)}
       aria-label={actionable ? `${BUTTON_LABELS[result.relation]}: @${result.username}` : undefined}
       className={`h-10 shrink-0 rounded-[10px] px-3.5 text-sm font-semibold ${
-        actionable ? 'bg-ink text-white disabled:opacity-60' : 'bg-zinc-100 text-muted'
+        actionable ? 'bg-ink text-ground disabled:opacity-60' : 'bg-hair text-muted'
       }`}
     >
       {BUTTON_LABELS[result.relation]}
@@ -165,9 +165,9 @@ function FriendsOverviewSection() {
   if (overview.isPending) return <p role="status" className="mx-1 mt-6 text-muted">Freunde werden geladen …</p>
   if (overview.isError) {
     return (
-      <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-white p-4">
+      <div role="alert" className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line bg-card p-4">
         <p>Deine Freunde konnten nicht geladen werden.</p>
-        <button type="button" onClick={() => void overview.refetch()} className="font-semibold text-accent">
+        <button type="button" onClick={() => void overview.refetch()} className="font-semibold text-accent-ink">
           Erneut versuchen
         </button>
       </div>
@@ -185,7 +185,7 @@ function FriendsOverviewSection() {
           </h2>
           <ul className="flex flex-col gap-2">
             {incoming.map((req) => (
-              <li key={req.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-3.5 py-3">
+              <li key={req.id} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-3">
                 <Avatar username={req.username} url={req.avatarUrl} size={40} />
                 <span className="grow text-[15px] font-semibold">@{req.username}</span>
                 <button
@@ -193,7 +193,7 @@ function FriendsOverviewSection() {
                   aria-label={`Anfrage von ${req.username} ablehnen`}
                   disabled={respond.isPending}
                   onClick={() => respond.mutate({ id: req.id, accept: false })}
-                  className="flex size-11 items-center justify-center rounded-xl border border-zinc-300 bg-white text-muted"
+                  className="flex size-11 items-center justify-center rounded-xl border border-field bg-card text-muted"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                     <path d="M6 6l12 12M18 6L6 18" />
@@ -225,10 +225,10 @@ function FriendsOverviewSection() {
         ) : (
           <ul className="flex flex-col gap-2">
             {friends.map((friend) => (
-              <li key={friend.username} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-3.5 py-3">
+              <li key={friend.username} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-3">
                 <Avatar username={friend.username} url={friend.avatarUrl} size={40} />
                 <span className="grow text-[15px] font-semibold">@{friend.username}</span>
-                <span className={`text-[15px] font-semibold ${friend.done ? 'text-accent' : 'text-muted'}`}>
+                <span className={`text-[15px] font-semibold ${friend.done ? 'text-accent-ink' : 'text-muted'}`}>
                   {friend.done ? 'geschafft' : `${friend.completedCount}/5`}
                 </span>
                 <button
@@ -238,7 +238,7 @@ function FriendsOverviewSection() {
                     setToast(null)
                     setRemoving(friend)
                   }}
-                  className="-my-2 -mr-2.5 -ml-1 flex size-11 shrink-0 items-center justify-center text-zinc-500"
+                  className="-my-2 -mr-2.5 -ml-1 flex size-11 shrink-0 items-center justify-center text-subtle"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="9" cy="8" r="3.2" />

@@ -34,7 +34,7 @@ export function HabitSummary({ summary }: { summary: HistorySummary }) {
   const segments = items.filter(([, count]) => count > 0)
 
   return (
-    <section aria-labelledby={titleId} className="mt-4 flex flex-col rounded-2xl border border-line bg-white p-4">
+    <section aria-labelledby={titleId} className="mt-4 flex flex-col rounded-2xl border border-line bg-card p-4">
       <div className="flex items-baseline justify-between">
         <h2 id={titleId} className="text-base leading-[22px] font-semibold">
           {formatPercent(done, total)} perfekte Tage
@@ -49,7 +49,7 @@ export function HabitSummary({ summary }: { summary: HistorySummary }) {
         <div
           role="img"
           aria-label={`${done} von ${total} Tagen alles geschafft, ${partial} teilweise, ${missed} nichts`}
-          className={`flex h-5 gap-0.5 overflow-hidden rounded-[10px] ${total === 0 ? 'bg-zinc-100' : 'bg-white'}`}
+          className={`flex h-5 gap-0.5 overflow-hidden rounded-[10px] ${total === 0 ? 'bg-hair' : 'bg-card'}`}
         >
           {segments.map(([status, count], i) => (
             <div
@@ -87,13 +87,13 @@ export function HabitSummary({ summary }: { summary: HistorySummary }) {
         className={`grid transition-[grid-template-rows,opacity] duration-[280ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${infoOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
       >
         <div className="min-h-0 overflow-hidden">
-          <p role="note" className="mt-2.5 rounded-xl bg-zinc-100 px-3 py-2.5 text-[13px] leading-[18px] text-zinc-700">
+          <p role="note" className="mt-2.5 rounded-xl bg-hair px-3 py-2.5 text-[13px] leading-[18px] text-ink-soft">
             {TIPPING_POINT_INFO}
           </p>
         </div>
       </div>
 
-      <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-zinc-100 pt-3">
+      <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-hair pt-3">
         {items.map(([status, count]) => (
           <div key={status} className="flex min-w-0 items-center gap-2">
             <LegendIcon status={status} />
@@ -117,7 +117,7 @@ function LegendIcon({ status }: { status: DayStatus }) {
     <span
       role="img"
       aria-label={STATUS_LABEL[status]}
-      className={`flex size-5 shrink-0 items-center justify-center rounded-full ${BAR_COLOR[status]} ${status === 'partial' ? 'border-[1.5px] border-accent text-accent' : 'text-white'}`}
+      className={`flex size-5 shrink-0 items-center justify-center rounded-full ${BAR_COLOR[status]} ${status === 'partial' ? 'border-[1.5px] border-accent-ink text-accent-ink' : 'text-white'}`}
     >
       <svg width={missed ? 11 : 12} height={missed ? 11 : 12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={missed ? 'M6 6l12 12M18 6L6 18' : 'M5 12.5l4.5 4.5L19 7.5'} />

@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { authErrorMessage } from '../auth/error-messages'
@@ -7,11 +8,13 @@ import { FormError } from '../components/AuthLayout'
 import { Avatar } from '../components/Avatar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Sheet } from '../components/Sheet'
+import { SwitchTrack } from '../components/SwitchTrack'
 import { TextField } from '../components/TextField'
 import { AdminBadge } from '../invites/InvitePage'
 import { clearSnapshotEntries } from '../lib/snapshot'
 import { checkImageFile, prepareImage } from '../photos/prepare-image'
 import { PhotoPicker } from '../photos/PhotoPicker'
+import { inkWipe } from '../theme/ink-wipe'
 import { ENTRIES_QUERY_KEY, entriesApi } from '../today/entries-api'
 
 type Dialog = 'password' | 'reset' | 'delete' | null
@@ -37,7 +40,7 @@ export function AccountPage() {
       <ProfileCard />
 
       <h2 className="mx-1 mt-6 mb-2.5 text-sm font-semibold text-muted">Einstellungen</h2>
-      <div className="flex flex-col rounded-2xl border border-line bg-white px-4">
+      <div className="flex flex-col rounded-2xl border border-line bg-card px-4">
         <button
           type="button"
           onClick={() => {
@@ -83,6 +86,7 @@ export function AccountPage() {
             <Chevron />
           </Link>
         )}
+        <DarkModeSwitch />
         <button type="button" onClick={() => void logout()} className="flex h-14 items-center gap-3 text-left text-[15px] font-medium">
           <RowIcon>
             <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
@@ -94,7 +98,7 @@ export function AccountPage() {
       </div>
 
       <h2 className="mx-1 mt-6 mb-2.5 text-sm font-semibold text-muted">Gefahrenzone</h2>
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-4">
         <p className="text-sm text-muted">Einen neuen Streak starten</p>
         <button
           type="button"
@@ -107,7 +111,7 @@ export function AccountPage() {
         <button
           type="button"
           onClick={() => setDialog('delete')}
-          className="h-11 rounded-xl border border-red-300 bg-white text-[15px] font-semibold text-danger"
+          className="h-11 rounded-xl border border-danger-line bg-card text-[15px] font-semibold text-danger-ink"
         >
           Account löschen
         </button>
@@ -153,7 +157,7 @@ function ProfileCard() {
   }
 
   return (
-    <section aria-label="Profil" className="mt-5 flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-4">
+    <section aria-label="Profil" className="mt-5 flex flex-col gap-3.5 rounded-2xl border border-line bg-card p-4">
       <div className="flex items-center gap-4">
         <Avatar username={user.username} url={user.avatarUrl} size={80} />
         <div className="flex min-w-0 flex-col gap-0.5">
@@ -165,7 +169,7 @@ function ProfileCard() {
       <PhotoPicker
         onPick={(file) => void change(file)}
         disabled={pending}
-        className="h-11 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold text-ink disabled:opacity-60"
+        className="h-11 rounded-xl border border-field bg-card text-[15px] font-semibold text-ink disabled:opacity-60"
       >
         {pending ? 'Wird gespeichert …' : user.avatarUrl ? 'Profilbild ändern' : 'Profilbild hochladen'}
       </PhotoPicker>
@@ -179,7 +183,42 @@ function ProfileCard() {
   )
 }
 
-const ROW = 'flex h-14 items-center gap-3 border-b border-zinc-100 text-left text-[15px] font-medium'
+/** Dark mode (F19). A failed save turns it back, with the reason below the switch. */
+function DarkModeSwitch() {
+  const { user, setDarkMode } = useAuth()
+  const [error, setError] = useState<string | null>(null)
+  const trackRef = useRef<HTMLSpanElement>(null)
+  const on = user?.darkMode ?? false
+
+  function toggle() {
+    inkWipe(trackRef.current!, () => {
+      // The browser takes its picture of the new look right after this
+      flushSync(() => {
+        setError(null)
+        setDarkMode(!on).catch((err: unknown) => setError(authErrorMessage(err)))
+      })
+    })
+  }
+
+  return (
+    <div className="border-b border-hair">
+      <button type="button" role="switch" aria-checked={on} onClick={toggle} className="flex h-14 w-full items-center gap-3 text-left text-[15px] font-medium">
+        <RowIcon>
+          <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" />
+        </RowIcon>
+        <span className="grow">Dark Mode</span>
+        <SwitchTrack ref={trackRef} on={on} />
+      </button>
+      {error && (
+        <div className="pb-3">
+          <FormError message={error} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+const ROW = 'flex h-14 items-center gap-3 border-b border-hair text-left text-[15px] font-medium'
 
 function RowIcon({ children }: { children: ReactNode }) {
   return (
@@ -271,7 +310,7 @@ function ResetTrackerDialog({ onCancel }: { onCancel: () => void }) {
         >
           {pending ? 'Wird zurückgesetzt …' : 'Bestätigen'}
         </button>
-        <button type="button" onClick={onCancel} className="h-12 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold">
+        <button type="button" onClick={onCancel} className="h-12 rounded-xl border border-field bg-card text-[15px] font-semibold">
           Abbrechen
         </button>
       </div>
@@ -309,7 +348,7 @@ function DeleteAccountDialog({ onCancel }: { onCancel: () => void }) {
         <button type="submit" disabled={pending} className="mt-2 h-12 rounded-xl bg-danger text-[15px] font-semibold text-white disabled:opacity-60">
           {pending ? 'Wird gelöscht …' : 'Endgültig löschen'}
         </button>
-        <button type="button" onClick={onCancel} className="h-12 rounded-xl border border-zinc-300 bg-white text-[15px] font-semibold">
+        <button type="button" onClick={onCancel} className="h-12 rounded-xl border border-field bg-card text-[15px] font-semibold">
           Abbrechen
         </button>
       </form>
