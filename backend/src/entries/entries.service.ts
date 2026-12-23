@@ -1,6 +1,8 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
-import type { DailyEntry } from '../generated/prisma/client.js';
+import type { DailyEntry, HabitSelection } from '../generated/prisma/client.js';
+import { builtInHabit, countCompleted, isDone, isValidValue, selectionOn, valueRule, type EntryRow, type ValueRule } from '../habits/catalog.js';
+import { HabitsService, lockUser } from '../habits/habits.service.js';
 import { processDailyPhoto } from '../photos/image.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { dailyPhotoKey, dailyPhotoPrefix, signedUrlOrNull } from '../storage/photo-keys.js';
@@ -9,14 +11,27 @@ import { berlinDay, daysBetween, dayToDate } from './berlin-day.js';
 import type { UpdateEntryInput } from './entries.schemas.js';
 import { dayNumber, summarize, TASK_COUNT, type HistorySummary } from './history.js';
 
-export { TASK_COUNT };
-
 export type EntryValues = {
   pagesRead: number | null;
   hasPhoto: boolean;
   weightKg: number | null;
   sport: { type: string; minutes: number } | null;
   mobilityMinutes: number | null;
+};
+
+/** One of the 5 habits that applied on a day. */
+export type DayHabit = {
+  /** Key of a built-in habit or id of an own one */
+  key: string;
+  name: string;
+  unit: string;
+  own: boolean;
+  /** Stays true when the value was deleted because the habit was deselected later */
+  done: boolean;
+  /** Only for own habits; built-in ones have their values in `entry` */
+  value: number | null;
+  /** Which values an own habit accepts */
+  rule: ValueRule | null;
 };
 
 export type DayView = {
@@ -28,6 +43,7 @@ export type DayView = {
   done: boolean;
   /** Last weight tracked before today, to start from when entering a new one; always null for past days */
   previousWeightKg: number | null;
+  habits: DayHabit[];
   entry: EntryValues & {
     /** Short-lived signed link to the daily photo; only ever sent to its owner. */
     photoUrl: string | null;
@@ -61,34 +77,25 @@ export function toEntryValues(entry: DailyEntry | null): EntryValues {
   };
 }
 
-/** A task counts as done when its field is set (see ADR-2). */
-export function countCompleted(values: EntryValues): number {
-  return [
-    values.pagesRead !== null,
-    values.hasPhoto,
-    values.weightKg !== null,
-    values.sport !== null,
-    values.mobilityMinutes !== null,
-  ].filter(Boolean).length;
-}
-
 @Injectable()
 export class EntriesService {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
+    private readonly habits: HabitsService,
   ) {}
 
-  private async toDayView(userId: string, date: string, entry: DailyEntry | null): Promise<DayView> {
-    const values = toEntryValues(entry);
-    const completedCount = countCompleted(values);
+  private async toDayView(userId: string, date: string, entry: EntryRow | null): Promise<DayView> {
     const isToday = date === this.today();
-    const [firstDay, photoUrl, previousWeightKg] = await Promise.all([
+    const [firstDay, selections, photoUrl, previousWeightKg] = await Promise.all([
       this.firstDay(userId),
+      this.selections(userId),
       signedUrlOrNull(this.storage, entry?.photoKey ?? null),
       isToday ? this.weightBefore(userId, date) : null,
     ]);
+    const selection = selectionOn(selections, date);
+    const completedCount = countCompleted(entry, selection);
     return {
       date,
       dayNumber: dayNumber(firstDay, date),
@@ -96,8 +103,34 @@ export class EntriesService {
       completedCount,
       done: completedCount === TASK_COUNT,
       previousWeightKg,
-      entry: { ...values, photoUrl },
+      habits: await this.dayHabits(userId, selection, entry),
+      entry: { ...toEntryValues(entry), photoUrl },
     };
+  }
+
+  private selections(userId: string): Promise<HabitSelection[]> {
+    return this.prisma.habitSelection.findMany({ where: { userId } });
+  }
+
+  private async dayHabits(userId: string, selection: string[], entry: EntryRow | null): Promise<DayHabit[]> {
+    const ownKeys = selection.filter((key) => !builtInHabit(key));
+    // Including deleted ones: past days still show their names
+    const own = ownKeys.length === 0 ? [] : await this.prisma.habit.findMany({ where: { userId, id: { in: ownKeys } } });
+    return selection.flatMap((key): DayHabit[] => {
+      const done = isDone(entry, key);
+      const builtIn = builtInHabit(key);
+      if (builtIn) return [{ ...builtIn, own: false, done, value: null, rule: null }];
+      const habit = own.find(({ id }) => id === key);
+      if (!habit) return [];
+      const value = entry?.habitValues.find(({ habitId }) => habitId === key)?.value;
+      return [{ key, name: habit.name, unit: habit.unit, own: true, done, value: value ? Number(value) : null, rule: valueRule(habit.unit) }];
+    });
+  }
+
+  private assertSelected(selection: string[], keys: string[]): void {
+    if (!keys.every((key) => selection.includes(key))) {
+      throw new ConflictException({ code: 'HABIT_NOT_SELECTED', message: 'This is not one of your 5 habits' });
+    }
   }
 
   private async weightBefore(userId: string, date: string): Promise<number | null> {
@@ -139,6 +172,7 @@ export class EntriesService {
     }
     const entry = await this.prisma.dailyEntry.findUnique({
       where: { userId_date: { userId, date: dayToDate(date) } },
+      include: { habitValues: true },
     });
     return this.toDayView(userId, date, entry);
   }
@@ -157,10 +191,34 @@ export class EntriesService {
       ...(input.mobilityMinutes !== undefined && { mobilityMinutes: input.mobilityMinutes }),
     };
 
-    const entry = await this.prisma.dailyEntry.upsert({
-      where: { userId_date: { userId, date: dayToDate(date) } },
-      create: { userId, date: dayToDate(date), ...data },
-      update: data,
+    const values = Object.entries(input.habitValues ?? {});
+
+    const entry = await this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
+      this.assertSelected(await this.habits.current(tx, userId), changedHabits(input));
+      if (values.length > 0) {
+        const own = await tx.habit.findMany({ where: { userId, id: { in: values.map(([id]) => id) } } });
+        const valid = values.every(([id, value]) => value === null || isValidValue(own.find((habit) => habit.id === id)?.unit ?? '', value));
+        if (!valid) throw new BadRequestException({ code: 'INVALID_VALUE', message: 'Value is not possible for this unit' });
+      }
+
+      const { id: entryId } = await tx.dailyEntry.upsert({
+        where: { userId_date: { userId, date: dayToDate(date) } },
+        create: { userId, date: dayToDate(date), ...data },
+        update: data,
+      });
+      for (const [habitId, value] of values) {
+        if (value === null) {
+          await tx.habitValue.deleteMany({ where: { entryId, habitId } });
+        } else {
+          await tx.habitValue.upsert({
+            where: { entryId_habitId: { entryId, habitId } },
+            create: { entryId, habitId, value },
+            update: { value },
+          });
+        }
+      }
+      return tx.dailyEntry.findUniqueOrThrow({ where: { id: entryId }, include: { habitValues: true } });
     });
     return this.toDayView(userId, date, entry);
   }
@@ -171,6 +229,7 @@ export class EntriesService {
     if (!this.storage.enabled) {
       throw new ServiceUnavailableException({ code: 'STORAGE_DISABLED', message: 'Photo upload is not available' });
     }
+    this.assertSelected(await this.habits.current(this.prisma, userId), ['photo']);
     const image = await processDailyPhoto(upload, dayNumber(await this.firstDay(userId), date));
     const key = dailyPhotoKey(userId, date);
     await this.storage.put(key, image, 'image/jpeg');
@@ -181,6 +240,7 @@ export class EntriesService {
       where,
       create: { userId, date: dayToDate(date), photoKey: key },
       update: { photoKey: key },
+      include: { habitValues: true },
     });
     if (previous?.photoKey) await this.storage.delete(previous.photoKey);
     return this.toDayView(userId, date, entry);
@@ -189,43 +249,61 @@ export class EntriesService {
   async removePhoto(userId: string, date: string): Promise<DayView> {
     this.assertToday(date);
     const where = { userId_date: { userId, date: dayToDate(date) } };
-    const existing = await this.prisma.dailyEntry.findUnique({ where });
+    const existing = await this.prisma.dailyEntry.findUnique({ where, include: { habitValues: true } });
     if (!existing?.photoKey) return this.toDayView(userId, date, existing);
-    const entry = await this.prisma.dailyEntry.update({ where, data: { photoKey: null } });
+    const entry = await this.prisma.dailyEntry.update({ where, data: { photoKey: null }, include: { habitValues: true } });
     await this.storage.delete(existing.photoKey);
     return this.toDayView(userId, date, entry);
   }
 
   /**
    * Starts a new series (F12): deletes all entries including today's and all daily
-   * photos, and makes today DAY 1. Profile picture and friendships stay.
+   * photos, and makes today DAY 1. Profile picture, friendships and the 5 habits stay.
    */
   async reset(userId: string): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.dailyEntry.deleteMany({ where: { userId } }),
-      this.prisma.user.update({ where: { id: userId }, data: { trackerResetAt: this.clock() } }),
-    ]);
+    await this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
+      const habits = await this.habits.current(tx, userId);
+      await tx.dailyEntry.deleteMany({ where: { userId } });
+      // Older selections and deleted habits were only kept for the past days
+      await tx.habitSelection.deleteMany({ where: { userId } });
+      await tx.habitSelection.create({ data: { userId, fromDate: dayToDate(this.today()), habits } });
+      await tx.habit.deleteMany({ where: { userId, deletedAt: { not: null } } });
+      await tx.user.update({ where: { id: userId }, data: { trackerResetAt: this.clock() } });
+    });
     // After the database, so no entry ever points at a deleted photo
     await this.storage.deletePrefix(dailyPhotoPrefix(userId));
   }
 
   /** Calendar, counters and weights for the stats tab. */
   async history(userId: string): Promise<HistoryView> {
-    const [firstDay, entries] = await Promise.all([
+    const [firstDay, selections, entries] = await Promise.all([
       this.firstDay(userId),
-      this.prisma.dailyEntry.findMany({ where: { userId }, orderBy: { date: 'asc' } }),
+      this.selections(userId),
+      this.prisma.dailyEntry.findMany({ where: { userId }, orderBy: { date: 'asc' }, include: { habitValues: true } }),
     ]);
     const today = this.today();
     const tracked = entries
-      .map((entry) => ({ date: entry.date.toISOString().slice(0, 10), values: toEntryValues(entry) }))
+      .map((entry) => ({ date: entry.date.toISOString().slice(0, 10), entry }))
       .filter(({ date }) => daysBetween(firstDay, date) >= 0 && daysBetween(date, today) >= 0);
     const days = tracked
-      .map(({ date, values }) => ({ date, completedCount: countCompleted(values) }))
+      .map(({ date, entry }) => ({ date, completedCount: countCompleted(entry, selectionOn(selections, date)) }))
       .filter((day) => day.completedCount > 0);
-    const weights = tracked.flatMap(({ date, values }) =>
-      values.weightKg === null ? [] : [{ dayNumber: dayNumber(firstDay, date), weightKg: values.weightKg }],
+    const weights = tracked.flatMap(({ date, entry }) =>
+      entry.weightKg === null ? [] : [{ dayNumber: dayNumber(firstDay, date), weightKg: Number(entry.weightKg) }],
     );
     const counts = new Map(days.map((day) => [day.date, day.completedCount]));
     return { firstDay, today, days, weights, summary: summarize(firstDay, today, counts) };
   }
+}
+
+/** Keys of the habits an update changes. */
+function changedHabits(input: UpdateEntryInput): string[] {
+  return [
+    ...(input.pagesRead !== undefined ? ['reading'] : []),
+    ...(input.weightKg !== undefined ? ['weight'] : []),
+    ...(input.sport !== undefined ? ['sport'] : []),
+    ...(input.mobilityMinutes !== undefined ? ['mobility'] : []),
+    ...Object.keys(input.habitValues ?? {}),
+  ];
 }

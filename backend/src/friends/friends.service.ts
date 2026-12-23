@@ -1,8 +1,9 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { berlinDay, dayToDate } from '../entries/berlin-day.js';
-import { countCompleted, TASK_COUNT, toEntryValues } from '../entries/entries.service.js';
+import { TASK_COUNT } from '../entries/history.js';
 import type { Friendship } from '../generated/prisma/client.js';
+import { countCompleted, selectionOn } from '../habits/catalog.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { signedUrlOrNull } from '../storage/photo-keys.js';
 import { PHOTO_STORAGE, type PhotoStorage } from '../storage/photo-storage.js';
@@ -184,14 +185,20 @@ export class FriendsService {
       .filter((row) => row.status === 'ACCEPTED')
       .map((row) => (row.requesterId === meId ? row.addressee : row.requester));
 
-    const entries = await this.prisma.dailyEntry.findMany({
-      where: { userId: { in: friendUsers.map((u) => u.id) }, date: dayToDate(berlinDay(this.clock())) },
-    });
+    const today = berlinDay(this.clock());
+    const friendIds = { in: friendUsers.map((u) => u.id) };
+    const [entries, selections] = await Promise.all([
+      this.prisma.dailyEntry.findMany({ where: { userId: friendIds, date: dayToDate(today) }, include: { habitValues: true } }),
+      this.prisma.habitSelection.findMany({ where: { userId: friendIds } }),
+    ]);
 
     const friends = (
       await Promise.all(
         friendUsers.map(async (user) => {
-          const completedCount = countCompleted(toEntryValues(entries.find((e) => e.userId === user.id) ?? null));
+          const completedCount = countCompleted(
+            entries.find((e) => e.userId === user.id) ?? null,
+            selectionOn(selections.filter((s) => s.userId === user.id), today),
+          );
           return {
             username: user.username,
             avatarUrl: await this.avatarUrl(user.avatarKey),

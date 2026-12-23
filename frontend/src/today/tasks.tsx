@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { EntryValues } from './entries-api'
+import type { DayHabit, DayView, EntryValues } from './entries-api'
 import { formatSport, formatWeight } from './format'
 
 export type TaskKey = 'reading' | 'photo' | 'weight' | 'sport' | 'mobility'
@@ -19,7 +19,7 @@ const icon = (path: ReactNode) => (
   </svg>
 )
 
-/** The 5 fixed daily tasks (ADR-2), in the order of the wireframes. */
+/** The built-in habits, in the order of the wireframes. */
 export const TASKS: Task[] = [
   {
     key: 'reading',
@@ -80,3 +80,52 @@ export const TASKS: Task[] = [
     value: (e) => (e.mobilityMinutes === null ? null : `${e.mobilityMinutes} Min.`),
   },
 ]
+
+const OWN_ICON = icon(
+  <>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M8.5 12l2.5 2.5 4.5-5" />
+  </>,
+)
+
+export type DayTask = {
+  key: string
+  title: string
+  prompt: string
+  icon: ReactNode
+  done: boolean
+  /** What to show when done: the value, or "erledigt" when it was deleted later */
+  value: string | null
+  /** Set for the built-in habits */
+  builtIn: Task | null
+  /** Set for own habits */
+  own: DayHabit | null
+}
+
+/** The 5 habits of a day, ready to display. */
+export function dayTasks(day: DayView): DayTask[] {
+  if (!day.habits) return TASKS.map((task) => builtInTask(task, day.entry, task.value(day.entry) !== null))
+  return day.habits.flatMap((habit): DayTask[] => {
+    if (!habit.own) {
+      const task = TASKS.find(({ key }) => key === habit.key)
+      return task ? [builtInTask(task, day.entry, habit.done)] : []
+    }
+    return [
+      {
+        key: habit.key,
+        title: habit.name,
+        prompt: `${habit.unit} eintragen`,
+        icon: OWN_ICON,
+        done: habit.done,
+        value: habit.value !== null ? `${habit.value.toLocaleString('de-DE')} ${habit.unit === 'Minuten' ? 'Min.' : habit.unit}` : habit.done ? 'erledigt' : null,
+        builtIn: null,
+        own: habit,
+      },
+    ]
+  })
+}
+
+function builtInTask(task: Task, entry: EntryValues, done: boolean): DayTask {
+  const { key, title, prompt, icon } = task
+  return { key, title, prompt, icon, done, value: done ? (task.value(entry) ?? 'erledigt') : null, builtIn: task, own: null }
+}

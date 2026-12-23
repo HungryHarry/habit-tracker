@@ -7,6 +7,9 @@ const MESSAGES: Record<string, string> = {
   EMAIL_TAKEN: 'Für diese E-Mail gibt es schon einen Account.',
   WRONG_PASSWORD: 'Das Passwort ist falsch.',
   UNSUPPORTED_IMAGE: 'Diese Datei können wir nicht als Bild lesen. Bitte nimm ein JPEG, PNG oder WebP.',
+  HABIT_EXISTS: 'Ein Habit mit diesem Namen gibt es schon.',
+  HABIT_LIMIT: 'Du hast schon 5 eigene Habits. Lösche eins, um ein neues anzulegen.',
+  HABIT_IN_USE: 'Dieses Habit ist gerade in deinen Five Habits und kann nicht gelöscht werden.',
   STORAGE_DISABLED: 'Der Foto-Upload ist gerade nicht verfügbar.',
 }
 

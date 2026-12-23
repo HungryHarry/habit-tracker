@@ -19,6 +19,8 @@ export const updateEntrySchema = z
       .nullable(),
     sport: z.object({ type: z.string().trim().min(1).max(50), minutes }).nullable(),
     mobilityMinutes: minutes.nullable(),
+    /** Own habits by id; the limits depend on the unit and are checked in the service */
+    habitValues: z.record(z.uuid(), z.number().nullable()).refine((values) => Object.keys(values).length > 0),
   })
   .partial()
   .strict()

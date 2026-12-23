@@ -3,7 +3,7 @@
 > Status: **v1.2**: MVP-Umfang abgestimmt, Freunde-Sicht und Suche nach Wireframe-Review präzisiert, Akzentfarbe Violett (2026-12-21).
 
 ## Vision
-Eine minimalistische Web-App, in der Nutzer:innen jeden Tag dieselben **5 festen Aufgaben** abhaken: lesen, Foto, Gewicht, Sport und Mobility. Ein Tag gilt als geschafft, wenn alle 5 erledigt sind. Am nächsten Tag geht es von vorne los.
+Eine minimalistische Web-App, in der Nutzer:innen jeden Tag ihre **5 Habits** abhaken: von Haus aus lesen, Foto, Gewicht, Sport und Mobility, auf Wunsch auch eigene. Ein Tag gilt als geschafft, wenn alle 5 erledigt sind. Am nächsten Tag geht es von vorne los.
 
 Das Projekt dient zugleich als Portfolio-Projekt: komplett selbst umgesetzt, KI-gestützt (Claude Code), nach professionellen Webentwicklungs-Standards (getrenntes Frontend/Backend, Tests, CI/CD, Deployment).
 
@@ -28,7 +28,7 @@ Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einla
 | T4 | 🏃 Sport | Sportart und Dauer | Sportart (Text), Minuten (Zahl > 0) |
 | T5 | 🧘 Stretching / Mobility | Dauer | Minuten (Zahl > 0) |
 
-Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
+Diese 5 sind für alle voreingestellt. Seit F14/F15 lassen sie sich gegen eigene Habits tauschen; es bleiben immer genau 5.
 
 ## MVP-Features
 | # | Feature | Beschreibung |
@@ -46,6 +46,8 @@ Die Aufgaben sind fest vorgegeben. Eigene Aufgaben kommen erst nach dem MVP.
 | F11 | Stats | Eigener Tab mit Monatskalender seit der Registrierung: geschafft (alle 5), teilweise (1–4), nichts. Darunter eine Statusleiste mit den Anteilen perfekter (alle 5), guter (1–4) und verpasster Tage und der Marke „Habit-Tipping Point“ bei 80 %. Der Text hängt davon ab, ob perfekte Tage allein über 80 % liegen, nur perfekte und gute zusammen oder keins von beidem (genau 80 % zählt nicht als darüber). Gezählt werden abgeschlossene Tage, heute erst, sobald alles geschafft ist. Darunter die Karte „Gewicht“ mit dem Verlauf aus der Tagesaufgabe T3: Linie, Startwert, aktueller Wert und Veränderung seit dem ersten Eintrag (mit dessen Tag, falls es an DAY 1 keinen gibt). Bei nur einem Eintrag erscheint ein Punkt ohne Veränderung, ohne Eintrag keine Karte |
 | F12 | Tracker zurücksetzen | Account → Gefahrenzone → „Habit-Tracker zurücksetzen“ startet nach Bestätigung eine neue Serie: Alle Einträge (auch heute) und Tagesfotos werden endgültig gelöscht, heute wird DAY 1 und der Stats-Kalender beginnt neu. Profilbild, Freundschaften und Account bleiben |
 | F13 | Freund entfernen | Symbol neben jeder Person in der Freundesliste; nach Bestätigung endet die Freundschaft für beide Seiten, und beide verschwinden aus der Liste der anderen Person. Wer wieder befreundet sein will, fragt neu an |
+| F14 | Five Habits auswählen | Account → „Five Habits“: genau 5 Habits auswählen, aus den 5 eingebauten und den eigenen. Die neue Auswahl gilt sofort ab heute. Eine Warnung nennt vorher die abgewählten Habits, denn deren Werte werden endgültig gelöscht, auch der Eintrag von heute. Vergangene Tage bleiben im Kalender so geschafft, wie sie waren, und zeigen dort „erledigt“ ohne Wert. Tagesfotos bleiben erhalten |
+| F15 | Eigene Habits | Bis zu 5 eigene Habits mit Name und Einheit (Minuten, kg, Stück, km, Schritte oder benutzerdefiniert). Löschen geht nur, solange das Habit nicht ausgewählt ist. Eigene Habits zählen im Kalender und für Freund:innen wie alle anderen; eine eigene Auswertung in den Stats gibt es noch nicht |
 
 ## Später (nach dem MVP)
 Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Tracker: Ideen und offene User Stories](https://claude.ai/artifact/MCmi4f2ncXJMECK74PQb3N) (nicht öffentlich). Beschlossene Features kommen von dort in dieses Dokument, gebaute ins [Changelog](CHANGELOG.md).
@@ -72,6 +74,8 @@ Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Track
 - **US19:** Als Nutzer:in möchte ich in einem Kalender sehen, an welchen Tagen ich alle Aufgaben geschafft habe.
 - **US20:** Als Nutzer:in möchte ich meinen Tracker zurücksetzen, um nach einer Pause mit einer neuen Serie bei DAY 1 neu anzufangen.
 - **US21:** Als Nutzer:in möchte ich Freund:innen wieder entfernen, damit wir unseren Fortschritt gegenseitig nicht mehr sehen.
+- **US22:** Als Nutzer:in möchte ich aus mehreren Habits meine 5 auswählen, die ich jeden Tag absolvieren möchte.
+- **US23:** Als Nutzer:in möchte ich eigene Habits mit passender Einheit anlegen und wieder löschen.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
@@ -80,7 +84,7 @@ Stand der Wireframes: helle Flächen, dunkle Schrift, eine Akzentfarbe **Violett
 
 ## Offene Fragen
 1. ~~Zielgruppe~~ → entschieden: ich und mein Freundeskreis, jede Person mit eigenem Account.
-2. ~~Frequenz~~ → entschieden: 5 feste Aufgaben, jeden Tag gleich.
+2. ~~Frequenz~~ → entschieden: immer 5 Habits pro Tag; welche, ist seit F14 wählbar.
 3. ~~Backend-Sprache~~ → entschieden: NestJS (TypeScript), siehe ADR-1 in [ARCHITECTURE.md](ARCHITECTURE.md)
 4. ~~Registrierung~~ → entschieden: nur mit Einladungscode.
 5. ~~Nachtragen und Korrigieren~~ → entschieden: nur am selben Tag; ab Mitternacht gesperrt.

@@ -34,6 +34,8 @@ model User {
   trackerResetAt DateTime? @map("tracker_reset_at")
 
   entries          DailyEntry[]
+  habits           Habit[]
+  habitSelections  HabitSelection[]
   createdInvites   InviteCode[]   @relation("CreatedInvites")
   usedInvite       InviteCode?    @relation("UsedInvite")
   sentRequests     Friendship[]   @relation("Requester")
@@ -43,7 +45,8 @@ model User {
   @@map("users")
 }
 
-/// One row per user and day; a task is done when its field is set (ADR-2)
+/// One row per user and day; a task is done when its field is set (ADR-2),
+/// it has a habit value, or it is listed in clearedHabits (ADR-15)
 model DailyEntry {
   id              String   @id @default(uuid())
   userId          String   @map("user_id")
@@ -55,13 +58,61 @@ model DailyEntry {
   sportType       String?  @map("sport_type") @db.VarChar(50)
   sportMinutes    Int?     @map("sport_minutes")
   mobilityMinutes Int?     @map("mobility_minutes")
+  /// Habits that were done on this day but whose values were deleted when they were deselected
+  clearedHabits   String[] @default([]) @map("cleared_habits")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habitValues HabitValue[]
 
   @@unique([userId, date])
   @@map("daily_entries")
+}
+
+/// Habit created by a user; the 5 built-in ones are defined in code (ADR-15)
+model Habit {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  name      String    @db.VarChar(40)
+  unit      String    @db.VarChar(20)
+  createdAt DateTime  @default(now()) @map("created_at")
+  /// Deleted habits keep their name for the past days they were part of
+  deletedAt DateTime? @map("deleted_at")
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  values HabitValue[]
+
+  @@index([userId])
+  @@map("habits")
+}
+
+/// Value of an own habit on one day
+model HabitValue {
+  entryId String  @map("entry_id")
+  habitId String  @map("habit_id")
+  value   Decimal @db.Decimal(9, 2)
+
+  entry DailyEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  habit Habit      @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@id([entryId, habitId])
+  @@index([habitId])
+  @@map("habit_values")
+}
+
+/// The 5 habits that apply from a day on, until the next row. No row: the 5 built-in ones
+model HabitSelection {
+  userId   String   @map("user_id")
+  /// Calendar day in Europe/Berlin
+  fromDate DateTime @map("from_date") @db.Date
+  /// Keys of built-in habits and ids of own habits
+  habits   String[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, fromDate])
+  @@map("habit_selections")
 }
 
 model InviteCode {

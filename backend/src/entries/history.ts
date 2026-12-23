@@ -1,6 +1,7 @@
+import { HABIT_COUNT } from '../habits/catalog.js';
 import { addDays, daysBetween } from './berlin-day.js';
 
-export const TASK_COUNT = 5;
+export const TASK_COUNT = HABIT_COUNT;
 
 export type DayStatus = 'done' | 'partial' | 'missed';
 
