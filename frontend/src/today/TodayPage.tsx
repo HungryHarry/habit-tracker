@@ -4,6 +4,7 @@ import { authErrorMessage } from '../auth/error-messages'
 import { prepareImage } from '../photos/prepare-image'
 import { ApiError } from '../lib/api'
 import { DayHeader } from './DayHeader'
+import { DoneBanner } from './DoneBanner'
 import { entriesApi, HISTORY_QUERY_KEY, PHOTOS_QUERY_KEY, TASK_COUNT, TODAY_QUERY_KEY, type DayView, type EntryUpdate } from './entries-api'
 import { PhotoSheet } from './PhotoSheet'
 import { TaskSheet } from './TaskSheet'
@@ -34,6 +35,7 @@ type Change =
 export function TodayPage() {
   const queryClient = useQueryClient()
   const [openTask, setOpenTask] = useState<DayTask | null>(null)
+  const [justDone, setJustDone] = useState(false)
   const today = useQuery({ queryKey: TODAY_QUERY_KEY, queryFn: entriesApi.today })
 
   const save = useMutation({
@@ -50,6 +52,8 @@ export function TodayPage() {
     onSuccess: async (day) => {
       // A list still on its way may be older than this change
       await queryClient.cancelQueries({ queryKey: TODAY_QUERY_KEY })
+      const before = queryClient.getQueryData<DayView>(TODAY_QUERY_KEY)
+      setJustDone(day.done && before?.done === false)
       queryClient.setQueryData<DayView>(TODAY_QUERY_KEY, day)
       void queryClient.invalidateQueries({ queryKey: HISTORY_QUERY_KEY })
       void queryClient.invalidateQueries({ queryKey: PHOTOS_QUERY_KEY })
@@ -90,7 +94,7 @@ export function TodayPage() {
 
       {day && (
         <>
-          {day.done ? <DoneBanner /> : <Progress completed={day.completedCount} />}
+          {day.done ? <DoneBanner celebrate={justDone} /> : <Progress completed={day.completedCount} />}
 
           <ul className="mt-6 flex flex-col gap-2.5">
             {dayTasks(day).map((task) => {
@@ -182,20 +186,6 @@ function Progress({ completed }: { completed: number }) {
           <div key={i} className={`h-1.5 rounded-full ${i < completed ? 'bg-accent' : 'bg-fill'}`} />
         ))}
       </div>
-    </section>
-  )
-}
-
-function DoneBanner() {
-  return (
-    <section className="mt-5 flex flex-col items-center gap-2.5 rounded-[20px] bg-accent px-6 py-7 text-center text-white">
-      <div className="flex size-16 items-center justify-center rounded-full bg-white text-accent">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
-      </div>
-      <h2 className="mt-1.5 text-2xl font-bold">Tag geschafft!</h2>
-      <p className="text-[15px]">Alle 5 Aufgaben erledigt. Morgen geht es weiter.</p>
     </section>
   )
 }
