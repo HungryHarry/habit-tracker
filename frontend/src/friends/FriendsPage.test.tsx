@@ -55,6 +55,46 @@ describe('FriendsPage', () => {
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/api/friends/requests/req-1/accept'))).toBe(true)
   })
 
+  describe('enlarging a profile picture', () => {
+    const avatarUrl = 'https://storage.example/lena.jpg'
+    const withPhoto = { ...overview, friends: [{ ...overview.friends[0], avatarUrl }, overview.friends[1]] }
+
+    async function openPhoto() {
+      renderApp('/friends', (path) => (path === '/api/friends' ? { status: 200, body: withPhoto } : signedIn(path)))
+      const user = userEvent.setup()
+      const button = await screen.findByRole('button', { name: 'Profilbild von @lena vergrößern' })
+      await user.click(button)
+      return { user, button, dialog: screen.getByRole('dialog', { name: 'Profilbild von @lena' }) }
+    }
+
+    it('shows the picture with the name', async () => {
+      const { dialog } = await openPhoto()
+      expect(dialog.querySelector('img')).toHaveAttribute('src', avatarUrl)
+      expect(within(dialog).getByText('@lena')).toBeInTheDocument()
+      expect(within(dialog).getByRole('button', { name: 'Profilbild schließen' })).toHaveFocus()
+    })
+
+    it('closes with the button, Escape or a tap beside the picture', async () => {
+      const { user, button } = await openPhoto()
+      await user.click(screen.getByRole('button', { name: 'Profilbild schließen' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(button).toHaveFocus()
+
+      await user.click(button)
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+      await user.click(button)
+      await user.click(screen.getByTestId('backdrop'))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('is not offered without a picture', async () => {
+      await openPhoto()
+      expect(screen.queryByRole('button', { name: 'Profilbild von @tom vergrößern' })).not.toBeInTheDocument()
+    })
+  })
+
   it('asks first and then removes a friend', async () => {
     let removed = false
     const { fetchMock } = renderApp('/friends', (path, init) => {

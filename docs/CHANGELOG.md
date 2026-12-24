@@ -46,6 +46,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #33 | Dark Mode: Schalter im Account, am Nutzer gespeichert, mit Tintenklecks-Übergang (F19, ADR-18, Wireframes 11–11c) |
 | #34 | „Tag“ statt „Day“ in allen Texten der App und im Wakeup Call; nur der Rahmen der Tagesfotos behält „DAY n“ |
 | #35 | Vergangene Tage dezenter: gleiche kompakte Karte für geschaffte, teilweise geschaffte und nicht getrackte Tage; Tag wechseln durch Wischen (F10, Wireframes 3b–3d) |
+| #36 | Profilbilder in der Freundesliste antippen, um sie groß zu sehen (F7, Wireframe 8c) |
 
 ## Ideen für später
 

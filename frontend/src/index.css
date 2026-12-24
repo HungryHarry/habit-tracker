@@ -25,6 +25,14 @@
   --color-danger-ink: #b91c1c;
   --color-danger-line: #fca5a5;
   --color-danger-soft: #fef2f2;
+
+  --animate-photo-in: photo-in 220ms ease-out;
+  @keyframes photo-in {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+  }
 }
 
 :root {

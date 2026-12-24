@@ -39,7 +39,7 @@ Diese 5 sind für alle voreingestellt. Seit F14/F15 lassen sie sich gegen eigene
 | F4 | Tagesstatus | Fortschritt (z. B. 3/5) und „Tag geschafft“, wenn alle 5 erledigt sind |
 | F5 | Tagessperre & Reset | Um Mitternacht wird der Tag gesperrt (kein Nachtragen/Bearbeiten); der neue Tag startet mit 5 offenen Aufgaben |
 | F6 | Freunde suchen & verbinden | Suche nach Nutzername: genauer Treffer oben (mit Profilbild), ähnliche Treffer (Name enthält den Suchbegriff) darunter; Anfrage schicken, annehmen oder ablehnen |
-| F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Fotos |
+| F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Tagesfotos. Ein Profilbild lässt sich antippen und groß ansehen |
 | F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen; in der App unter Account → Einladungscode, mit Kopieren-Knopf |
 | F9 | Account-Bereich | Eigener Tab in der unteren Navigation: Profilbild hochladen, Passwort ändern, abmelden, Account löschen (mit Passwort-Bestätigung, löscht alle Daten endgültig) |
 | F10 | Vergangene Tage | Jeder Tag seit der Registrierung trägt ein Label „TAG 1“, „TAG 2“ …; der heutige zusätzlich „Heute“. Mit den Pfeilen, durch Wischen (nach rechts: Tag davor, nach links: Tag danach) oder über den Kalender lassen sich vergangene Tage ansehen, nur lesend (Tagesfoto antippen zeigt es). Oben steht in einer kompakten Karte, wie der Tag lief: „Tag geschafft!“, „Tag teilweise geschafft“ oder „Tag nicht getrackt“ |
@@ -85,6 +85,7 @@ Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Track
 - **US26:** Als Nutzer:in möchte ich zu selbst gewählten Zeiten an meine offenen Habits erinnert werden und von neuen Freundesanfragen erfahren, ohne die App zu öffnen.
 - **US27:** Als Nutzer:in möchte ich die App in dunklen Farben nutzen, und die Einstellung soll auf allen meinen Geräten gelten.
 - **US28:** Als Nutzer:in möchte ich durch die Tage wischen, ohne von großen Design-Unterschieden überrascht zu werden.
+- **US29:** Als Nutzer:in möchte ich die Profilbilder meiner Freund:innen vergrößern, um sie besser zu erkennen.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).

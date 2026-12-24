@@ -4,7 +4,7 @@ type AvatarProps = {
   username: string
   /** Signed link to the profile picture; without one the initial is shown. */
   url?: string | null
-  size: 36 | 40 | 44 | 56 | 64 | 80
+  size: 36 | 40 | 44 | 56 | 64 | 80 | 300
   muted?: boolean
 }
 
@@ -15,6 +15,7 @@ const SIZES = {
   56: 'size-14 text-xl',
   64: 'size-16 text-xl',
   80: 'size-20 text-2xl',
+  300: 'size-[300px] text-8xl',
 }
 
 /** Profile picture, or the user's initial when there is none (or it fails to load). */
