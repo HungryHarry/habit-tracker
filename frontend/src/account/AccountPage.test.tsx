@@ -110,7 +110,7 @@ describe('AccountPage', () => {
     const dialog = screen.getByRole('alertdialog', { name: /Manchmal braucht es einen Neuanfang/ })
     await user.click(within(dialog).getByRole('button', { name: 'Bestätigen' }))
 
-    expect(await screen.findByText('DAY 1')).toBeInTheDocument()
+    expect(await screen.findByText('TAG 1')).toBeInTheDocument()
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/api/entries/reset'))
     expect((call?.[1] as RequestInit | undefined)?.method).toBe('POST')

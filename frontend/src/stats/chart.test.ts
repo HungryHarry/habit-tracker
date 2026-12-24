@@ -13,18 +13,18 @@ describe('buildWeightChart', () => {
     expect(chart.dots).toHaveLength(2)
     expect(chart.current).toEqual({ x: 92.2, y: 86.3 })
     expect(labels(chart.grid)).toEqual(['83', '84', '85', '86', '87'])
-    expect(labels(chart.days)).toEqual(['Day 1', 'Day 5', 'Day 10'])
+    expect(labels(chart.days)).toEqual(['Tag 1', 'Tag 5', 'Tag 10'])
   })
 
   it('uses every second kilogram for a wider range (12b)', () => {
     const chart = buildWeightChart(entries([1, 84.6], [36, 82.3], [66, 80.2]))
     expect(labels(chart.grid)).toEqual(['80', '82', '84', '86'])
-    expect(labels(chart.days)).toEqual(['Day 1', 'Day 40', 'Day 80'])
+    expect(labels(chart.days)).toEqual(['Tag 1', 'Tag 40', 'Tag 80'])
   })
 
   it('keeps the axis at Day 1 when the first entry is later', () => {
     const chart = buildWeightChart(entries([3, 84], [5, 83]))
-    expect(chart.days[0]).toMatchObject({ x: 30, label: 'Day 1' })
+    expect(chart.days[0]).toMatchObject({ x: 30, label: 'Tag 1' })
     expect(chart.dots[0].x).toBeGreaterThan(30)
   })
 
@@ -54,7 +54,7 @@ describe('buildTotalChart', () => {
   it('adds up the pages of wireframe 10d', () => {
     const chart = buildTotalChart(values([1, 18], [2, 15], [4, 10], [6, 22], [10, 12]), 10)
     expect(labels(chart.grid)).toEqual(['0', '20', '40', '60', '80'])
-    expect(labels(chart.days)).toEqual(['Day 1', 'Day 10', 'Day 20'])
+    expect(labels(chart.days)).toEqual(['Tag 1', 'Tag 10', 'Tag 20'])
     expect(chart.line.startsWith('M30 97.9 L44.7 76.2 L59.5 76.2 L')).toBe(true)
     expect(chart.dots).toHaveLength(4)
     expect(chart.current).toEqual({ x: 162.6, y: 12.3 })

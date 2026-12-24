@@ -31,7 +31,7 @@ function backend(past: unknown) {
 describe('Past days', () => {
   it('labels today with "Heute" and its DAY number', async () => {
     renderApp('/', (path) => signedIn(path))
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nächster Tag' })).toBeDisabled()
   })
 
@@ -40,13 +40,13 @@ describe('Past days', () => {
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Vorheriger Tag' }))
-    expect(await screen.findByRole('heading', { name: 'DAY 1' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'TAG 1' })).toBeInTheDocument()
     expect(screen.getByText('Sonntag, 20. Dezember')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Vorheriger Tag' })).toBeDisabled()
 
     // Today's entry comes from /today: the past page hands over to "/"
     await user.click(screen.getByRole('button', { name: 'Nächster Tag' }))
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
   })
 
   it('shows a completed past day with its entries, read-only', async () => {
@@ -81,7 +81,7 @@ describe('Past days', () => {
 
   it('keeps the "Heute" tab active on past days', async () => {
     renderApp('/day/2026-12-20', backend(day1))
-    await screen.findByRole('heading', { name: 'DAY 1' })
+    await screen.findByRole('heading', { name: 'TAG 1' })
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' })
     expect(within(nav).getByRole('link', { name: 'Heute' })).toHaveAttribute('aria-current', 'page')
   })
@@ -90,6 +90,6 @@ describe('Past days', () => {
     renderApp('/day/2020-01-01', (path) =>
       path === '/api/entries/2020-01-01' ? { status: 404, body: { code: 'DAY_NOT_AVAILABLE' } } : signedIn(path, emptyDay),
     )
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
   })
 })

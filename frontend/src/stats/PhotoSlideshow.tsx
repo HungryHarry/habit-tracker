@@ -84,7 +84,7 @@ function Player({ photos }: { photos: DayPhoto[] }) {
       <div className="mt-4 flex h-[clamp(200px,calc(90dvh-360px),470px)] items-center justify-center rounded-2xl bg-hair p-3">
         {link ? (
           // Stored photos already carry frame and label
-          <img src={link} alt={`Tagesfoto von Day ${photos[index].dayNumber}`} className="block max-h-full max-w-full" />
+          <img src={link} alt={`Tagesfoto von Tag ${photos[index].dayNumber}`} className="block max-h-full max-w-full" />
         ) : (
           <p className="text-sm text-muted">{link === null ? 'Dieses Foto konnte nicht geladen werden.' : 'Foto wird geladen …'}</p>
         )}

@@ -162,7 +162,7 @@ describe.skipIf(!testDatabaseUrl)('Push messages (e2e)', () => {
     });
     await run();
     expect(sender.sent.map(({ message }) => message)).toEqual([
-      { title: 'Guten Morgen, kai!', body: 'DAY 2 startet. Deine 5 Habits warten auf dich.', url: '/' },
+      { title: 'Guten Morgen, kai!', body: 'TAG 2 startet. Deine 5 Habits warten auf dich.', url: '/' },
     ]);
   });
 

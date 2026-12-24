@@ -45,9 +45,9 @@ function dayAxis(lastDay: number) {
   const end = Math.ceil((lastDay + 5) / 10) * 10
   const x = (day: number) => round(LEFT + ((day - 1) / (end - 1)) * (RIGHT - LEFT))
   const days: Chart['days'] = [
-    { x: LEFT, label: 'Day 1', anchor: 'start' },
-    { x: x(end / 2), label: `Day ${end / 2}`, anchor: 'middle' },
-    { x: RIGHT, label: `Day ${end}`, anchor: 'end' },
+    { x: LEFT, label: 'Tag 1', anchor: 'start' },
+    { x: x(end / 2), label: `Tag ${end / 2}`, anchor: 'middle' },
+    { x: RIGHT, label: `Tag ${end}`, anchor: 'end' },
   ]
   return { x, days }
 }

@@ -4,7 +4,7 @@ import { Avatar } from '../components/Avatar'
 import type { DayView } from './entries-api'
 import { addDays, dayPath, dayTitle, formatDay } from './format'
 
-/** Date, "DAY n" title, arrows to the previous / next day and the avatar. */
+/** Date, "TAG n" title, arrows to the previous / next day and the avatar. */
 export function DayHeader({ day }: { day: DayView | undefined }) {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -15,7 +15,7 @@ export function DayHeader({ day }: { day: DayView | undefined }) {
         <span className="text-sm font-medium text-muted">{day ? formatDay(day.date) : '\u00a0'}</span>
         {day ? (
           <h1 aria-label={dayTitle(day.dayNumber, day.isToday)} className="flex items-center gap-2 text-3xl font-bold tracking-tight whitespace-nowrap">
-            DAY {day.dayNumber}
+            TAG {day.dayNumber}
             {day.isToday && (
               <span className="rounded-full bg-accent-soft px-2.5 text-sm leading-7 font-semibold tracking-normal text-accent-ink-hover">Heute</span>
             )}

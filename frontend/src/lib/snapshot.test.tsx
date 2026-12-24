@@ -74,7 +74,7 @@ describe('start with data from the last visit', () => {
     const backend = sleepingBackend()
     renderApp('/', (path) => backend.answer(path))
 
-    expect(screen.getByRole('heading', { name: 'Heute – DAY 4' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Heute – TAG 4' })).toBeInTheDocument()
     expect(screen.getByText('Mittwoch, 23. Dezember')).toBeInTheDocument()
     expect(screen.getByText('0 von 5 erledigt')).toBeInTheDocument()
   })
@@ -182,7 +182,7 @@ describe('start with data from the last visit', () => {
   it('ignores broken data', async () => {
     localStorage.setItem(KEY, '{broken')
     renderApp('/', (path) => signedIn(path))
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
   })
 })
 
@@ -215,7 +215,7 @@ describe('storing', () => {
     await user.click(await screen.findByRole('button', { name: 'Habit-Tracker zurücksetzen' }))
     await user.click(screen.getByRole('button', { name: 'Bestätigen' }))
 
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 1' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 1' })).toBeInTheDocument()
     await waitFor(() => expect(stored().today).toMatchObject({ dayNumber: 1, completedCount: 0 }))
     expect(stored().history).toBeUndefined()
   })
