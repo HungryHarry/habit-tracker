@@ -59,7 +59,9 @@ describe('Past days', () => {
     expect(screen.getByText('78,4 kg')).toBeInTheDocument()
     expect(screen.queryByText(/Antippen zum Korrigieren/)).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'ansehen' }))
+    expect(screen.getAllByRole('img', { name: 'erledigt, nicht mehr änderbar' })).toHaveLength(5)
+
+    await user.click(screen.getByRole('button', { name: 'Tagesfoto ansehen' }))
     const sheet = screen.getByRole('dialog', { name: 'Tagesfoto' })
     expect(within(sheet).getByRole('img', { name: 'Tagesfoto' })).toHaveAttribute('src', fullEntry.photoUrl)
   })
@@ -87,6 +89,16 @@ describe('Past days', () => {
     expect(await screen.findByRole('heading', { name: 'Tag nicht getrackt' })).toBeInTheDocument()
     expect(screen.getByText('0 von 5 Aufgaben erledigt')).toBeInTheDocument()
     expect(screen.getAllByText('Nicht eingetragen')).toHaveLength(5)
+  })
+
+  it.each([
+    ['completed', day1],
+    ['incomplete', day1Partial],
+    ['untracked', { ...day1, completedCount: 0, done: false, entry: emptyDay.entry }],
+  ])('jumps from a %s day to today', async (_name, day) => {
+    renderApp('/day/2026-12-20', backend(day))
+    await userEvent.click(await screen.findByRole('link', { name: 'zurück zu Heute' }))
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
   })
 
   describe('swiping', () => {
