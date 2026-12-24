@@ -168,14 +168,14 @@ export function TodayPage() {
   )
 }
 
-export function Progress({ completed, editable = true }: { completed: number; editable?: boolean }) {
+function Progress({ completed }: { completed: number }) {
   return (
     <section aria-label="Fortschritt" className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-card p-4">
       <div className="flex items-baseline justify-between">
         <span className="text-[15px] font-semibold">
           {completed} von {TASK_COUNT} erledigt
         </span>
-        {editable && <span className="text-[13px] text-muted">Bearbeitbar bis 23:59</span>}
+        <span className="text-[13px] text-muted">Bearbeitbar bis 23:59</span>
       </div>
       <div aria-hidden="true" className="grid grid-cols-5 gap-1.5">
         {Array.from({ length: TASK_COUNT }, (_, i) => (
@@ -186,7 +186,7 @@ export function Progress({ completed, editable = true }: { completed: number; ed
   )
 }
 
-export function DoneBanner({ text = 'Alle 5 Aufgaben erledigt. Morgen geht es weiter.' }: { text?: string }) {
+function DoneBanner() {
   return (
     <section className="mt-5 flex flex-col items-center gap-2.5 rounded-[20px] bg-accent px-6 py-7 text-center text-white">
       <div className="flex size-16 items-center justify-center rounded-full bg-white text-accent">
@@ -195,7 +195,7 @@ export function DoneBanner({ text = 'Alle 5 Aufgaben erledigt. Morgen geht es we
         </svg>
       </div>
       <h2 className="mt-1.5 text-2xl font-bold">Tag geschafft!</h2>
-      <p className="text-[15px]">{text}</p>
+      <p className="text-[15px]">Alle 5 Aufgaben erledigt. Morgen geht es weiter.</p>
     </section>
   )
 }

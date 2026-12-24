@@ -3,11 +3,21 @@ import { useAuth } from '../auth/auth-context'
 import { Avatar } from '../components/Avatar'
 import type { DayView } from './entries-api'
 import { addDays, dayPath, dayTitle, formatDay } from './format'
+import { useSwipe } from './use-swipe'
 
-/** Date, "TAG n" title, arrows to the previous / next day and the avatar. */
+/** Date, "TAG n" title, arrows to the previous / next day and the avatar. Swiping does the same as the arrows. */
 export function DayHeader({ day }: { day: DayView | undefined }) {
   const { user } = useAuth()
   const navigate = useNavigate()
+
+  const hasPrevious = day !== undefined && day.dayNumber > 1
+  const hasNext = day !== undefined && !day.isToday
+  // The day page sends "today" on to "/"
+  const goTo = (amount: number) => day && void navigate(dayPath(addDays(day.date, amount)))
+  const goBack = () => goTo(-1)
+  const goForward = () => goTo(1)
+
+  useSwipe({ onSwipeRight: hasPrevious ? goBack : undefined, onSwipeLeft: hasNext ? goForward : undefined })
 
   return (
     <header className="flex items-start justify-between gap-2 px-1">
@@ -27,19 +37,8 @@ export function DayHeader({ day }: { day: DayView | undefined }) {
       <div className="flex shrink-0 items-center">
         {day && (
           <>
-            <ArrowButton
-              label="Vorheriger Tag"
-              disabled={day.dayNumber <= 1}
-              onClick={() => void navigate(dayPath(addDays(day.date, -1)))}
-              path="M15 18l-6-6 6-6"
-            />
-            <ArrowButton
-              label="Nächster Tag"
-              disabled={day.isToday}
-              // The day page sends "today" on to "/"
-              onClick={() => void navigate(dayPath(addDays(day.date, 1)))}
-              path="M9 6l6 6-6 6"
-            />
+            <ArrowButton label="Vorheriger Tag" disabled={!hasPrevious} onClick={goBack} path="M15 18l-6-6 6-6" />
+            <ArrowButton label="Nächster Tag" disabled={!hasNext} onClick={goForward} path="M9 6l6 6-6 6" />
           </>
         )}
         <Link to="/account" aria-label={`Account von ${user?.username ?? ''}`} className="ml-1 rounded-full">

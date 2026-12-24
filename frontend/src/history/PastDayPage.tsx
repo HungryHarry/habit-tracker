@@ -1,14 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { DayHeader } from '../today/DayHeader'
-import { dayQueryKey, entriesApi, type DayView } from '../today/entries-api'
-import { DoneBanner, Progress } from '../today/TodayPage'
+import { dayQueryKey, entriesApi, TASK_COUNT, type DayView } from '../today/entries-api'
 import { dayTasks } from '../today/tasks'
 import { ApiError } from '../lib/api'
 import { PhotoViewer } from './PhotoViewer'
 
-/** A past day, read-only (wireframes "Previous Day complete / not complete"). */
+/** A past day, read-only and quieter than today (wireframes 3b–3d). */
 export function PastDayPage() {
   const { date = '' } = useParams()
   const [photoOpen, setPhotoOpen] = useState(false)
@@ -44,12 +43,38 @@ export function PastDayPage() {
   )
 }
 
-/** All 5 done: banner and the list of entries. */
+const CHECK = 'M5 12.5l4.5 4.5L19 7.5'
+const CROSS = 'M6 6l12 12M18 6L6 18'
+
+/** How the day went, in one low card so all past days look alike. */
+function Summary({ title, text, icon, className, iconClassName }: { title: string; text: ReactNode; icon: string; className: string; iconClassName: string }) {
+  return (
+    <section className={`mt-4 flex items-center gap-3 rounded-2xl border px-[15px] py-[11px] ${className}`}>
+      <span className={`flex size-9 shrink-0 items-center justify-center rounded-full border-2 ${iconClassName}`}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={icon} />
+        </svg>
+      </span>
+      <div>
+        <h2 className="text-base leading-[22px] font-bold">{title}</h2>
+        <p className="text-sm text-ink-soft">{text}</p>
+      </div>
+    </section>
+  )
+}
+
+/** All 5 done: summary and the list of entries (wireframe 3d). */
 function DoneDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
   return (
     <>
-      <DoneBanner text="Diesen Tag hast du gerockt!" />
-      <h2 className="mx-1 mt-7 mb-2.5 text-sm font-semibold text-muted">Deine Einträge</h2>
+      <Summary
+        title="Tag geschafft!"
+        text="Diesen Tag hast du gerockt!"
+        icon={CHECK}
+        className="border-transparent bg-accent-soft"
+        iconClassName="border-accent bg-accent text-white"
+      />
+      <h3 className="mx-1 mt-6 mb-2.5 text-sm font-semibold text-muted">Deine Einträge</h3>
       <ul className="flex flex-col rounded-2xl border border-line bg-card px-4 py-1">
         {dayTasks(day).map((task) => (
           <li key={task.key} className="flex min-h-12 items-center justify-between gap-3 border-b border-hair text-[15px] last:border-b-0">
@@ -68,11 +93,18 @@ function DoneDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
   )
 }
 
-/** Not all done: progress and the tasks, without editing. */
+/** Not all done: summary and the tasks, without editing (wireframes 3b and 3c). */
 function OpenDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
+  const tracked = day.completedCount > 0
   return (
     <>
-      <Progress completed={day.completedCount} editable={false} />
+      <Summary
+        title={tracked ? 'Tag teilweise geschafft' : 'Tag nicht getrackt'}
+        text={`${day.completedCount} von ${TASK_COUNT} Aufgaben erledigt`}
+        icon={tracked ? CHECK : CROSS}
+        className="border-line bg-card"
+        iconClassName={tracked ? 'border-accent-ink text-accent-ink' : 'border-danger-ink text-danger-ink'}
+      />
       <ul className="mt-6 flex flex-col gap-2.5">
         {dayTasks(day).map((task) => {
           const { done, value } = task
@@ -85,7 +117,7 @@ function OpenDay({ day, onPhoto }: { day: DayView; onPhoto: () => void }) {
               </span>
               <span className="flex min-w-0 grow flex-col gap-0.5 break-words">
                 <span className="text-base font-semibold">{task.title}</span>
-                <span className="text-sm text-muted">{value ?? 'nicht erledigt'}</span>
+                <span className="text-sm text-muted">{value ?? 'Nicht eingetragen'}</span>
               </span>
               {done ? (
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-zinc-400">

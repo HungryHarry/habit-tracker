@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { emptyDay, renderApp, signedIn } from '../test/render-app'
@@ -53,7 +53,8 @@ describe('Past days', () => {
     renderApp('/day/2026-12-20', backend(day1))
     const user = userEvent.setup()
 
-    expect(await screen.findByText('Diesen Tag hast du gerockt!')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Tag geschafft!' })).toBeInTheDocument()
+    expect(screen.getByText('Diesen Tag hast du gerockt!')).toBeInTheDocument()
     expect(screen.getByText('Laufen · 30 Min.')).toBeInTheDocument()
     expect(screen.getByText('78,4 kg')).toBeInTheDocument()
     expect(screen.queryByText(/Antippen zum Korrigieren/)).not.toBeInTheDocument()
@@ -67,7 +68,9 @@ describe('Past days', () => {
     const { fetchMock } = renderApp('/day/2026-12-20', backend(day1Partial))
     const user = userEvent.setup()
 
-    expect(await screen.findByText('3 von 5 erledigt')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Tag teilweise geschafft' })).toBeInTheDocument()
+    expect(screen.getByText('3 von 5 Aufgaben erledigt')).toBeInTheDocument()
+    expect(screen.getAllByText('Nicht eingetragen')).toHaveLength(2)
     expect(screen.queryByText('Bearbeitbar bis 23:59')).not.toBeInTheDocument()
     expect(screen.getAllByRole('img', { name: 'erledigt, nicht mehr änderbar' })).toHaveLength(3)
     expect(screen.getAllByRole('img', { name: 'offen, nicht mehr änderbar' })).toHaveLength(2)
@@ -77,6 +80,62 @@ describe('Past days', () => {
     await user.click(screen.getByText('Lesen'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === 'PATCH')).toBe(false)
+  })
+
+  it('says when nothing was tracked', async () => {
+    renderApp('/day/2026-12-20', backend({ ...day1, completedCount: 0, done: false, entry: emptyDay.entry }))
+    expect(await screen.findByRole('heading', { name: 'Tag nicht getrackt' })).toBeInTheDocument()
+    expect(screen.getByText('0 von 5 Aufgaben erledigt')).toBeInTheDocument()
+    expect(screen.getAllByText('Nicht eingetragen')).toHaveLength(5)
+  })
+
+  describe('swiping', () => {
+    /** One finger from `from` to `to` (x, y) */
+    function swipe(from: [number, number], to: [number, number]) {
+      fireEvent.touchStart(document.body, { touches: [{ clientX: from[0], clientY: from[1] }] })
+      fireEvent.touchEnd(document.body, { changedTouches: [{ clientX: to[0], clientY: to[1] }] })
+    }
+
+    it('goes back to yesterday and forward to today', async () => {
+      renderApp('/', backend(day1))
+      await screen.findByRole('heading', { name: 'Heute – TAG 2' })
+      swipe([100, 300], [250, 310])
+      expect(await screen.findByRole('heading', { name: 'TAG 1' })).toBeInTheDocument()
+      swipe([250, 300], [100, 310])
+      expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
+    })
+
+    it('stops at the first day and at today', async () => {
+      const { fetchMock } = renderApp('/', backend(day1))
+      await screen.findByRole('heading', { name: 'Heute – TAG 2' })
+      swipe([250, 300], [100, 300])
+      expect(screen.getByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
+      swipe([100, 300], [250, 300])
+      await screen.findByRole('heading', { name: 'TAG 1' })
+      swipe([100, 300], [250, 300])
+      expect(screen.getByRole('heading', { name: 'TAG 1' })).toBeInTheDocument()
+      const days = fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => /entries\/\d{4}/.test(url))
+      expect(days.every((url) => url.endsWith('/2026-12-20'))).toBe(true)
+    })
+
+    it.each<[string, [number, number], [number, number]]>([
+      ['short movements', [100, 300], [150, 300]],
+      ['scrolling', [100, 300], [200, 450]],
+      ['the back gesture from the edge', [5, 300], [250, 300]],
+    ])('ignores %s', async (_name, from, to) => {
+      renderApp('/', backend(day1))
+      await screen.findByRole('heading', { name: 'Heute – TAG 2' })
+      swipe(from, to)
+      expect(screen.getByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
+    })
+
+    it('does nothing while a sheet is open', async () => {
+      renderApp('/', backend(day1))
+      await userEvent.click(await screen.findByRole('button', { name: /^Lesen/ }))
+      swipe([100, 300], [250, 300])
+      expect(screen.getByRole('dialog', { name: /Lesen/ })).toBeInTheDocument()
+      expect(screen.getByText('Montag, 21. Dezember')).toBeInTheDocument()
+    })
   })
 
   it('keeps the "Heute" tab active on past days', async () => {
