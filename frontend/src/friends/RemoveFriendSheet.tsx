@@ -4,7 +4,7 @@ import { FormError } from '../components/AuthLayout'
 import { Avatar } from '../components/Avatar'
 import { useModal } from '../components/use-modal'
 import { ApiError } from '../lib/api'
-import { FRIENDS_QUERY_KEY, friendsApi, type Friend, type FriendsOverview } from './friends-api'
+import { friendDayQueryKey, FRIENDS_QUERY_KEY, friendsApi, type Friend, type FriendsOverview } from './friends-api'
 
 type RemoveFriendSheetProps = {
   friend: Friend
@@ -40,6 +40,7 @@ export function RemoveFriendSheet({ friend, onCancel, onRemoved }: RemoveFriendS
         FRIENDS_QUERY_KEY,
         (data) => data && { ...data, friends: data.friends.filter((f) => f.username !== friend.username) },
       )
+      queryClient.removeQueries({ queryKey: friendDayQueryKey(friend.username) })
       void queryClient.invalidateQueries({ queryKey: FRIENDS_QUERY_KEY })
       void queryClient.invalidateQueries({ queryKey: ['user-search'] })
       onRemoved(friend.username)

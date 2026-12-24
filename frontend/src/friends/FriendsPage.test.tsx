@@ -32,7 +32,7 @@ describe('FriendsPage', () => {
     expect(within(lena).getByText('geschafft')).toBeInTheDocument()
     expect(within(today).getByText('3/5')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Anfragen (1)' })).toBeInTheDocument()
-    expect(screen.getByText(/Werte und Fotos bleiben privat/)).toBeInTheDocument()
+    expect(screen.getByText('Freunde sehen deine Aufgaben und Werte von heute. Fotos bleiben privat.')).toBeInTheDocument()
   })
 
   it('accepts a request', async () => {

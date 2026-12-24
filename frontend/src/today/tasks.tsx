@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { DayHabit, DayView, EntryValues } from './entries-api'
+import type { DayHabit, SharedValues } from './entries-api'
 import { formatSport, formatWeight } from './format'
 
 export type TaskKey = 'reading' | 'photo' | 'weight' | 'sport' | 'mobility'
@@ -10,7 +10,7 @@ export type Task = {
   prompt: string
   icon: ReactNode
   /** Display value when done, otherwise null. */
-  value: (entry: EntryValues) => string | null
+  value: (entry: SharedValues) => string | null
 }
 
 const icon = (path: ReactNode) => (
@@ -111,7 +111,7 @@ export type DayTask = {
 }
 
 /** The 5 habits of a day, ready to display. */
-export function dayTasks(day: DayView): DayTask[] {
+export function dayTasks(day: { habits?: DayHabit[]; entry: SharedValues }): DayTask[] {
   if (!day.habits) return TASKS.map((task) => builtInTask(task, day.entry, task.value(day.entry) !== null))
   return day.habits.flatMap((habit): DayTask[] => {
     if (!habit.own) {
@@ -133,7 +133,7 @@ export function dayTasks(day: DayView): DayTask[] {
   })
 }
 
-function builtInTask(task: Task, entry: EntryValues, done: boolean): DayTask {
+function builtInTask(task: Task, entry: SharedValues, done: boolean): DayTask {
   const { key, title, prompt, icon } = task
   return { key, title, prompt, icon, done, value: done ? (task.value(entry) ?? 'erledigt') : null, builtIn: task, own: null }
 }

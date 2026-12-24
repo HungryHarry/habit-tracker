@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Navigate, Route, Routes } from 'react-router'
 import { GuestOnly, RequireAuth } from './auth/RequireAuth'
+import { FriendDayPage } from './friends/FriendDayPage'
 import { FriendsPage } from './friends/FriendsPage'
 import { getHealth } from './lib/api'
 import { AppShell } from './layout/AppShell'
@@ -28,6 +29,7 @@ function App() {
         <Route path="/" element={<TodayPage />} />
         <Route path="/day/:date" element={<PastDayPage />} />
         <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/friends/:username" element={<FriendDayPage />} />
         <Route path="/stats" element={<StatsPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/account/habits" element={<HabitsPage />} />

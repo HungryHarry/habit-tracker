@@ -8,7 +8,7 @@ Eine minimalistische Web-App, in der Nutzer:innen jeden Tag ihre **5 Habits** ab
 Das Projekt dient zugleich als Portfolio-Projekt: komplett selbst umgesetzt, KI-gestützt (Claude Code), nach professionellen Webentwicklungs-Standards (getrenntes Frontend/Backend, Tests, CI/CD, Deployment).
 
 ## Zielgruppe
-Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einladungscode** vom Admin (mir) hat. Jede Person hat einen eigenen Account. Mit anderen Nutzer:innen kann man sich verbinden und sieht dann, wie viele Aufgaben sie heute erledigt haben.
+Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einladungscode** vom Admin (mir) hat. Jede Person hat einen eigenen Account. Mit anderen Nutzer:innen kann man sich verbinden und sieht dann, welche Aufgaben sie heute erledigt haben.
 
 ## Ablauf (MVP)
 1. **Login-Hürde:** Ohne Account kein Zugang. Neue Nutzer:innen registrieren sich mit Einladungscode, E-Mail, Passwort und einem eindeutigen Nutzernamen (4–20 Zeichen). Bestehende melden sich an.
@@ -17,7 +17,7 @@ Ich selbst und mein Freundeskreis. Registrieren kann sich nur, wer einen **Einla
 4. **Tag geschafft:** Sind alle 5 Aufgaben erledigt, ist der Tag als „geschafft“ markiert.
 5. **Tagesende um Mitternacht:** Der Tag wird gesperrt. Danach kann nichts mehr nachgetragen oder geändert werden.
 6. **Neuer Tag:** Dieselben 5 Aufgaben stehen wieder offen da.
-7. **Freunde:** Über den Nutzernamen verbindet man sich mit anderen. In der Freunde-Ansicht sieht man, wie viele Aufgaben sie heute erledigt haben (z. B. 3/5).
+7. **Freunde:** Über den Nutzernamen verbindet man sich mit anderen. In der Freunde-Ansicht sieht man, wie viele Aufgaben sie heute erledigt haben (z. B. 3/5), und per Antippen, welche.
 
 ## Die 5 täglichen Aufgaben
 | # | Aufgabe | Angabe beim Abhaken | Pflichtfelder |
@@ -39,7 +39,7 @@ Diese 5 sind für alle voreingestellt. Seit F14/F15 lassen sie sich gegen eigene
 | F4 | Tagesstatus | Fortschritt (z. B. 3/5) und „Tag geschafft“, wenn alle 5 erledigt sind. Dann regnet es einmal Konfetti; über den Knopf im Banner geht das beliebig oft, und bei jedem 7. Antippen fliegt ein Einhorn über den Bildschirm |
 | F5 | Tagessperre & Reset | Um Mitternacht wird der Tag gesperrt (kein Nachtragen/Bearbeiten); der neue Tag startet mit 5 offenen Aufgaben |
 | F6 | Freunde suchen & verbinden | Suche nach Nutzername: genauer Treffer oben (mit Profilbild), ähnliche Treffer (Name enthält den Suchbegriff) darunter; Anfrage schicken, annehmen oder ablehnen |
-| F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Tagesfotos. Ein Profilbild lässt sich antippen und groß ansehen |
+| F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Antippen öffnet die Details (F21). Ein Profilbild lässt sich antippen und groß ansehen |
 | F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen; in der App unter Account → Einladungscode, mit Kopieren-Knopf |
 | F9 | Account-Bereich | Eigener Tab in der unteren Navigation: Profilbild hochladen, Passwort ändern, abmelden, Account löschen (mit Passwort-Bestätigung, löscht alle Daten endgültig) |
 | F10 | Vergangene Tage | Jeder Tag seit der Registrierung trägt ein Label „TAG 1“, „TAG 2“ …; der heutige zusätzlich „Heute“. Mit den Pfeilen, durch Wischen (nach rechts: Tag davor, nach links: Tag danach) oder über den Kalender lassen sich vergangene Tage ansehen, nur lesend (Tagesfoto antippen zeigt es). Oben steht in einer kompakten Karte, wie der Tag lief: „Tag geschafft!“, „Tag teilweise geschafft“ oder „Tag nicht getrackt“. Unter der Liste führt „zurück zu Heute“ direkt zum heutigen Tag |
@@ -53,6 +53,7 @@ Diese 5 sind für alle voreingestellt. Seit F14/F15 lassen sie sich gegen eigene
 | F18 | Push-Benachrichtigungen | Account → „Benachrichtigungen“: drei Schalter, anfangs alle aus. „Wakeup Call“ begrüßt morgens mit dem TAG, der „Abendreminder“ nennt die noch offenen Habits; beide kommen zur selbst gewählten vollen Stunde (5–11 bzw. 17–23 Uhr, vorausgewählt 7 und 20 Uhr) und nur, solange noch Habits offen sind. „Freundesanfragen“ meldet neue Anfragen sofort. Antippen öffnet Heute bzw. Freunde. Schalter und Uhrzeiten gelten pro Gerät; Abmelden beendet die Nachrichten auf dem Gerät. Sind Push-Nachrichten nicht möglich (auf dem iPhone nur als Homescreen-App ab iOS 16.4, oder Mitteilungen gesperrt), erklärt ein Hinweis, was zu tun ist |
 | F19 | Dark Mode | Account → Schalter „Dark Mode“, anfangs aus. Die Wahl wird am Account gespeichert und gilt auf allen Geräten. Beim Umschalten breitet sich die neue Ansicht wie ein Tintenklecks vom Schalter aus; wer im System weniger Bewegung eingestellt hat, sieht einen direkten Wechsel. |
 | F20 | Aktiver Tab | In der unteren Navigation liegt hinter dem aktiven Tab eine violette Blase. Beim Wechsel gleitet sie elastisch zum neuen Tab; mit „Bewegung reduzieren“ springt sie direkt dorthin |
+| F21 | Freunde-Details | Antippen einer Person in der Freundesliste zeigt ihren heutigen Tag, nur lesend: wie viele Aufgaben geschafft sind und die 5 Habits mit ihren Werten (z. B. „25 Seiten“, auch Gewicht und eigene Habits) oder „Noch offen“. Beim Tagesfoto steht nur „Hochgeladen“; das Foto selbst bleibt privat. Vergangene Tage sind nicht sichtbar. Ein Hinweis unter der Freundesliste sagt, was Freund:innen sehen |
 
 ## Später (nach dem MVP)
 Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Tracker: Ideen und offene User Stories](https://claude.ai/artifact/MCmi4f2ncXJMECK74PQb3N) (nicht öffentlich). Beschlossene Features kommen von dort in dieses Dokument, gebaute ins [Changelog](CHANGELOG.md).
@@ -89,6 +90,7 @@ Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Track
 - **US29:** Als Nutzer:in möchte ich die Profilbilder meiner Freund:innen vergrößern, um sie besser zu erkennen.
 - **US30:** Als Nutzer:in möchte ich mit Konfetti gefeiert werden, wenn ich einen Tag komplett geschafft habe.
 - **US31:** Als Nutzer:in möchte ich in der Navigation sofort sehen, auf welcher Seite ich bin, und Freude am Wechseln haben.
+- **US32:** Als Nutzer:in möchte ich sehen, welche Aufgaben meine Freund:innen heute erledigt haben.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
@@ -104,7 +106,7 @@ Stand der Wireframes: helle Flächen, dunkle Schrift, eine Akzentfarbe **Violett
 6. ~~Streak und Verlauf~~ → entschieden: Streak nicht im MVP; Verlauf (vergangene Tage, Kalender) kam nach dem MVP als F10/F11.
 7. ~~Foto-Sichtbarkeit~~ → entschieden: Fotos sieht nur die Person selbst (auch in der Slideshow, F16).
 8. ~~Einladungscodes~~ → entschieden: erzeugt nur der Admin. Annahme: jeder Code gilt einmal.
-9. ~~Was sehen Freund:innen?~~ → entschieden: nur die Anzahl erledigter Aufgaben; keine Kategorien, keine Werte, keine Fotos. Detailansicht per Klick kommt später.
+9. ~~Was sehen Freund:innen?~~ → entschieden: in der Liste die Anzahl erledigter Aufgaben, per Antippen die heutigen Habits mit Werten (seit F21; vorher nur die Anzahl). Nie Fotos, nie vergangene Tage.
 10. ~~Verbinden~~ → entschieden: über einen eindeutigen Nutzernamen, der bei der Registrierung gewählt wird.
 11. ~~Profilbild~~ → entschieden: Upload im MVP, im Account-Bereich. Ohne Bild wird die Initiale gezeigt.
 12. ~~Suchregeln~~ → entschieden: Suche ab 3 Zeichen, Groß-/Kleinschreibung egal. Nutzernamen sind 4–20 Zeichen lang.

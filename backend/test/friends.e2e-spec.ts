@@ -165,6 +165,46 @@ describe.skipIf(!testDatabaseUrl)('Friends (e2e)', () => {
     });
   });
 
+  describe('details', () => {
+    it('shows the habits and values of today, but no photo', async () => {
+      await befriend('kai', 'nico');
+      await prisma.dailyEntry.createMany({
+        data: [
+          { userId: ids['nico'], date: new Date('2026-12-21T00:00:00Z'), pagesRead: 10, weightKg: 70.5, photoKey: 'secret-photo.jpg' },
+          // Yesterday is not shown
+          { userId: ids['nico'], date: new Date('2026-12-20T00:00:00Z'), mobilityMinutes: 15 },
+        ],
+      });
+
+      const res = await http().get('/api/friends/nico').set(as('kai')).expect(200);
+      expect(res.body).toMatchObject({ username: 'nico', avatarUrl: null, date: '2026-12-21', completedCount: 3, done: false });
+      expect(res.body.entry).toEqual({ pagesRead: 10, hasPhoto: true, weightKg: 70.5, sport: null, mobilityMinutes: null });
+      expect(res.body.habits.map((h: { key: string; done: boolean }) => [h.key, h.done])).toEqual([
+        ['reading', true],
+        ['photo', true],
+        ['weight', true],
+        ['sport', false],
+        ['mobility', false],
+      ]);
+      expect(JSON.stringify(res.body)).not.toContain('secret-photo');
+    });
+
+    it('is only for accepted friends, in both directions', async () => {
+      await http().post('/api/friends/requests').set(as('kai')).send({ username: 'nico' }).expect(201);
+      for (const [me, other] of [['kai', 'nico'], ['nico', 'kai'], ['kai', 'lena'], ['kai', 'nobody'], ['kai', 'kai']]) {
+        const res = await http().get(`/api/friends/${other}`).set(as(me)).expect(404);
+        expect(res.body.code).toBe('NOT_FRIENDS');
+      }
+      await http().get('/api/friends/nico').expect(401);
+
+      await http().post('/api/friends/requests').set(as('nico')).send({ username: 'kai' }).expect(201);
+      await http().get('/api/friends/nico').set(as('kai')).expect(200);
+      await http().get('/api/friends/kai').set(as('nico')).expect(200);
+      await http().delete('/api/friends/nico').set(as('kai')).expect(204);
+      await http().get('/api/friends/kai').set(as('nico')).expect(404);
+    });
+  });
+
   describe('overview', () => {
     it('shows only how many tasks friends finished today', async () => {
       await befriend('kai', 'nico');

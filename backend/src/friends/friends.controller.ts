@@ -3,7 +3,7 @@ import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { friendRequestSchema, searchQuerySchema, type FriendRequestInput, type SearchQuery } from './friends.schemas.js';
-import { FriendsService, type FriendsOverview, type Relation, type SearchResponse } from './friends.service.js';
+import { FriendsService, type FriendDay, type FriendsOverview, type Relation, type SearchResponse } from './friends.service.js';
 
 @Controller()
 @UseGuards(JwtAuthGuard)
@@ -20,6 +20,12 @@ export class FriendsController {
   @Get('friends')
   overview(@CurrentUser() user: AuthUser): Promise<FriendsOverview> {
     return this.friends.overview(user.id);
+  }
+
+  /** What a friend did today: habits and values, no photo (F21). */
+  @Get('friends/:username')
+  today(@CurrentUser() user: AuthUser, @Param('username') username: string): Promise<FriendDay> {
+    return this.friends.today(user.id, username);
   }
 
   /** Ends a friendship for both sides. */
