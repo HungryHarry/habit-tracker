@@ -42,7 +42,7 @@ Diese 5 sind für alle voreingestellt. Seit F14/F15 lassen sie sich gegen eigene
 | F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Fotos |
 | F8 | Einladungscodes (Admin) | Nur der Admin kann Einladungscodes erzeugen und einsehen; in der App unter Account → Einladungscode, mit Kopieren-Knopf |
 | F9 | Account-Bereich | Eigener Tab in der unteren Navigation: Profilbild hochladen, Passwort ändern, abmelden, Account löschen (mit Passwort-Bestätigung, löscht alle Daten endgültig) |
-| F10 | Vergangene Tage | Jeder Tag seit der Registrierung trägt ein Label „TAG 1“, „TAG 2“ …; der heutige zusätzlich „Heute“. Mit Pfeilen in der Tagesansicht oder über den Kalender lassen sich vergangene Tage ansehen, nur lesend (Tagesfoto antippen zeigt es) |
+| F10 | Vergangene Tage | Jeder Tag seit der Registrierung trägt ein Label „TAG 1“, „TAG 2“ …; der heutige zusätzlich „Heute“. Mit den Pfeilen, durch Wischen (nach rechts: Tag davor, nach links: Tag danach) oder über den Kalender lassen sich vergangene Tage ansehen, nur lesend (Tagesfoto antippen zeigt es). Oben steht in einer kompakten Karte, wie der Tag lief: „Tag geschafft!“, „Tag teilweise geschafft“ oder „Tag nicht getrackt“ |
 | F11 | Stats | Eigener Tab mit Monatskalender seit der Registrierung: geschafft (alle 5), teilweise (1–4), nichts. Darunter eine Statusleiste mit den Anteilen perfekter (alle 5), guter (1–4) und verpasster Tage und der Marke „Habit-Tipping Point“ bei 80 %. Der Text hängt davon ab, ob perfekte Tage allein über 80 % liegen, nur perfekte und gute zusammen oder keins von beidem (genau 80 % zählt nicht als darüber). Gezählt werden abgeschlossene Tage, heute erst, sobald alles geschafft ist. Darunter die Kategorien (F17) |
 | F12 | Tracker zurücksetzen | Account → Gefahrenzone → „Habit-Tracker zurücksetzen“ startet nach Bestätigung eine neue Serie: Alle Einträge (auch heute) und Tagesfotos werden endgültig gelöscht, heute wird TAG 1 und der Stats-Kalender beginnt neu. Profilbild, Freundschaften und Account bleiben |
 | F13 | Freund entfernen | Symbol neben jeder Person in der Freundesliste; nach Bestätigung endet die Freundschaft für beide Seiten, und beide verschwinden aus der Liste der anderen Person. Wer wieder befreundet sein will, fragt neu an |
@@ -84,6 +84,7 @@ Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Track
 - **US25:** Als Nutzer:in möchte ich für jede Kategorie sehen, wie viel ich seit TAG 1 geschafft habe, z. B. wie viele Seiten ich gelesen habe.
 - **US26:** Als Nutzer:in möchte ich zu selbst gewählten Zeiten an meine offenen Habits erinnert werden und von neuen Freundesanfragen erfahren, ohne die App zu öffnen.
 - **US27:** Als Nutzer:in möchte ich die App in dunklen Farben nutzen, und die Einstellung soll auf allen meinen Geräten gelten.
+- **US28:** Als Nutzer:in möchte ich durch die Tage wischen, ohne von großen Design-Unterschieden überrascht zu werden.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).

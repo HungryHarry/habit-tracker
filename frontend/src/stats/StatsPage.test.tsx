@@ -85,7 +85,7 @@ describe('StatsPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Samstag, 19. Dezember, teilweise geschafft' }))
     expect(await screen.findByRole('heading', { name: 'TAG 21' })).toBeInTheDocument()
-    expect(screen.getByText('2 von 5 erledigt')).toBeInTheDocument()
+    expect(screen.getByText('2 von 5 Aufgaben erledigt')).toBeInTheDocument()
   })
 
   describe('status bar', () => {
