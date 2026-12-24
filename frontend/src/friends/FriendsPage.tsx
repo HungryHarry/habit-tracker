@@ -4,9 +4,10 @@ import { Avatar } from '../components/Avatar'
 import { FormError } from '../components/AuthLayout'
 import { Toast } from '../components/Toast'
 import { FRIENDS_QUERY_KEY, friendsApi, MIN_SEARCH_LENGTH, type Friend, type Relation, type SearchResult } from './friends-api'
+import { FriendPhoto } from './FriendPhoto'
 import { RemoveFriendSheet } from './RemoveFriendSheet'
 
-/** Friends tab (wireframes 8, 8b and 9): search, requests, today's progress and removing friends. */
+/** Friends tab (wireframes 8–8c and 9): search, requests, today's progress, enlarging pictures and removing friends. */
 export function FriendsPage() {
   const [term, setTerm] = useState('')
   const [query, setQuery] = useState('')
@@ -152,9 +153,11 @@ function RequestButton({ result, pending, onRequest }: { result: SearchResult; p
 function FriendsOverviewSection() {
   const queryClient = useQueryClient()
   const [removing, setRemoving] = useState<Friend | null>(null)
+  const [viewing, setViewing] = useState<Friend | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const hideToast = useCallback(() => setToast(null), [])
   const cancelRemove = useCallback(() => setRemoving(null), [])
+  const closePhoto = useCallback(() => setViewing(null), [])
   const overview = useQuery({ queryKey: FRIENDS_QUERY_KEY, queryFn: friendsApi.overview })
 
   const respond = useMutation({
@@ -226,7 +229,21 @@ function FriendsOverviewSection() {
           <ul className="flex flex-col gap-2">
             {friends.map((friend) => (
               <li key={friend.username} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-3">
-                <Avatar username={friend.username} url={friend.avatarUrl} size={40} />
+                {friend.avatarUrl ? (
+                  <button
+                    type="button"
+                    aria-label={`Profilbild von @${friend.username} vergrößern`}
+                    onClick={() => {
+                      setToast(null)
+                      setViewing(friend)
+                    }}
+                    className="-m-0.5 shrink-0 rounded-full p-0.5"
+                  >
+                    <Avatar username={friend.username} url={friend.avatarUrl} size={40} />
+                  </button>
+                ) : (
+                  <Avatar username={friend.username} url={null} size={40} />
+                )}
                 <span className="grow text-[15px] font-semibold">@{friend.username}</span>
                 <span className={`text-[15px] font-semibold ${friend.done ? 'text-accent-ink' : 'text-muted'}`}>
                   {friend.done ? 'geschafft' : `${friend.completedCount}/5`}
@@ -256,6 +273,7 @@ function FriendsOverviewSection() {
       </section>
 
       <Toast message={toast} onHide={hideToast} />
+      {viewing && <FriendPhoto friend={viewing} onClose={closePhoto} />}
       {removing && (
         <RemoveFriendSheet
           friend={removing}
