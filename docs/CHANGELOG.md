@@ -44,6 +44,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #31 | Push-Benachrichtigungen: Wakeup Call, Abendreminder und Freundesanfragen, pro Gerät schaltbar mit eigener Uhrzeit (F18, ADR-17); Account-Liste in der Reihenfolge der Wireframes |
 | #32 | App heißt jetzt „Vanarun“; neues Logo H8c (Flammen-Monster als U) als Favicon, Homescreen-Icon und Schriftzug im Login. „Five Habits“ bleibt der Name der Habit-Auswahl |
 | #33 | Dark Mode: Schalter im Account, am Nutzer gespeichert, mit Tintenklecks-Übergang (F19, ADR-18, Wireframes 11–11c) |
+| #34 | „Tag“ statt „Day“ in allen Texten der App und im Wakeup Call; nur der Rahmen der Tagesfotos behält „DAY n“ |
 
 ## Ideen für später
 

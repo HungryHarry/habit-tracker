@@ -1,7 +1,7 @@
 import type { PushMessage } from './push-sender.js';
 
 export function wakeupMessage(username: string, day: number, habitCount: number): PushMessage {
-  return { title: `Guten Morgen, ${username}!`, body: `DAY ${day} startet. Deine ${habitCount} Habits warten auf dich.`, url: '/' };
+  return { title: `Guten Morgen, ${username}!`, body: `TAG ${day} startet. Deine ${habitCount} Habits warten auf dich.`, url: '/' };
 }
 
 /** `open`: names of the habits that are not done yet, at least one. */

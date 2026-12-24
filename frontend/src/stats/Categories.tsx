@@ -48,9 +48,9 @@ function ValueCard({ category, today }: { category: Category; today: number }) {
   const unitLabel = key === 'reading' && total === 1 ? 'Seite' : shortUnit(unit)
   const result = `${total.toLocaleString('de-DE')} ${unitLabel}`
   return (
-    <CategoryCard icon={habitIcon(key)} name={name} result={result} since="seit Day 1">
+    <CategoryCard icon={habitIcon(key)} name={name} result={result} since="seit Tag 1">
       <p className="text-[13px] leading-[18px] text-muted">{CAPTION[key] ?? `${unit}, zusammengezählt`}</p>
-      <ChartFigure chart={buildTotalChart(values, today)} label={`${name}: ${result} von Day 1 bis Day ${today}`} />
+      <ChartFigure chart={buildTotalChart(values, today)} label={`${name}: ${result} von Tag 1 bis Tag ${today}`} />
     </CategoryCard>
   )
 }

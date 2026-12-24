@@ -61,15 +61,15 @@ describe('photo slideshow', () => {
 
   it('plays all photos and stops at the last one', async () => {
     renderStats()
-    expect(await screen.findByRole('button', { name: 'Tagesfoto: 3 Fotos seit Day 1, Slideshow ansehen' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Tagesfoto: 3 Fotos seit Tag 1, Slideshow ansehen' })).toBeInTheDocument()
     await openSlideshow()
 
-    expect(await screen.findByRole('img', { name: 'Tagesfoto von Day 1' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Tagesfoto von Tag 1' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
     await play(500)
-    expect(screen.getByRole('img', { name: 'Tagesfoto von Day 2' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Tagesfoto von Tag 2' })).toBeInTheDocument()
     await play(500)
-    expect(screen.getByRole('img', { name: 'Tagesfoto von Day 4' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Tagesfoto von Tag 4' })).toBeInTheDocument()
     expect(screen.getByText('Foto 3 von 3')).toBeInTheDocument()
     await play(500)
     expect(screen.getByRole('button', { name: 'Nochmal abspielen' })).toBeInTheDocument()
@@ -79,9 +79,9 @@ describe('photo slideshow', () => {
   it('steps by hand and then stays on the photo', async () => {
     renderStats()
     await openSlideshow()
-    await screen.findByRole('img', { name: 'Tagesfoto von Day 1' })
+    await screen.findByRole('img', { name: 'Tagesfoto von Tag 1' })
     fireEvent.click(screen.getByRole('button', { name: 'Nächstes Foto' }))
-    expect(await screen.findByRole('img', { name: 'Tagesfoto von Day 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Tagesfoto von Tag 2' })).toBeInTheDocument()
     await play(2000)
     expect(screen.getByText('Foto 2 von 3')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Vorheriges Foto' }))
@@ -91,19 +91,19 @@ describe('photo slideshow', () => {
   it('downloads each photo only once, also when it is opened again', async () => {
     const { fetchMock } = renderStats()
     await openSlideshow()
-    await screen.findByRole('img', { name: 'Tagesfoto von Day 1' })
+    await screen.findByRole('img', { name: 'Tagesfoto von Tag 1' })
     await play(2000)
     expect(screen.getByRole('button', { name: 'Nochmal abspielen' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Schließen' }))
     await openSlideshow()
-    await screen.findByRole('img', { name: 'Tagesfoto von Day 1' })
+    await screen.findByRole('img', { name: 'Tagesfoto von Tag 1' })
     expect(fetchMock.mock.calls.filter(([url]) => String(url).startsWith('https://storage.test/'))).toHaveLength(3)
   })
 
   it('goes on when a photo cannot be loaded', async () => {
     renderStats(3, '/photo-2.jpg')
     await openSlideshow()
-    await screen.findByRole('img', { name: 'Tagesfoto von Day 1' })
+    await screen.findByRole('img', { name: 'Tagesfoto von Tag 1' })
     await play(1000) // the automatic second attempt
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
     fireEvent.click(screen.getByRole('button', { name: 'Vorheriges Foto' }))
@@ -111,7 +111,7 @@ describe('photo slideshow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nächstes Foto' }))
     expect(await screen.findByText('Dieses Foto konnte nicht geladen werden.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Abspielen' }))
-    expect(await screen.findByRole('img', { name: 'Tagesfoto von Day 4' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Tagesfoto von Tag 4' })).toBeInTheDocument()
   })
 
   it('creates the video once and downloads it', async () => {

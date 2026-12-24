@@ -20,9 +20,9 @@ export function dayPath(date: string, isToday = false): string {
   return isToday ? '/' : `/day/${date}`
 }
 
-/** Title of a day: "Heute – DAY 2" for today, "DAY 1" for past days */
+/** Title of a day: "Heute – TAG 2" for today, "TAG 1" for past days */
 export function dayTitle(dayNumber: number, isToday: boolean): string {
-  return isToday ? `Heute – DAY ${dayNumber}` : `DAY ${dayNumber}`
+  return isToday ? `Heute – TAG ${dayNumber}` : `TAG ${dayNumber}`
 }
 
 /** 5.25 → "5,25", without a thousands separator so it can be edited */

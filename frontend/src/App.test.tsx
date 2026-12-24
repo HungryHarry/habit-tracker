@@ -18,7 +18,7 @@ describe('routing', () => {
 
   it('restores the session from the refresh cookie', async () => {
     renderApp('/', (path) => signedIn(path))
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
   })
 })
 
@@ -29,7 +29,7 @@ describe('backend restarting (deploy, cold start)', () => {
       if (path === '/api/auth/refresh' && ++calls <= 2) return { status: 502 }
       return signedIn(path)
     })
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
     expect(calls).toBe(3)
     expect(screen.queryByRole('heading', { name: 'Willkommen' })).not.toBeInTheDocument()
   })
@@ -44,7 +44,7 @@ describe('backend restarting (deploy, cold start)', () => {
 
     up = true
     await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
   })
 
   it('still shows the login page when the session is really over', async () => {
@@ -69,7 +69,7 @@ describe('login', () => {
     await user.type(screen.getByLabelText('Passwort'), 'secret123')
     await user.click(screen.getByRole('button', { name: 'Anmelden' }))
 
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
     const loginCall = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/api/auth/login'))
     expect(JSON.parse(String(loginCall?.[1]?.body))).toEqual({ email: 'kai@example.com', password: 'secret123' })
     expect(loginCall?.[1]?.credentials).toBe('include')
@@ -110,7 +110,7 @@ describe('register', () => {
     })
     await fillForm(userEvent.setup())
 
-    expect(await screen.findByRole('heading', { name: 'Heute – DAY 2' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Heute – TAG 2' })).toBeInTheDocument()
     const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/api/auth/register'))
     expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ inviteCode: 'k7q2-m9xp', username: 'kai_90' })
   })

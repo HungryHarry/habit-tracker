@@ -31,7 +31,7 @@ export function WeightCard({ weights, own }: Props) {
       icon={habitIcon(own?.key ?? 'weight')}
       name={own?.name ?? 'Gewicht'}
       result={hasChange ? words : formatKg(current.weightKg)}
-      since={hasChange ? `seit Day ${first.dayNumber}` : `an Day ${current.dayNumber}`}
+      since={hasChange ? `seit Tag ${first.dayNumber}` : `an Tag ${current.dayNumber}`}
     >
       <div className="flex items-center justify-between gap-3">
         <p className="text-[13px] leading-[18px] text-muted">
@@ -53,13 +53,13 @@ export function WeightCard({ weights, own }: Props) {
         showLine={hasChange}
         label={
           hasChange
-            ? `${course} von ${formatKg(first.weightKg)} an Day ${first.dayNumber} auf ${formatKg(current.weightKg)} an Day ${current.dayNumber}`
-            : `${own?.name ?? 'Gewicht'} ${formatKg(current.weightKg)} an Day ${current.dayNumber}`
+            ? `${course} von ${formatKg(first.weightKg)} an Tag ${first.dayNumber} auf ${formatKg(current.weightKg)} an Tag ${current.dayNumber}`
+            : `${own?.name ?? 'Gewicht'} ${formatKg(current.weightKg)} an Tag ${current.dayNumber}`
         }
       />
       <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-hair pt-3">
-        {hasChange && <Value label={`Day ${first.dayNumber}`} weight={first} />}
-        <Value label={`Aktuell · Day ${current.dayNumber}`} weight={current} className={hasChange ? 'border-l border-hair pl-3' : ''} />
+        {hasChange && <Value label={`Tag ${first.dayNumber}`} weight={first} />}
+        <Value label={`Aktuell · Tag ${current.dayNumber}`} weight={current} className={hasChange ? 'border-l border-hair pl-3' : ''} />
       </div>
     </CategoryCard>
   )

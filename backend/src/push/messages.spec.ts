@@ -12,7 +12,7 @@ describe('push messages', () => {
   });
 
   it('greets with the DAY and names who sent a request', () => {
-    expect(wakeupMessage('kai', 2, 5)).toMatchObject({ title: 'Guten Morgen, kai!', body: 'DAY 2 startet. Deine 5 Habits warten auf dich.' });
+    expect(wakeupMessage('kai', 2, 5)).toMatchObject({ title: 'Guten Morgen, kai!', body: 'TAG 2 startet. Deine 5 Habits warten auf dich.' });
     expect(friendRequestMessage('max')).toMatchObject({ body: '@max möchte dich als Freund hinzufügen.', url: '/friends' });
   });
 });
