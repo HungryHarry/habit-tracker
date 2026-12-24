@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
+import { TabBubble } from './TabBubble'
 
 const icon = (path: ReactNode) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -63,20 +64,22 @@ const TABS = [
  */
 export function AppShell() {
   const { pathname } = useLocation()
+  // Past days belong to "Heute", sub pages of the account to "Account"
+  const activeIndex = TABS.findIndex((tab) => (tab.to === '/' ? pathname === '/' || pathname.startsWith('/day/') : pathname.startsWith(tab.to)))
   return (
     <div className="mx-auto min-h-dvh w-full max-w-md pb-[calc(68px+max(8px,env(safe-area-inset-bottom)-12px)+24px)]">
       <Outlet />
       <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 border-t border-line bg-card pb-[max(8px,env(safe-area-inset-bottom)-12px)]">
-        <div className="mx-auto grid h-[68px] max-w-md grid-cols-4">
-          {TABS.map((tab) => {
-            // Past days belong to "Heute", sub pages of the account to "Account"
-            const active = tab.to === '/' ? pathname === '/' || pathname.startsWith('/day/') : pathname.startsWith(tab.to)
+        <div className="relative mx-auto grid h-[68px] max-w-md grid-cols-4">
+          {activeIndex >= 0 && <TabBubble index={activeIndex} count={TABS.length} />}
+          {TABS.map((tab, i) => {
+            const active = i === activeIndex
             return (
               <Link
                 key={tab.to}
                 to={tab.to}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-1 text-xs ${active ? 'font-semibold text-ink' : 'font-medium text-muted'}`}
+                className={`relative flex flex-col items-center justify-center gap-1 text-xs transition-colors duration-240 ease-out motion-reduce:transition-none ${active ? 'font-semibold text-accent-ink-hover' : 'font-medium text-muted'}`}
               >
                 {tab.icon}
                 {tab.label}

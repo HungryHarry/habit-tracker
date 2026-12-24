@@ -49,6 +49,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #36 | Profilbilder in der Freundesliste antippen, um sie groß zu sehen (F7, Wireframe 8c) |
 | #37 | Vergangene Tage: geschaffte Tage im gleichen Layout wie die anderen, Knopf „zurück zu Heute“ unter der Liste (F10, Wireframes 3b–3d) |
 | #38 | Konfettiregen, sobald alle 5 Aufgaben erledigt sind, und auf Knopfdruck; bei jedem 7. Antippen fliegt ein Einhorn (F4, Wireframe 7) |
+| #39 | Navigation: violette Blase hinter dem aktiven Tab, die beim Wechsel hinübergleitet (F20, Wireframe „Navigation Bubble“) |
 
 ## Ideen für später
 
