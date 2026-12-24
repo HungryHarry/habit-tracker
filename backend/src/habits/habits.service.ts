@@ -3,7 +3,7 @@ import { CLOCK, type Clock } from '../common/clock.js';
 import { berlinDay, dayToDate } from '../entries/berlin-day.js';
 import type { Habit, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { BUILT_IN_HABITS, builtInHabit, MAX_OWN_HABITS, selectionOn } from './catalog.js';
+import { BUILT_IN_HABITS, builtInHabit, isDone, MAX_OWN_HABITS, selectionOn, valueRule, type DayHabit, type EntryRow } from './catalog.js';
 import type { CreateHabitInput } from './habits.schemas.js';
 
 export type HabitsView = {
@@ -55,6 +55,22 @@ export class HabitsService {
   /** The 5 habits that apply today. */
   async current(db: Prisma.TransactionClient, userId: string): Promise<string[]> {
     return selectionOn(await db.habitSelection.findMany({ where: { userId } }), this.today());
+  }
+
+  /** The habits of a day as shown to users, in the order of the selection. */
+  async ofDay(userId: string, selection: string[], entry: EntryRow | null): Promise<DayHabit[]> {
+    const ownKeys = selection.filter((key) => !builtInHabit(key));
+    // Including deleted ones: past days still show their names
+    const own = ownKeys.length === 0 ? [] : await this.prisma.habit.findMany({ where: { userId, id: { in: ownKeys } } });
+    return selection.flatMap((key): DayHabit[] => {
+      const done = isDone(entry, key);
+      const builtIn = builtInHabit(key);
+      if (builtIn) return [{ ...builtIn, own: false, done, value: null, rule: null }];
+      const habit = own.find(({ id }) => id === key);
+      if (!habit) return [];
+      const value = entry?.habitValues.find(({ habitId }) => habitId === key)?.value;
+      return [{ key, name: habit.name, unit: habit.unit, own: true, done, value: value ? Number(value) : null, rule: valueRule(habit.unit) }];
+    });
   }
 
   async create(userId: string, input: CreateHabitInput): Promise<HabitsView> {

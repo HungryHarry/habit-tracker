@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
 import type { DailyEntry, HabitSelection } from '../generated/prisma/client.js';
-import { builtInHabit, countCompleted, isDone, isValidValue, selectionOn, valueRule, type EntryRow, type ValueRule } from '../habits/catalog.js';
+import { builtInHabit, countCompleted, isValidValue, selectionOn, type DayHabit, type EntryRow } from '../habits/catalog.js';
 import { HabitsService, lockUser } from '../habits/habits.service.js';
 import { processDailyPhoto } from '../photos/image.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -17,21 +17,6 @@ export type EntryValues = {
   weightKg: number | null;
   sport: { type: string; minutes: number } | null;
   mobilityMinutes: number | null;
-};
-
-/** One of the 5 habits that applied on a day. */
-export type DayHabit = {
-  /** Key of a built-in habit or id of an own one */
-  key: string;
-  name: string;
-  unit: string;
-  own: boolean;
-  /** Stays true when the value was deleted because the habit was deselected later */
-  done: boolean;
-  /** Only for own habits; built-in ones have their values in `entry` */
-  value: number | null;
-  /** Which values an own habit accepts */
-  rule: ValueRule | null;
 };
 
 export type DayView = {
@@ -122,28 +107,13 @@ export class EntriesService {
       completedCount,
       done: completedCount === TASK_COUNT,
       previousWeightKg,
-      habits: await this.dayHabits(userId, selection, entry),
+      habits: await this.habits.ofDay(userId, selection, entry),
       entry: { ...toEntryValues(entry), photoUrl },
     };
   }
 
   private selections(userId: string): Promise<HabitSelection[]> {
     return this.prisma.habitSelection.findMany({ where: { userId } });
-  }
-
-  private async dayHabits(userId: string, selection: string[], entry: EntryRow | null): Promise<DayHabit[]> {
-    const ownKeys = selection.filter((key) => !builtInHabit(key));
-    // Including deleted ones: past days still show their names
-    const own = ownKeys.length === 0 ? [] : await this.prisma.habit.findMany({ where: { userId, id: { in: ownKeys } } });
-    return selection.flatMap((key): DayHabit[] => {
-      const done = isDone(entry, key);
-      const builtIn = builtInHabit(key);
-      if (builtIn) return [{ ...builtIn, own: false, done, value: null, rule: null }];
-      const habit = own.find(({ id }) => id === key);
-      if (!habit) return [];
-      const value = entry?.habitValues.find(({ habitId }) => habitId === key)?.value;
-      return [{ key, name: habit.name, unit: habit.unit, own: true, done, value: value ? Number(value) : null, rule: valueRule(habit.unit) }];
-    });
   }
 
   private assertSelected(selection: string[], keys: string[]): void {

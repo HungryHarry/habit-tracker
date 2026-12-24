@@ -78,3 +78,18 @@ export function isValidValue(unit: string, value: number): boolean {
   const scaled = rule.wholeNumber ? value : value * 100;
   return value > 0 && value <= rule.max && Math.abs(scaled - Math.round(scaled)) < 1e-6;
 }
+
+/** One of the 5 habits that applied on a day. */
+export type DayHabit = {
+  /** Key of a built-in habit or id of an own one */
+  key: string;
+  name: string;
+  unit: string;
+  own: boolean;
+  /** Stays true when the value was deleted because the habit was deselected later */
+  done: boolean;
+  /** Only for own habits; built-in ones have their values in `entry` */
+  value: number | null;
+  /** Which values an own habit accepts */
+  rule: ValueRule | null;
+};

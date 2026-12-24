@@ -1,9 +1,11 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { berlinDay, dayToDate } from '../entries/berlin-day.js';
+import { toEntryValues, type EntryValues } from '../entries/entries.service.js';
 import { TASK_COUNT } from '../entries/history.js';
 import type { Friendship } from '../generated/prisma/client.js';
-import { countCompleted, selectionOn } from '../habits/catalog.js';
+import { countCompleted, selectionOn, type DayHabit } from '../habits/catalog.js';
+import { HabitsService } from '../habits/habits.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PushService } from '../push/push.service.js';
 import { signedUrlOrNull } from '../storage/photo-keys.js';
@@ -28,6 +30,14 @@ export type FriendView = {
   avatarUrl: string | null;
   completedCount: number;
   done: boolean;
+};
+
+/** What a friend did today, with values but without any link to the daily photo. */
+export type FriendDay = FriendView & {
+  /** Today in Europe/Berlin, `YYYY-MM-DD` */
+  date: string;
+  habits: DayHabit[];
+  entry: EntryValues;
 };
 
 export type IncomingRequest = {
@@ -69,6 +79,7 @@ export class FriendsService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
     private readonly push: PushService,
+    private readonly habits: HabitsService,
   ) {}
 
   private avatarUrl(key: string | null): Promise<string | null> {
@@ -158,21 +169,56 @@ export class FriendsService {
     }
   }
 
-  /** Ends a friendship for both sides. Afterwards either person can send a new request. */
-  async remove(meId: string, username: string): Promise<void> {
-    const other = await this.prisma.user.findUnique({ where: { username: username.toLowerCase() }, select: { id: true } });
-    const pair = other && {
+  /** The friend with this name. Open or declined requests are not friendships and must not be detectable here. */
+  private async findFriend(meId: string, username: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { username: username.toLowerCase() },
+      select: { id: true, username: true, avatarKey: true },
+    });
+    const pair = user && {
       OR: [
-        { requesterId: meId, addresseeId: other.id },
-        { requesterId: other.id, addresseeId: meId },
+        { requesterId: meId, addresseeId: user.id },
+        { requesterId: user.id, addresseeId: meId },
       ],
     };
-    // Open or declined requests are not friendships and must not be removable (or detectable) here
     if (!pair || !(await this.prisma.friendship.findFirst({ where: { ...pair, status: 'ACCEPTED' }, select: { id: true } }))) {
       throw new NotFoundException({ code: 'NOT_FRIENDS', message: 'You are not friends' });
     }
+    return { user, pair };
+  }
+
+  /** Ends a friendship for both sides. Afterwards either person can send a new request. */
+  async remove(meId: string, username: string): Promise<void> {
+    const { pair } = await this.findFriend(meId, username);
     // Both directions, so no leftover request survives when both people asked at the same time
     await this.prisma.friendship.deleteMany({ where: pair });
+  }
+
+  /** A friend's habits and values of today (F21). The daily photo is only reported as done, never linked. */
+  async today(meId: string, username: string): Promise<FriendDay> {
+    const { user } = await this.findFriend(meId, username);
+    const date = berlinDay(this.clock());
+    const [entry, selections, avatarUrl] = await Promise.all([
+      this.prisma.dailyEntry.findUnique({
+        where: { userId_date: { userId: user.id, date: dayToDate(date) } },
+        include: { habitValues: true },
+      }),
+      this.prisma.habitSelection.findMany({ where: { userId: user.id } }),
+      this.avatarUrl(user.avatarKey),
+    ]);
+    const selection = selectionOn(selections, date);
+    const completedCount = countCompleted(entry, selection);
+    const values = toEntryValues(entry);
+    return {
+      username: user.username,
+      avatarUrl,
+      completedCount,
+      done: completedCount === TASK_COUNT,
+      date,
+      habits: await this.habits.ofDay(user.id, selection, entry),
+      // A photo outlives deselecting its habit (ADR-15), but friends only see the current habits
+      entry: { ...values, hasPhoto: values.hasPhoto && selection.includes('photo') },
+    };
   }
 
   /** Friends with today's count only (no values, no photos) and open requests to me. */

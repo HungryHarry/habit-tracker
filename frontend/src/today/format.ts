@@ -1,11 +1,17 @@
 import type { Sport } from './entries-api'
 
 const dayFormatter = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+const dayMonthFormatter = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 const weightFormatter = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 })
 
 /** "2026-12-21" → "Montag, 21. Dezember" */
 export function formatDay(date: string): string {
   return dayFormatter.format(new Date(`${date}T00:00:00Z`))
+}
+
+/** "2026-12-21" → "21. Dezember" */
+export function formatDayMonth(date: string): string {
+  return dayMonthFormatter.format(new Date(`${date}T00:00:00Z`))
 }
 
 /** "2026-12-21" shifted by `amount` days */

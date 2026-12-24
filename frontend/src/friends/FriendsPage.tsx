@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Avatar } from '../components/Avatar'
 import { FormError } from '../components/AuthLayout'
 import { Toast } from '../components/Toast'
@@ -7,7 +8,7 @@ import { FRIENDS_QUERY_KEY, friendsApi, MIN_SEARCH_LENGTH, type Friend, type Rel
 import { FriendPhoto } from './FriendPhoto'
 import { RemoveFriendSheet } from './RemoveFriendSheet'
 
-/** Friends tab (wireframes 8–8c and 9): search, requests, today's progress, enlarging pictures and removing friends. */
+/** Friends tab (wireframes 8–8c and 9; details of a friend: FriendDayPage): search, requests, today's progress, enlarging pictures and removing friends. */
 export function FriendsPage() {
   const [term, setTerm] = useState('')
   const [query, setQuery] = useState('')
@@ -244,10 +245,10 @@ function FriendsOverviewSection() {
                 ) : (
                   <Avatar username={friend.username} url={null} size={40} />
                 )}
-                <span className="grow text-[15px] font-semibold">@{friend.username}</span>
-                <span className={`text-[15px] font-semibold ${friend.done ? 'text-accent-ink' : 'text-muted'}`}>
-                  {friend.done ? 'geschafft' : `${friend.completedCount}/5`}
-                </span>
+                <Link to={`/friends/${friend.username}`} className="-my-3 flex min-w-0 grow items-center gap-3 py-5 text-[15px] font-semibold">
+                  <span className="min-w-0 grow break-words">@{friend.username}</span>{' '}
+                  <span className={friend.done ? 'text-accent-ink' : 'text-muted'}>{friend.done ? 'geschafft' : `${friend.completedCount}/5`}</span>
+                </Link>
                 <button
                   type="button"
                   aria-label={`@${friend.username} als Freund entfernen`}
@@ -268,7 +269,7 @@ function FriendsOverviewSection() {
           </ul>
         )}
         <p className="mx-1 mt-3 text-xs leading-[18px] text-muted">
-          Freunde sehen nur, wie viele Aufgaben du erledigt hast. Werte und Fotos bleiben privat.
+          Freunde sehen deine Aufgaben und Werte von heute. Fotos bleiben privat.
         </p>
       </section>
 

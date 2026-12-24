@@ -12,6 +12,9 @@ export type EntryValues = {
   photoUrl: string | null
 }
 
+/** The part of a day that friends may see (F21) */
+export type SharedValues = Omit<EntryValues, 'photoUrl'>
+
 /** Which values an own habit accepts (always above 0) */
 export type ValueRule = { wholeNumber: boolean; max: number }
 
