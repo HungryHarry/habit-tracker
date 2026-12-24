@@ -36,7 +36,7 @@ Diese 5 sind für alle voreingestellt. Seit F14/F15 lassen sie sich gegen eigene
 | F1 | Registrierung & Login | Registrierung nur mit Einladungscode, inkl. eindeutigem Nutzernamen; Login mit E-Mail + Passwort, Logout |
 | F2 | Heutige To-do-Liste | Die 5 Aufgaben des Tages mit Status offen/erledigt |
 | F3 | Aufgabe abhaken & korrigieren | Pro Aufgabe die passende Eingabe (Zahl, Text, Foto-Upload); am selben Tag änder- und rücknehmbar |
-| F4 | Tagesstatus | Fortschritt (z. B. 3/5) und „Tag geschafft“, wenn alle 5 erledigt sind |
+| F4 | Tagesstatus | Fortschritt (z. B. 3/5) und „Tag geschafft“, wenn alle 5 erledigt sind. Dann regnet es einmal Konfetti; über den Knopf im Banner geht das beliebig oft, und bei jedem 7. Antippen fliegt ein Einhorn über den Bildschirm |
 | F5 | Tagessperre & Reset | Um Mitternacht wird der Tag gesperrt (kein Nachtragen/Bearbeiten); der neue Tag startet mit 5 offenen Aufgaben |
 | F6 | Freunde suchen & verbinden | Suche nach Nutzername: genauer Treffer oben (mit Profilbild), ähnliche Treffer (Name enthält den Suchbegriff) darunter; Anfrage schicken, annehmen oder ablehnen |
 | F7 | Freunde-Fortschritt | Übersicht der Freund:innen mit der Anzahl erledigter Aufgaben (z. B. 3/5, „geschafft“ bei 5/5). Keine Kategorien, keine Werte, keine Tagesfotos. Ein Profilbild lässt sich antippen und groß ansehen |
@@ -86,6 +86,7 @@ Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Track
 - **US27:** Als Nutzer:in möchte ich die App in dunklen Farben nutzen, und die Einstellung soll auf allen meinen Geräten gelten.
 - **US28:** Als Nutzer:in möchte ich durch die Tage wischen, ohne von großen Design-Unterschieden überrascht zu werden.
 - **US29:** Als Nutzer:in möchte ich die Profilbilder meiner Freund:innen vergrößern, um sie besser zu erkennen.
+- **US30:** Als Nutzer:in möchte ich mit Konfetti gefeiert werden, wenn ich einen Tag komplett geschafft habe.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).

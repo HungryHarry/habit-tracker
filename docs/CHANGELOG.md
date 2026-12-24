@@ -48,6 +48,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #35 | Vergangene Tage dezenter: gleiche kompakte Karte für geschaffte, teilweise geschaffte und nicht getrackte Tage; Tag wechseln durch Wischen (F10, Wireframes 3b–3d) |
 | #36 | Profilbilder in der Freundesliste antippen, um sie groß zu sehen (F7, Wireframe 8c) |
 | #37 | Vergangene Tage: geschaffte Tage im gleichen Layout wie die anderen, Knopf „zurück zu Heute“ unter der Liste (F10, Wireframes 3b–3d) |
+| #38 | Konfettiregen, sobald alle 5 Aufgaben erledigt sind, und auf Knopfdruck; bei jedem 7. Antippen fliegt ein Einhorn (F4, Wireframe 7) |
 
 ## Ideen für später
 
