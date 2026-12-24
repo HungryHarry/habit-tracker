@@ -69,6 +69,24 @@
   mix-blend-mode: normal;
 }
 
+/* Squeeze of the bubble behind the active tab (src/layout/TabBubble.tsx) */
+@keyframes bubble-a {
+  40% {
+    transform: scaleY(0.72);
+  }
+  75% {
+    transform: scaleY(1.06);
+  }
+}
+@keyframes bubble-b {
+  40% {
+    transform: scaleY(0.72);
+  }
+  75% {
+    transform: scaleY(1.06);
+  }
+}
+
 body {
   @apply bg-ground text-ink font-sans antialiased;
   /* Keep content clear of the notch / Dynamic Island when started from the home screen */

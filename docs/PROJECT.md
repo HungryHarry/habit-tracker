@@ -52,6 +52,7 @@ Diese 5 sind für alle voreingestellt. Seit F14/F15 lassen sie sich gegen eigene
 | F17 | Stats je Kategorie | Stats → „Kategorien“: eine Karte pro Habit mit der Summe seit TAG 1 (z. B. „77 Seiten“). Antippen klappt ein Diagramm auf, das die Werte bis heute zusammenzählt; anfangs sind alle zu. Gewicht zeigt stattdessen den Verlauf: Veränderung seit dem ersten Eintrag (mit dessen Tag, falls es an TAG 1 keinen gibt), Startwert und aktueller Wert, bei nur einem Eintrag einen Punkt. Eigene Habits in kg zeigen ebenfalls den Verlauf, aber neutral als „+2,5 kg“. Das Tagesfoto hat kein Diagramm, sondern die Slideshow (F16). Ohne Eintrag gibt es keine Karte; mit dem Abwählen eines Habits verschwindet sie, weil seine Werte gelöscht werden (außer beim Tagesfoto) |
 | F18 | Push-Benachrichtigungen | Account → „Benachrichtigungen“: drei Schalter, anfangs alle aus. „Wakeup Call“ begrüßt morgens mit dem TAG, der „Abendreminder“ nennt die noch offenen Habits; beide kommen zur selbst gewählten vollen Stunde (5–11 bzw. 17–23 Uhr, vorausgewählt 7 und 20 Uhr) und nur, solange noch Habits offen sind. „Freundesanfragen“ meldet neue Anfragen sofort. Antippen öffnet Heute bzw. Freunde. Schalter und Uhrzeiten gelten pro Gerät; Abmelden beendet die Nachrichten auf dem Gerät. Sind Push-Nachrichten nicht möglich (auf dem iPhone nur als Homescreen-App ab iOS 16.4, oder Mitteilungen gesperrt), erklärt ein Hinweis, was zu tun ist |
 | F19 | Dark Mode | Account → Schalter „Dark Mode“, anfangs aus. Die Wahl wird am Account gespeichert und gilt auf allen Geräten. Beim Umschalten breitet sich die neue Ansicht wie ein Tintenklecks vom Schalter aus; wer im System weniger Bewegung eingestellt hat, sieht einen direkten Wechsel. |
+| F20 | Aktiver Tab | In der unteren Navigation liegt hinter dem aktiven Tab eine violette Blase. Beim Wechsel gleitet sie elastisch zum neuen Tab; mit „Bewegung reduzieren“ springt sie direkt dorthin |
 
 ## Später (nach dem MVP)
 Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Tracker: Ideen und offene User Stories](https://claude.ai/artifact/MCmi4f2ncXJMECK74PQb3N) (nicht öffentlich). Beschlossene Features kommen von dort in dieses Dokument, gebaute ins [Changelog](CHANGELOG.md).
@@ -87,6 +88,7 @@ Offene Ideen und User Stories sammelt der Inhaber in der Übersicht [Habit-Track
 - **US28:** Als Nutzer:in möchte ich durch die Tage wischen, ohne von großen Design-Unterschieden überrascht zu werden.
 - **US29:** Als Nutzer:in möchte ich die Profilbilder meiner Freund:innen vergrößern, um sie besser zu erkennen.
 - **US30:** Als Nutzer:in möchte ich mit Konfetti gefeiert werden, wenn ich einen Tag komplett geschafft habe.
+- **US31:** Als Nutzer:in möchte ich in der Navigation sofort sehen, auf welcher Seite ich bin, und Freude am Wechseln haben.
 
 ## Design-Richtung
 Minimalistisch, ohne weitere Vorgaben. Das Design erarbeiten wir gemeinsam. Mobile-first, weil die App vor allem am Handy genutzt wird (Foto-Upload!).
