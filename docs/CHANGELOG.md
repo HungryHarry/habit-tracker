@@ -51,6 +51,7 @@ Was bisher gebaut wurde, nach Pull Requests. Details stehen jeweils im PR auf Gi
 | #38 | Konfettiregen, sobald alle 5 Aufgaben erledigt sind, und auf Knopfdruck; bei jedem 7. Antippen fliegt ein Einhorn (F4, Wireframe 7) |
 | #39 | Navigation: violette Blase hinter dem aktiven Tab, die beim Wechsel hinübergleitet (F20, Wireframe „Navigation Bubble“) |
 | #40 | Freunde-Details: Antippen zeigt die heutigen Habits einer Person mit Werten; Tagesfotos bleiben privat (F21, Wireframes 8d/8e) |
+| #41 | Stats: Habit-Score von 0 bis 100 als Tacho statt Statusleiste und Zählern, mit aufklappbarer Erklärung (F11, ADR-19, Wireframes 10–10d) |
 
 ## Ideen für später
 

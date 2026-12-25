@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { Chevron, Collapsible } from './Collapsible'
 
 export const CATEGORY_CARD = 'rounded-2xl border border-line bg-card'
 export const CATEGORY_BUTTON = 'flex min-h-[70px] w-full items-center gap-3.5 rounded-2xl px-3.5 py-3 text-left'
@@ -29,31 +30,12 @@ export function CategoryCard({ children, name, ...header }: Props) {
       <h3>
         <button type="button" aria-label={`${name}: ${header.result} ${header.since}`} aria-expanded={open} aria-controls={contentId} onClick={() => setOpen((value) => !value)} className={CATEGORY_BUTTON}>
           <CategoryHeader name={name} {...header} />
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className={`shrink-0 text-muted transition-transform duration-[280ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+          <Chevron open={open} />
         </button>
       </h3>
-      <div
-        id={contentId}
-        aria-hidden={!open}
-        className={`grid transition-[grid-template-rows,opacity] duration-[280ms] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
-      >
-        <div className="min-h-0 overflow-hidden">
-          <div className="px-4 pt-0.5 pb-4">{children}</div>
-        </div>
-      </div>
+      <Collapsible id={contentId} open={open}>
+        <div className="px-4 pt-0.5 pb-4">{children}</div>
+      </Collapsible>
     </section>
   )
 }

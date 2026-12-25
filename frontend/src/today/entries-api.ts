@@ -67,7 +67,15 @@ export const HISTORY_QUERY_KEY = ['entries', 'history']
 export const PHOTOS_QUERY_KEY = ['entries', 'photos']
 export const dayQueryKey = (date: string) => ['entries', 'day', date]
 
-export type HistorySummary = { total: number; done: number; partial: number; missed: number }
+export type HistorySummary = {
+  /** Number of days that count */
+  total: number
+  done: number
+  partial: number
+  missed: number
+  /** Habit score from 0 to 100. Missing in the same cases as `weights` below. */
+  score?: number
+}
 
 export type WeightEntry = { dayNumber: number; weightKg: number }
 
