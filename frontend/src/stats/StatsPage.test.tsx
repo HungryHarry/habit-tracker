@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderApp, signedIn } from '../test/render-app'
+import type { HistorySummary } from '../today/entries-api'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -20,7 +21,7 @@ const history = {
     { dayNumber: 2, weightKg: 84.2 },
     { dayNumber: 3, weightKg: 84.3 },
   ],
-  summary: { total: 22, done: 2, partial: 1, missed: 19 },
+  summary: { total: 22, done: 2, partial: 1, missed: 19, score: 10 },
 }
 
 const pastDay = {
@@ -32,7 +33,7 @@ const pastDay = {
   entry: { pagesRead: 10, hasPhoto: false, weightKg: 80, sport: null, mobilityMinutes: null, photoUrl: null },
 }
 
-function backend(path: string, summary = history.summary) {
+function backend(path: string, summary: HistorySummary = history.summary) {
   if (path === '/api/entries/history') return { status: 200, body: { ...history, summary } }
   if (path === '/api/entries/2026-12-19') return { status: 200, body: pastDay }
   return signedIn(path)
@@ -47,7 +48,7 @@ describe('StatsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Stats' })).toBeInTheDocument()
   })
 
-  it('shows the current month with the status of each day and the counters', async () => {
+  it('shows the current month with the status of each day and the score', async () => {
     renderApp('/stats', (path) => backend(path))
 
     expect(await screen.findByRole('heading', { name: 'Dezember 2026' })).toBeInTheDocument()
@@ -60,10 +61,7 @@ describe('StatsPage', () => {
     expect(within(calendar).queryByRole('button', { name: /22\. Dezember/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nächster Monat' })).toBeDisabled()
 
-    const summary = screen.getByRole('region', { name: '9 % perfekte Tage' })
-    expect(within(summary).getByText('2/22')).toBeInTheDocument()
-    expect(within(summary).getByText('1/22')).toBeInTheDocument()
-    expect(within(summary).getByText('19/22')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Score 10 von 100, Im Aufbau. Stand: Tag 22' })).toBeInTheDocument()
   })
 
   it('goes back to the month of registration and stops there', async () => {
@@ -88,60 +86,43 @@ describe('StatsPage', () => {
     expect(screen.getByText('2 von 5 Aufgaben erledigt')).toBeInTheDocument()
   })
 
-  describe('status bar', () => {
-    const PERFECT = 'Du liegst über dem Tipping Point. Weiter so!'
-    const GOOD = 'Keep Pushing - Dein Körper wird dir danken!'
-    const BELOW = 'Stay Strong - neue Gewohnheiten entstehen nicht von alleine!'
-
-    async function renderSummary(done: number, partial: number, missed: number) {
-      const summary = { total: done + partial + missed, done, partial, missed }
-      renderApp('/stats', (path) => backend(path, summary))
-      return within(await screen.findByRole('region', { name: /perfekte Tage$/ }))
+  describe('score', () => {
+    async function renderScore(total: number, score?: number) {
+      renderApp('/stats', (path) => backend(path, { total, done: total, partial: 0, missed: 0, score }))
+      return within(await screen.findByRole('region', { name: 'Dein Habit-Score' }))
     }
 
     it.each([
-      ['perfect days above 80 % (12b)', [54, 4, 8], '82 % perfekte Tage', PERFECT],
-      ['perfect and good days above 80 % (12c)', [2, 1, 0], '67 % perfekte Tage', GOOD],
-      ['neither above 80 % (12d)', [3, 3, 4], '30 % perfekte Tage', BELOW],
-      ['exactly 80 % perfect days, rest good', [4, 1, 0], '80 % perfekte Tage', GOOD],
-      ['exactly 80 % perfect and good days', [2, 2, 1], '40 % perfekte Tage', BELOW],
-    ] as const)('%s', async (_name, [done, partial, missed], title, message) => {
-      const region = await renderSummary(done, partial, missed)
-      const total = done + partial + missed
-      expect(region.getByRole('heading', { name: title })).toBeInTheDocument()
-      expect(region.getByText(`${total} Tage gesamt`)).toBeInTheDocument()
-      expect(region.getByText(message)).toBeInTheDocument()
-
-      const bar = region.getByRole('img', { name: `${done} von ${total} Tagen alles geschafft, ${partial} teilweise, ${missed} nichts` })
-      expect(bar.children).toHaveLength([done, partial, missed].filter((n) => n > 0).length)
+      [45, 'Im Aufbau'],
+      [65, 'Auf Kurs'],
+      [88, 'Im Flow'],
+    ])('shows %i with its wording', async (score, level) => {
+      const region = await renderScore(10, score)
+      expect(region.getByRole('img', { name: `Score ${score} von 100, ${level}. Stand: Tag 10` })).toBeInTheDocument()
+      expect(region.getByText(level.toUpperCase())).toBeInTheDocument()
     })
 
-    it('shows an empty bar on the first day', async () => {
-      const region = await renderSummary(0, 0, 0)
-      expect(region.getByRole('heading', { name: '0 % perfekte Tage' })).toBeInTheDocument()
-      expect(region.getByText('0 Tage gesamt')).toBeInTheDocument()
-      expect(region.getByText(BELOW)).toBeInTheDocument()
-      expect(region.getAllByText('0/0')).toHaveLength(3)
-      expect(region.getByRole('img', { name: '0 von 0 Tagen alles geschafft, 0 teilweise, 0 nichts' })).toBeEmptyDOMElement()
+    it('says that no day counts yet on the first day', async () => {
+      const region = await renderScore(0, 0)
+      expect(region.getByText('Noch kein Tag gezählt')).toBeInTheDocument()
     })
 
-    it('uses the singular for one day', async () => {
-      const region = await renderSummary(1, 0, 0)
-      expect(region.getByText('1 Tag gesamt')).toBeInTheDocument()
+    it('stays hidden while an older backend sends no score', async () => {
+      renderApp('/stats', (path) => backend(path, { total: 1, done: 1, partial: 0, missed: 0 }))
+      expect(await screen.findByRole('region', { name: 'Kalender' })).toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: 'Dein Habit-Score' })).not.toBeInTheDocument()
     })
 
-    it('shows the explanation of the tipping point on demand', async () => {
-      const region = await renderSummary(54, 4, 8)
+    it('explains the score on demand', async () => {
+      const region = await renderScore(10, 50)
       const user = userEvent.setup()
-      const toggle = region.getByRole('button', { name: 'Was ist der Habit-Tipping Point?' })
+      const toggle = region.getByRole('button', { name: 'Wie wird der Score berechnet?' })
       expect(toggle).toHaveAttribute('aria-expanded', 'false')
       expect(region.queryByRole('note')).not.toBeInTheDocument()
 
       await user.click(toggle)
       expect(toggle).toHaveAttribute('aria-expanded', 'true')
-      expect(region.getByRole('note')).toHaveTextContent(
-        'Ab rund 80 % guten Tagen wird aus einer Routine eine echte Gewohnheit. Achte darauf, mit deinen guten Tagen nicht unter diese Grenze zu fallen.',
-      )
+      expect(region.getByRole('note')).toHaveTextContent('Jede erledigte Aufgabe bringt 20 Punkte')
 
       await user.click(toggle)
       expect(region.queryByRole('note')).not.toBeInTheDocument()
@@ -153,7 +134,7 @@ describe('StatsPage', () => {
       const { fetchMock } = renderApp('/stats', (path) =>
         path === '/api/entries/history' ? { status: 200, body: { ...history, weights } } : backend(path),
       )
-      await screen.findByRole('region', { name: /perfekte Tage$/ })
+      await screen.findByRole('region', { name: 'Dein Habit-Score' })
       const toggle = screen.queryByRole('button', { name: /^Gewicht/ })
       if (toggle) await userEvent.click(toggle)
       return { fetchMock }
@@ -225,7 +206,7 @@ describe('StatsPage', () => {
 
     async function renderCategories(body: object) {
       renderApp('/stats', (path) => (path === '/api/entries/history' ? { status: 200, body: { ...history, ...body } } : backend(path)))
-      await screen.findByRole('region', { name: /perfekte Tage$/ })
+      await screen.findByRole('region', { name: 'Dein Habit-Score' })
     }
 
     it('shows the totals in the order of the wireframe, all closed', async () => {

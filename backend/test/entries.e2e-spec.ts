@@ -184,7 +184,7 @@ describe.skipIf(!testDatabaseUrl)('Entries (e2e)', () => {
           { key: 'sport', name: 'Sport', unit: 'Minuten', own: false, values: [{ dayNumber: 1, value: 20 }] },
           { key: 'mobility', name: 'Stretching / Mobility', unit: 'Minuten', own: false, values: [{ dayNumber: 1, value: 10 }] },
         ],
-        summary: { total: 3, done: 1, partial: 1, missed: 1 },
+        summary: { total: 3, done: 1, partial: 1, missed: 1, score: 40 },
       });
     });
 

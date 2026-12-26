@@ -26,6 +26,12 @@
   --color-danger-line: #fca5a5;
   --color-danger-soft: #fef2f2;
 
+  /* Scale of the habit score, the number is the score where the color sits */
+  --color-score-0: #e2c4f5;
+  --color-score-60: #9f1cd8;
+  --color-score-70: #9400d3;
+  --color-score-100: #4b006e;
+
   --animate-photo-in: photo-in 220ms ease-out;
   @keyframes photo-in {
     from {
@@ -60,6 +66,11 @@
   --color-danger-ink: #fca5a5;
   --color-danger-line: #8f3a3a;
   --color-danger-soft: #3a1a1c;
+  /* The other way round, so a high score stands out from the dark card */
+  --color-score-0: #52266e;
+  --color-score-60: #9e30d6;
+  --color-score-70: #ac4ade;
+  --color-score-100: #d696f5;
 }
 
 /* The ink blot (src/theme/ink-wipe.ts) replaces the browser's cross-fade */
